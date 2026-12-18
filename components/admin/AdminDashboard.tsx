@@ -8,10 +8,10 @@ type CountRow = { label?: string; value?: string; count: number };
 type Listing = {
   stockId: string; title: string; brand: string; brandSlug: string; model: string; year: number;
   type: string; body: string; stockCountry: string; stockLabel: string; status: 'available' | 'reserved' | 'sold';
-  condition: string; priceUsd: number | null; demo: boolean; path: string;
+  condition: string; priceUsd: number | null; demo: boolean; path: string; stockOwner: 'uml' | 'dealers'; stockOwnerLabel: string;
 };
 type Inventory = {
-  summary: { total: number; active: number; reserved: number; sold: number; demo: number };
+  summary: { total: number; active: number; reserved: number; sold: number; demo: number; uml: number; dealers: number };
   stockOrigins: CountRow[];
   makes: { slug: string; name: string; count: number; models: { name: string; count: number }[] }[];
   filters: { name: string; values: CountRow[] }[];
@@ -42,6 +42,7 @@ export default function AdminDashboard({ inventory, initialLeads, storageError }
   const [listingSearch, setListingSearch] = useState('');
   const [listingStatus, setListingStatus] = useState('all');
   const [listingOrigin, setListingOrigin] = useState('all');
+  const [listingOwner, setListingOwner] = useState('all');
   const [busy, setBusy] = useState('');
   const [notice, setNotice] = useState('');
   const [leadError, setLeadError] = useState(storageError ? 'Could not connect to private lead storage. Check the Vercel Blob connection.' : '');
@@ -55,6 +56,7 @@ export default function AdminDashboard({ inventory, initialLeads, storageError }
     const haystack = [item.stockId, item.title, item.brand, item.model, item.stockLabel, item.type, item.body].join(' ').toLowerCase();
     return (listingStatus === 'all' || item.status === listingStatus) &&
       (listingOrigin === 'all' || item.stockCountry === listingOrigin) &&
+      (listingOwner === 'all' || item.stockOwner === listingOwner) &&
       haystack.includes(listingSearch.toLowerCase());
   }), [inventory.listings, listingSearch, listingStatus, listingOrigin]);
 
@@ -135,6 +137,8 @@ export default function AdminDashboard({ inventory, initialLeads, storageError }
           <Stat label="Active listings" value={inventory.summary.active} note="Available for enquiry" tone="is-green" />
           <Stat label="Reserved" value={inventory.summary.reserved} note="Currently on hold" tone="is-amber" />
           <Stat label="Sold" value={inventory.summary.sold} note="Marked as sold" tone="is-muted" />
+          <Stat label="Universal Motors stock" value={inventory.summary.uml} note="Owned listings" tone="is-green" />
+          <Stat label="Dealer stock" value={inventory.summary.dealers} note="Third-party dealer listings" />
           <Stat label="Demo records" value={inventory.summary.demo} note="Sample catalogue records" tone="is-amber" />
           <Stat label="Customer enquiries" value={leads.length} note="Persisted in private storage" />
         </div>
@@ -179,9 +183,9 @@ export default function AdminDashboard({ inventory, initialLeads, storageError }
 
     {tab === 'listings' && <section className="admx-section">
       <div className="admx-section-heading"><div><span className="admx-kicker">VEHICLE CATALOGUE</span><h2>Listings</h2><p>{fmt(inventory.listings.length)} vehicle records in the current inventory snapshot.</p></div></div>
-      <div className="admx-filters"><input value={listingSearch} onChange={(e) => setListingSearch(e.target.value)} placeholder="Search make, model, stock ID…" /><select value={listingStatus} onChange={(e) => setListingStatus(e.target.value)}><option value="all">All statuses</option><option value="available">Active</option><option value="reserved">Reserved</option><option value="sold">Sold</option></select><select value={listingOrigin} onChange={(e) => setListingOrigin(e.target.value)}><option value="all">All stock origins</option>{inventory.stockOrigins.map((x) => <option key={x.value || x.label} value={x.value || x.label}>{x.label || x.value}</option>)}</select></div>
-      <div className="admx-table-wrap"><table className="admx-table"><thead><tr><th>Vehicle</th><th>Stock ID</th><th>Origin</th><th>Category</th><th>Condition</th><th>Price (USD)</th><th>Status</th></tr></thead><tbody>
-        {filteredListings.slice(0, 250).map((item) => <tr key={item.stockId}><td><a className="admx-vehicle-link" href={item.path} target="_blank" rel="noreferrer">{item.title}</a><small>{item.brand} · {item.body}</small></td><td><code>{item.stockId}</code>{item.demo && <small className="admx-demo-tag">Demo record</small>}</td><td>{item.stockLabel}</td><td>{item.type}</td><td>{item.condition}</td><td>{item.priceUsd == null ? 'On request' : '$' + fmt(item.priceUsd)}</td><td><em className={'admx-pill status-' + (item.status === 'available' ? 'active' : item.status)}>{item.status === 'available' ? 'Active' : statusLabel(item.status)}</em></td></tr>)}
+      <div className="admx-filters"><input value={listingSearch} onChange={(e) => setListingSearch(e.target.value)} placeholder="Search make, model, stock ID…" /><select value={listingStatus} onChange={(e) => setListingStatus(e.target.value)}><option value="all">All statuses</option><option value="available">Active</option><option value="reserved">Reserved</option><option value="sold">Sold</option></select><select value={listingOrigin} onChange={(e) => setListingOrigin(e.target.value)}><option value="all">All stock origins</option>{inventory.stockOrigins.map((x) => <option key={x.value || x.label} value={x.value || x.label}>{x.label || x.value}</option>)}</select><select value={listingOwner} onChange={(e) => setListingOwner(e.target.value)}><option value="all">All stock owners</option><option value="uml">Universal Motors</option><option value="dealers">Dealers</option></select></div>
+      <div className="admx-table-wrap"><table className="admx-table"><thead><tr><th>Vehicle</th><th>Stock ID</th><th>Origin</th><th>Stock owner</th><th>Category</th><th>Condition</th><th>Price (USD)</th><th>Status</th></tr></thead><tbody>
+        {filteredListings.slice(0, 250).map((item) => <tr key={item.stockId}><td><a className="admx-vehicle-link" href={item.path} target="_blank" rel="noreferrer">{item.title}</a><small>{item.brand} · {item.body}</small></td><td><code>{item.stockId}</code>{item.demo && <small className="admx-demo-tag">Demo record</small>}</td><td>{item.stockLabel}</td><td>{item.stockOwnerLabel}</td><td>{item.type}</td><td>{item.condition}</td><td>{item.priceUsd == null ? 'On request' : '$' + fmt(item.priceUsd)}</td><td><em className={'admx-pill status-' + (item.status === 'available' ? 'active' : item.status)}>{item.status === 'available' ? 'Active' : statusLabel(item.status)}</em></td></tr>)}
       </tbody></table></div>
       <p className="admx-footnote">Showing {fmt(Math.min(filteredListings.length, 250))} of {fmt(filteredListings.length)} matching records. The dashboard is read-only for inventory at this stage; stock status changes should continue to come from the inventory feed/admin source.</p>
     </section>}
