@@ -918,3 +918,12 @@ strong, b { font-weight: 600; }
 @media (min-width: 761px) and (max-height: 850px) {
   .hero, .hero__in { min-height: 298px; }
 }
+
+
+/* Give the homepage hero image more vertical room so the full composition reads clearly. */
+@media (min-width: 761px) {
+  .hero, .hero__in { min-height: clamp(410px, calc(20vw + 160px), 480px); }
+}
+@media (min-width: 761px) and (max-height: 850px) {
+  .hero, .hero__in { min-height: 398px; }
+}
