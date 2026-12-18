@@ -44,7 +44,17 @@ export default function Page() {
 
       <FacetUrlManager />
 
-      <section><h2>2. Sitemap totals per language</h2>
+      <section><h2>2. Stock hierarchy coverage</h2>
+        <div className="adm__stats">
+          <Stat n={c.indexed.length + c.gated.length + c.noindex.length} l="Detected listing URLs" />
+          <Stat n={s.byOwner.find(([owner]) => owner === 'uml')?.[1] || 0} l="Universal Motors vehicle records" />
+          <Stat n={s.byOwner.find(([owner]) => owner === 'dealers')?.[1] || 0} l="Dealer vehicle records" />
+          <Stat n={s.byStock.length} l="Stock origins with inventory" />
+        </div>
+        <p className="adm__note">The URL census now includes country stock and global All Stock hierarchies, with owner-scoped branches for <code>/uml/</code> and <code>/dealers/</code>. Vehicle detail URLs are expected to include the owner folder immediately after the stock-country folder.</p>
+      </section>
+
+      <section><h2>3. Sitemap totals per language</h2>
         <table className="adm__table"><thead><tr><th>Language</th>{s.kinds.map((k) => <th key={k}>{kindLabel[k]}</th>)}<th>Total</th></tr></thead>
           <tbody>{s.sitemap.map((r) => <tr key={r.lang}><td>{LANG_META[r.lang].english} <code>{r.lang}</code></td>{r.counts.map((n, i) => <td key={i}>{n}</td>)}<td><b>{r.counts.reduce((a, n) => a + n, 0)}</b></td></tr>)}</tbody>
           <tfoot><tr><td>All</td>{s.kinds.map((_, i) => <td key={i}>{s.sitemap.reduce((a, r) => a + r.counts[i], 0)}</td>)}<td><b>{s.sitemapTotal}</b></td></tr></tfoot>
@@ -52,12 +62,12 @@ export default function Page() {
         <p className="adm__note">Sitemap index: <a href="/sitemap.xml" target="_blank" rel="noreferrer">/sitemap.xml</a> ({s.sitemap.length * s.kinds.length} files). Static pages not yet translated are published in English only.</p>
       </section>
 
-      <section><h2>3. Stage-2 sitemap gate</h2>
+      <section><h2>4. Stage-2 sitemap gate</h2>
         <p>Indexable filter pages need at least <b>{s.minStock}</b> live vehicles to enter the sitemap. Waiting now: <b>{c.gated.length}</b>.</p>
         {c.gated.length > 0 ? <details open><summary>Pages waiting for stock ({c.gated.length})</summary><ul className="adm__list">{c.gated.slice(0, 80).map((r) => <li key={r.path}><code>{r.path}</code> <span>{r.count} in stock</span></li>)}</ul></details> : <p className="adm__ok">Nothing is waiting.</p>}
       </section>
 
-      <section><h2>4. Listings: data and SEO-text quality</h2>
+      <section><h2>5. Listings: data and SEO-text quality</h2>
         <div className="adm__stats">
           <Stat n={s.totals.vehicles} l="Vehicles in data" />
           <Stat n={s.totals.real} l="Real records" />
