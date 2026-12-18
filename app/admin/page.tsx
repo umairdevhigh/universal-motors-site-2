@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { VEHICLES } from '@/data/vehicles';
+import { productPath } from '@/lib/route';
 import { BRANDS, BODY_TYPES, STOCK_COUNTRIES, STEERING, TRANSMISSION, DRIVETRAIN, FUEL, COLOURS } from '@/data/taxonomy';
 import { ADMIN_COOKIE, verifyToken } from '@/lib/adminAuth';
 import { readEnquiries } from '@/lib/adminStore';
@@ -44,12 +45,13 @@ export default async function AdminPage() {
 
   const listings = VEHICLES.map((v) => {
     const stock = STOCK_COUNTRIES.find((x) => x.code === v.stockCountry);
-    const path = '/' + (stock?.slug || 'global') + '/' + v.condition + '/' + v.type + '/' + v.brand + '/' + v.body + '/' + v.brand + '-' + v.model + '-' + v.year + '/' + v.stockId.toLowerCase() + '/';
+    const path = productPath('en', v);
     return {
       stockId: v.stockId, title: v.year + ' ' + v.brand + ' ' + v.modelName,
       brand: BRANDS[v.brand]?.name || pretty(v.brand), brandSlug: v.brand,
       model: v.modelName, year: v.year, type: v.type, body: v.body,
       stockCountry: stock?.code || v.stockCountry, stockLabel: stock ? pretty(stock.code) : pretty(v.stockCountry),
+      stockOwner: v.stockOwner || 'uml', stockOwnerLabel: (v.stockOwner || 'uml') === 'dealers' ? 'Dealer stock' : 'Universal Motors',
       status: v.status, condition: v.condition, priceUsd: v.priceUsd,
       demo: !!v.demo, path
     };
@@ -61,7 +63,7 @@ export default async function AdminPage() {
     sold: VEHICLES.filter((v) => v.status === 'sold').length
   };
   const inventory = {
-    summary: { total: VEHICLES.length, ...statusCounts, demo: VEHICLES.filter((v) => v.demo).length },
+    summary: { total: VEHICLES.length, ...statusCounts, demo: VEHICLES.filter((v) => v.demo).length, uml: VEHICLES.filter((v) => (v.stockOwner || 'uml') === 'uml').length, dealers: VEHICLES.filter((v) => v.stockOwner === 'dealers').length },
     stockOrigins: STOCK_COUNTRIES.map((c) => ({ value: c.code, label: pretty(c.code), count: VEHICLES.filter((v) => v.stockCountry === c.code).length })).filter((x) => x.count > 0).sort((a, b) => b.count - a.count),
     makes: [...makes.values()].map((m) => ({
       slug: m.slug, name: m.name, count: m.count,
@@ -70,6 +72,7 @@ export default async function AdminPage() {
     filters: [
       { name: 'Vehicle type', values: tally(VEHICLES.map((v) => v.type).map(pretty)) },
       { name: 'Body style', values: tally(VEHICLES.map((v) => v.body).map(pretty)) },
+      { name: 'Stock owner', values: tally(VEHICLES.map((v) => v.stockOwner || 'uml').map((x) => x === 'dealers' ? 'Dealer stock' : 'Universal Motors')) },
       { name: 'Stock origin', values: tally(VEHICLES.map((v) => STOCK_COUNTRIES.find((c) => c.code === v.stockCountry)?.code || v.stockCountry).map(pretty)) },
       { name: 'Condition', values: tally(VEHICLES.map((v) => v.condition).map(pretty)) },
       { name: 'Make', values: tally(VEHICLES.map((v) => BRANDS[v.brand]?.name || pretty(v.brand))) },
