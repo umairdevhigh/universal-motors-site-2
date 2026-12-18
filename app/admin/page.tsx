@@ -63,7 +63,7 @@ export default async function AdminPage() {
     sold: VEHICLES.filter((v) => v.status === 'sold').length
   };
   const inventory = {
-    summary: { total: VEHICLES.length, ...statusCounts, demo: VEHICLES.filter((v) => v.demo).length, uml: VEHICLES.filter((v) => (v.stockOwner || 'uml') === 'uml').length, dealers: VEHICLES.filter((v) => v.stockOwner === 'dealers').length },
+    summary: { total: VEHICLES.filter((v) => v.status !== 'sold').length, ...statusCounts, demo: VEHICLES.filter((v) => v.demo).length, uml: VEHICLES.filter((v) => (v.stockOwner || 'uml') === 'uml').length, dealers: VEHICLES.filter((v) => v.stockOwner === 'dealers').length },
     stockOrigins: STOCK_COUNTRIES.map((c) => ({ value: c.code, label: pretty(c.code), count: VEHICLES.filter((v) => v.stockCountry === c.code).length })).filter((x) => x.count > 0).sort((a, b) => b.count - a.count),
     makes: [...makes.values()].map((m) => ({
       slug: m.slug, name: m.name, count: m.count,
