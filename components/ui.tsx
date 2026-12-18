@@ -152,7 +152,7 @@ function Header({ lang, r, stock, dest }: { lang: Lang; r: Resolved; stock: stri
           <a href={homePath(lang)}>{e.nav2.home}</a>
           <a href={listingPath(lang, { stock: 'all', filters: {} })} className="nav__hl">{e.nav2.inventory}</a>
           {([
-            { type: 'cars' as const, label: t.nav.cars || 'Cars' },
+            { type: 'cars' as const, label: 'Cars' },
             { type: 'trucks' as const, label: t.nav.trucks },
             { type: 'machinery' as const, label: t.nav.machinery }
           ]).map((item) => (
