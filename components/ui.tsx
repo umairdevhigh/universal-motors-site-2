@@ -151,8 +151,22 @@ function Header({ lang, r, stock, dest }: { lang: Lang; r: Resolved; stock: stri
         <div className="wrap nav__in">
           <a href={homePath(lang)}>{e.nav2.home}</a>
           <a href={listingPath(lang, { stock: 'all', filters: {} })} className="nav__hl">{e.nav2.inventory}</a>
-          <a href={listingPath(lang, { stock: 'japan', condition: 'used', type: 'trucks', filters: {} })}>{t.nav.trucks}</a>
-          <a href={listingPath(lang, { stock: 'china', condition: 'used', type: 'machinery', filters: {} })}>{t.nav.machinery}</a>
+          {([
+            { type: 'cars' as const, label: t.nav.cars || 'Cars' },
+            { type: 'trucks' as const, label: t.nav.trucks },
+            { type: 'machinery' as const, label: t.nav.machinery }
+          ]).map((item) => (
+            <div className="nav__category" key={item.type}>
+              <a href={listingPath(lang, { stock: 'all', condition: 'used', type: item.type, filters: {} })}>{item.label}</a>
+              <details className="nav__dropdown">
+                <summary aria-label={`Choose new or used ${item.label.toLowerCase()}`}></summary>
+                <div className="nav__dropdown-menu">
+                  <a href={listingPath(lang, { stock: 'all', condition: 'used', type: item.type, filters: {} })}>Used {item.label}</a>
+                  <a href={listingPath(lang, { stock: 'all', condition: 'new', type: item.type, filters: {} })}>New {item.label}</a>
+                </div>
+              </details>
+            </div>
+          ))}
           <a href={`${homePath(lang)}#destinations`}>{t.nav.destinations}</a>
           <a href={staticPath(lang, 'how-to-buy')}>{e.nav2.howToBuy}</a>
           <a href={staticPath(lang, 'how-to-pay')}>{t.nav.howToPay}</a>
