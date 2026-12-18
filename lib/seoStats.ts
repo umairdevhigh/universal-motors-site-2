@@ -9,9 +9,9 @@ import { listingDescription, metaDescription, metaTitle, wordCount } from './con
 const DEPTHS = ['stock', 'condition', 'type', 'brand', 'body', 'model'] as const;
 const OPTIONS: [string, readonly string[]][] = [['steering', STEERING], ['transmission', TRANSMISSION], ['drivetrain', DRIVETRAIN], ['fuel', FUEL], ['colour', COLOURS]];
 
-function scopeOf(x: Vehicle, d: (typeof DEPTHS)[number]): Scope {
+function scopeOf(x: Vehicle, d: (typeof DEPTHS)[number], stock: Scope['stock'] = x.stockCountry, owner?: Scope['owner']): Scope {
   const n = DEPTHS.indexOf(d);
-  return { stock: x.stockCountry, condition: n >= 1 ? x.condition : undefined, type: n >= 2 ? x.type : undefined, brand: n >= 3 ? x.brand : undefined, body: n >= 4 ? x.body : undefined, filters: n >= 5 ? { model: x.model } : {} };
+  return { stock, owner, condition: n >= 1 ? x.condition : undefined, type: n >= 2 ? x.type : undefined, brand: n >= 3 ? x.brand : undefined, body: n >= 4 ? x.body : undefined, filters: n >= 5 ? { model: x.model } : {} };
 }
 
 export interface ListingRow { path: string; count: number }
@@ -34,11 +34,18 @@ function listingCensus() {
   };
   const live = VEHICLES.filter((x) => x.status !== 'sold');
   for (const x of live) {
-    for (const d of DEPTHS) add(scopeOf(x, d));
-    // one option filter at brand / body / model depth (brand-level = restricted, noindex; body/model = indexable)
-    for (const d of ['brand', 'body', 'model'] as const) for (const [k] of OPTIONS) {
-      const val = (x as unknown as Record<string, string | undefined>)[k];
-      if (val) { const b = scopeOf(x, d); add({ ...b, filters: { ...b.filters, [k]: val } }); }
+    const owner = x.stockOwner || 'uml';
+    const variants: { stock: Scope['stock']; owner?: Scope['owner'] }[] = [
+      { stock: x.stockCountry }, { stock: x.stockCountry, owner },
+      { stock: 'all' }, { stock: 'all', owner }
+    ];
+    for (const variant of variants) {
+      for (const d of DEPTHS) add(scopeOf(x, d, variant.stock, variant.owner));
+      // Option-filter URLs are counted for both country and global stock, with and without owner scope.
+      for (const d of ['brand', 'body', 'model'] as const) for (const [k] of OPTIONS) {
+        const val = (x as unknown as Record<string, string | undefined>)[k];
+        if (val) { const b = scopeOf(x, d, variant.stock, variant.owner); add({ ...b, filters: { ...b.filters, [k]: val } }); }
+      }
     }
   }
   return { indexed, gated, noindex };
@@ -97,7 +104,7 @@ function compute() {
   const quality = listingQuality();
   return {
     totals: { vehicles: VEHICLES.length, live: live.length, demo: VEHICLES.filter((x) => x.demo).length, real: VEHICLES.filter((x) => !x.demo).length },
-    byStock: by((x) => x.stockCountry), byCondition: by((x) => x.condition), byType: by((x) => x.type), byStatus: by((x) => x.status),
+    byStock: by((x) => x.stockCountry), byOwner: by((x) => x.stockOwner || 'uml'), byCondition: by((x) => x.condition), byType: by((x) => x.type), byStatus: by((x) => x.status),
     kinds, sitemap, sitemapTotal: sitemap.reduce((a, r) => a + r.counts.reduce((s, n) => s + n, 0), 0),
     census, minStock: SITEMAP_MIN_FILTER_STOCK, quality, hreflang: hreflangAudit(),
     photos: { withPhotos: 0, total: VEHICLES.length }
