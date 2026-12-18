@@ -948,3 +948,10 @@ strong, b { font-weight: 600; }
   .nav__dropdown-menu { position:static; flex-basis:100%; width:100%; min-width:0; margin:0 0 8px; box-shadow:none; background:#f7f9fc; }
   .nav__dropdown[open] { flex-wrap:wrap; }
 }
+
+
+/* Keep the site header and its dropdowns above the isolated homepage hero stacking context. */
+.hdr { position: relative; z-index: 100; }
+.nav { position: relative; z-index: 101; }
+.nav__dropdown { z-index: 102; }
+.nav__dropdown-menu { z-index: 103; }
