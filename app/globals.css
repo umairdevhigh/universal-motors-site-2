@@ -1167,3 +1167,17 @@ strong, b { font-weight: 600; }
   .wafloat { right:14px; bottom:78px; width:46px; height:46px; min-height:46px; }
   .back-to-top { right:17px; bottom:136px; }
 }
+
+/* Footer stock CTA: yellow accent with the site's primary purple text. */
+.ftr__cta-actions .btn--primary,
+.ftr__cta-actions .btn--primary:hover {
+  background: #fab619;
+  border-color: #fab619;
+  color: #25254e;
+}
+
+/* High-contrast 4px yellow ring keeps the back-to-top control visible over the footer. */
+.back-to-top {
+  box-sizing: border-box;
+  border: 4px solid #fab619;
+}
