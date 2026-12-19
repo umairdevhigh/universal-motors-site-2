@@ -569,8 +569,8 @@ code { font: 600 .85em/1 ui-monospace, SFMono-Regular, Menlo, monospace; }
 .rail__acc summary::after { content: '+'; }
 .rail__acc[open] summary::after { content: '–'; }
 .rail__acc .linklist a { padding: .3rem .1rem; font-size: .9rem; border-bottom: 0; }
-.mktiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
-.mktiles a { display: grid; grid-template-columns: 30px 1fr; grid-template-rows: auto auto; column-gap: .5rem; align-items: center; padding: .5rem; border: 1px solid var(--line); border-radius: var(--r-sm); text-decoration: none; color: var(--ink); background: #fff; }
+.mktiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; }
+.mktiles a { display: grid; grid-template-columns: 1fr; grid-template-rows: 36px auto; justify-items: center; text-align: center; gap: .2rem; padding: .35rem .25rem; border: 1px solid var(--line); border-radius: var(--r-sm); text-decoration: none; color: var(--ink); background: #fff; position: relative; }
 .mktiles a:hover { border-color: var(--orange); box-shadow: 0 2px 8px rgba(37,37,78,.08); }
 
 .mktiles b { font-size: .85rem; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -578,15 +578,15 @@ code { font: 600 .85em/1 ui-monospace, SFMono-Regular, Menlo, monospace; }
 @media (max-width: 1280px) { .withrail--3 { grid-template-columns: 260px minmax(0, 1fr); } .withrail--3 > .rail--right { grid-column: 1 / -1; position: static; max-height: none; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); order: 3; } }
 @media (max-width: 1024px) { .withrail--3 { grid-template-columns: 1fr; } }
 .withrail--3 { grid-template-columns: 285px minmax(0, 1fr) 300px; }
-.mktiles a { grid-template-columns: 26px 1fr; padding: .45rem .4rem; column-gap: .4rem; }
+.mktiles a { grid-template-columns: 1fr; grid-template-rows: 36px auto; padding: .35rem .25rem; gap: .2rem; }
 
 .mktiles b { font-size: .8rem; }
 
 /* ---- brand logo tiles, top bar clocks, preference controls ---- */
-.mktiles { grid-template-columns: 1fr 1fr; }
+.mktiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .mktiles a { display: grid; grid-template-columns: 1fr; grid-template-rows: 44px auto; justify-items: center; text-align: center; padding: .55rem .4rem .45rem; gap: .25rem; position: relative; }
-.mk__logo { display: grid; place-items: center; width: 100%; height: 44px; }
-.mk__logo img { max-width: 80%; max-height: 34px; object-fit: contain; }
+.mk__logo { display: grid; place-items: center; width: 100%; height: 36px; }
+.mk__logo img { max-width: 76%; max-height: 28px; object-fit: contain; }
 .mktiles b { font-size: .72rem; color: var(--ink-2); font-weight: 600; max-width: 100%; }
 .mktiles .mk__n { position: absolute; top: .3rem; right: .4rem; font-size: .68rem; background: #eef2f7; border-radius: 999px; padding: 0 .4rem; color: var(--ink-2); }
 .clocks { display: flex; gap: 1.1rem; margin-inline: auto; color: #fff; font-size: .85rem; }
