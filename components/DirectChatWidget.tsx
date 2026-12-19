@@ -36,10 +36,10 @@ export function DirectChatWidget() {
       <form className="dc-compose" onSubmit={e=>{e.preventDefault();send();}}><input value={input} onChange={e=>setInput(e.target.value)} placeholder="Ask about vehicles or importing…" aria-label="Message" maxLength={1000}/><button disabled={!input.trim()||busy} aria-label="Send message">➤</button></form>
       <footer className="dc-foot">Automated assistant · Verify final price and availability with our team.</footer>
     </section>}
-    <button className="dc-launch" onClick={()=>setOpen(v=>!v)} aria-label={open?'Close chat':'Chat with Universal Motors'}>{open?'×':<><span className="dc-dot"/>Chat with us</>}</button>
+    <button className="dc-launch" onClick={()=>setOpen(v=>!v)} aria-label={open?'Close chat':'Chat with Universal Motors'}>{open?'×':<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5 8 8 0 0 1-3.6-.85L4 19l.9-4.2A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11.5h.01M12 11.5h.01M16 11.5h.01"/></svg>}</button>
     <style jsx>{`
-      .dc-root{position:fixed;right:22px;bottom:22px;z-index:90;font-family:inherit}
-      .dc-launch{border:0;border-radius:999px;background:#25254E;color:#fff;padding:14px 20px;font-weight:700;box-shadow:0 8px 28px #15152e38;cursor:pointer}
+      .dc-root{position:fixed;right:18px;bottom:18px;z-index:1101;font-family:inherit}
+      .dc-launch{display:grid;place-items:center;width:48px;height:48px;padding:0;border:2px solid #FAB619;border-radius:50%;background:#25254E;color:#FAB619;box-shadow:0 5px 18px #15152e38;cursor:pointer;font-size:25px;line-height:1}.dc-launch svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
       .dc-dot{display:inline-block;width:8px;height:8px;background:#17A650;border-radius:50%;margin-right:9px}
       .dc-panel{position:absolute;right:0;bottom:64px;width:min(390px,calc(100vw - 28px));height:min(610px,calc(100dvh - 120px));background:#fff;border:1px solid #e4e7ee;border-radius:18px;box-shadow:0 18px 60px #14142d30;display:flex;flex-direction:column;overflow:hidden;color:#25254E}
       .dc-head{background:#25254E;color:white;padding:16px;display:flex;justify-content:space-between;align-items:center}.dc-head strong,.dc-head small{display:block}.dc-head small{font-size:11px;opacity:.75;margin-top:3px}.dc-head button{background:transparent;border:0;color:white;font-size:25px;cursor:pointer}
@@ -47,7 +47,7 @@ export function DirectChatWidget() {
       .dc-car{display:block;text-decoration:none;background:white;border:1px solid #e5e8ef;border-radius:10px;padding:10px;margin-top:7px;color:#25254E}.dc-car b,.dc-car span,.dc-car small{display:block}.dc-car span{font-size:12px;margin:4px 0}.dc-car small{font-size:11px;color:#16864b}
       .dc-suggestions{display:flex;gap:6px;overflow:auto;padding:8px 10px}.dc-suggestions button{white-space:nowrap;border:1px solid #e3e6ee;background:#fff;border-radius:99px;padding:7px 9px;font-size:10px;color:#25254E;cursor:pointer}
       .dc-compose{display:flex;padding:10px;border-top:1px solid #edf0f4;gap:8px}.dc-compose input{min-width:0;flex:1;border:1px solid #dfe3eb;border-radius:10px;padding:11px;font:inherit;font-size:13px;outline-color:#FAB619}.dc-compose button{width:42px;border:0;border-radius:10px;background:#FAB619;color:#25254E;font-weight:800;cursor:pointer}.dc-compose button:disabled{opacity:.5}.dc-foot{text-align:center;font-size:9px;color:#8b91a0;padding:0 8px 9px}
-      @media(max-width:480px){.dc-root{right:12px;bottom:12px}.dc-panel{right:-2px;bottom:58px}}
+      @media(max-width:480px){.dc-root{right:14px;bottom:16px}.dc-launch{width:46px;height:46px}.dc-panel{right:-2px;bottom:56px}}\n      :global(.wafloat){bottom:78px!important}\n      :global(.back-to-top){bottom:136px!important}
     `}</style>
   </div>;
 }
