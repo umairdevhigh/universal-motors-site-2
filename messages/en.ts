@@ -352,6 +352,70 @@ const en = {
         'A vehicle is reserved only when payment is confirmed. If an order is cancelled, the vehicle may be resold and any balance and costs incurred are charged.',
         'Buyers are responsible for checking that a vehicle can be imported and registered in their country; we help by confirming known rules with every quotation.'
       ]
+    },
+    info: {
+      title: 'Information centre',
+      description: 'Company information, vehicle sourcing, export, inspection, shipping and customer support information from Universal Motors.',
+      body: [
+        'Universal Motors LTD exports cars, trucks and machinery to customers in international markets. Inventory shown on this website may be held by Universal Motors or supplied by participating dealers; the stock origin and listing details identify the relevant vehicle.',
+        'Buyers can browse available inventory, request additional photographs and vehicle details, ask for an export quotation, and confirm shipping options with the sales team before placing an order.',
+        'Vehicle specifications and availability can change. Please ask us to reconfirm the stock ID, condition, price, documents and shipping estimate before making payment.',
+        'Import eligibility, inspection requirements, duties, taxes, registration and port charges vary by destination. Buyers should confirm the current requirements with the relevant local authorities or a licensed clearing agent before purchase.'
+      ]
+    },
+    nap: {
+      title: 'Business details and contact information',
+      description: 'Official business name, office addresses, telephone numbers and email contacts for Universal Motors LTD.',
+      body: [
+        'The business name used for customer enquiries is Universal Motors LTD. The following office addresses and contact channels are published to help customers verify and contact the business.',
+        'For quotations, vehicle availability and sales enquiries, contact csd@universalmotorsltd.com. For general information and website-related requests, contact info@universalmotorsltd.com.',
+        'Please use the bank account details shown on an official Universal Motors proforma invoice only. If payment instructions appear to change, verify them with your established sales contact using a previously confirmed telephone number.'
+      ]
+    },
+    sitemap: {
+      title: 'HTML sitemap',
+      description: 'Browse the main sections, stock origins, destination pages, company information and policies on the Universal Motors website.',
+      body: ['Use this page to navigate the main sections of the Universal Motors website. The XML sitemap for search engines is also available separately.']
+    },
+    'cookie-policy': {
+      title: 'Cookie policy',
+      description: 'Information about cookies, local storage and similar technologies used by the Universal Motors website.',
+      body: [
+        'This website may use essential browser storage to remember your selected stock origin, destination country and display currency, so that navigation and price presentation remain consistent between pages.',
+        'The website may also use analytics technologies to measure page visits and understand how visitors use inventory, enquiry and information pages. Analytics configuration and availability can depend on your browser settings and applicable consent requirements.',
+        'You can control or clear cookies and local storage through your browser settings. Blocking essential storage may cause selected preferences or some site features to reset.',
+        'For questions about personal data or analytics-related requests, contact info@universalmotorsltd.com. Please also read our Privacy Policy.'
+      ]
+    },
+    'shipping-policy': {
+      title: 'Shipping and delivery information',
+      description: 'How export shipping, freight quotations, documentation and delivery estimates are handled by Universal Motors.',
+      body: [
+        'Shipping arrangements are confirmed individually for each vehicle and destination. Depending on the vehicle and route, shipping may be arranged by RoRo or container service.',
+        'A shipping estimate is not a guaranteed departure or arrival date. Vessel schedules, port operations, customs processing, weather and carrier changes can affect transit times.',
+        'The quotation or proforma invoice will state whether the price is FOB, C&F or CIF and identify any included freight or insurance. Destination duties, taxes, port handling, customs clearance, registration and other local charges are payable as stated in the quotation or by the relevant local service providers.',
+        'Export documents are prepared according to the transaction and destination requirements. Buyers should confirm the documents required by their local customs and registration authorities before purchase.'
+      ]
+    },
+    'cancellation-refund-policy': {
+      title: 'Cancellation and refund policy',
+      description: 'Important information about order cancellation, vehicle resale, incurred costs and payment reconciliation.',
+      body: [
+        'A vehicle is treated as reserved after payment has been confirmed and the order has been accepted by Universal Motors. Please contact your sales representative promptly if you need to request a change or cancellation.',
+        'Cancellation requests are reviewed against the signed quotation, proforma invoice, purchase stage and costs already incurred. Where a vehicle must be resold, the resale result and reasonable transaction, auction, inspection, bank, documentation or logistics costs may affect the final amount due.',
+        'Any refundable balance, deduction or additional amount will be calculated against the applicable transaction documents and communicated to the buyer. This page does not promise an unconditional or fixed-percentage refund.',
+        'For a payment trace or cancellation request, email csd@universalmotorsltd.com and include your proforma invoice or stock reference. The signed transaction documents prevail if they contain terms specific to your order.'
+      ]
+    },
+    disclaimer: {
+      title: 'Website disclaimer',
+      description: 'Important information about inventory accuracy, vehicle specifications, pricing, import rules and third-party services.',
+      body: [
+        'Vehicle listings, photographs, specifications, prices and availability are provided for information and may change without notice. Confirm the current details and stock status with Universal Motors before making payment.',
+        'Photographs and descriptions should be read together with the vehicle inspection documents and the final quotation. Minor differences in presentation, translation, measurement or equipment may occur; the confirmed transaction documents identify the vehicle being purchased.',
+        'Import laws, age limits, steering requirements, emissions standards, duties and registration rules are determined by each destination authority and may change. Buyers are responsible for confirming that a vehicle is eligible for import and registration.',
+        'Shipping dates, freight rates, exchange rates and third-party services are estimates or external arrangements unless expressly confirmed in writing. Nothing on this website replaces the signed quotation, proforma invoice or applicable law.'
+      ]
     }
   },
   faqs: [
