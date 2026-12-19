@@ -978,3 +978,21 @@ strong, b { font-weight: 600; }
   .nav__dropdown-menu { position: static; flex-basis: 100%; width: 100%; min-width: 0; margin: 0 0 8px; box-shadow: none; background: #f7f9fc; }
   .nav__dropdown[open] + .nav__dropdown-menu { display: block; }
 }
+
+/* Keep make tiles polished when an optional brand SVG is missing or cannot be decoded. */
+.mk__logo { min-width: 0; overflow: hidden; }
+.mk__logo img { display: block; }
+.mk__fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 100%;
+  color: var(--primary, #25254e);
+  font-size: clamp(.62rem, 1vw, .78rem);
+  font-weight: 750;
+  letter-spacing: .035em;
+  line-height: 1.05;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
