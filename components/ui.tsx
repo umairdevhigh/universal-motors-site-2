@@ -218,45 +218,98 @@ function LanguageSwitcher({ lang, r }: { lang: Lang; r: Resolved }) {
 function Footer({ lang }: { lang: Lang }) {
   const t = getMessages(lang);
   const featured = ['kenya', 'tanzania', 'uganda', 'zambia', 'zimbabwe', 'jamaica', 'ghana', 'united-kingdom'];
+  const destinations = featured.map((slug) => TARGET_COUNTRIES.find((c) => c.slug === slug)).filter(Boolean);
+  const categories = (['cars', 'trucks', 'machinery'] as const).filter((type) =>
+    listVehicles({ stock: 'all', condition: 'used', type, filters: {} }).length > 0
+  );
+  const headOffice = COMPANY.offices[0];
   return (
     <footer className="ftr">
+      <div className="ftr__cta">
+        <div className="wrap ftr__cta-in">
+          <div>
+            <span className="ftr__eyebrow">YOUR NEXT VEHICLE STARTS HERE</span>
+            <h2>Find the right vehicle. We’ll help you ship it.</h2>
+            <p>Browse available stock or speak with our export team for a quotation.</p>
+          </div>
+          <div className="ftr__cta-actions">
+            <a className="btn btn--primary" href={listingPath(lang, { stock: 'all', filters: {} })}>Explore all stock</a>
+            <a className="btn btn--light" href={staticPath(lang, 'contact-us')}>Talk to our team</a>
+          </div>
+        </div>
+      </div>
       <div className="wrap ftr__grid">
-        <div>
+        <div className="ftr__brand">
           <Logo lang={lang} />
           <p className="ftr__tag">{t.footer.tagline}</p>
           <p className="ftr__hours">{t.footer.hours}</p>
-          <ul className="ftr__contact">
-            {COMPANY.phones.slice(0, 3).map((p) => <li key={p.tel}><a href={`tel:${p.tel}`}>{p.display}</a></li>)}
-            <li><a href={`mailto:${COMPANY.email.sales}`}>{COMPANY.email.sales}</a></li>
+          <p className="ftr__trust">International vehicle sourcing, export documentation and shipping support.</p>
+          <a className="ftr__email" href={`mailto:${COMPANY.email.sales}`}>{COMPANY.email.sales}</a>
+        </div>
+        <div>
+          <h3>Browse inventory</h3>
+          <ul>
+            <li><a href={listingPath(lang, { stock: 'all', filters: {} })}>All available stock</a></li>
+            {categories.map((type) => <li key={type}><a href={listingPath(lang, { stock: 'all', condition: 'used', type, filters: {} })}>Used {type[0].toUpperCase() + type.slice(1)}</a></li>)}
+            {stockOptions(lang).map((o) => <li key={o.code}><a href={o.href}>{o.label}</a></li>)}
           </ul>
         </div>
         <div>
-          <h3>{t.footer.stock}</h3>
-          <ul>{stockOptions(lang).map((o) => <li key={o.code}><a href={o.href}>{o.label}</a></li>)}</ul>
+          <h3>Popular destinations</h3>
+          <ul>{destinations.map((c) => c && <li key={c.slug}><a href={targetPath(lang, c)}>{countryName(lang, c.iso)}</a></li>)}</ul>
         </div>
         <div>
-          <h3>{t.footer.destinations}</h3>
-          <ul>{featured.map((s) => { const c = TARGET_COUNTRIES.find((x) => x.slug === s)!; return <li key={s}><a href={targetPath(lang, c)}>{countryName(lang, c.iso)}</a></li>; })}</ul>
-        </div>
-        <div>
-          <h3>{t.footer.help}</h3>
+          <h3>Customer support</h3>
           <ul>
             <li><a href={staticPath(lang, 'how-to-buy')}>{t.nav.howToBuy}</a></li>
             <li><a href={staticPath(lang, 'how-to-pay')}>{t.nav.howToPay}</a></li>
             <li><a href={staticPath(lang, 'faqs')}>{t.nav.faqs}</a></li>
             <li><a href={staticPath(lang, 'contact-us')}>{t.nav.contact}</a></li>
+            <li><a href={staticPath(lang, 'testimonials')}>{TESTI_I18N[lang].nav}</a></li>
           </ul>
-          <h3>{t.footer.company}</h3>
+        </div>
+        <div>
+          <h3>About the company</h3>
           <ul>
             <li><a href={staticPath(lang, 'about-universal-motors')}>{t.nav.about}</a></li>
             <li><a href={staticPath(lang, 'about-universal-motors', 'company-profile')}>{t.nav.companyProfile}</a></li>
             <li><a href={staticPath(lang, 'global-offices')}>{t.nav.offices}</a></li>
-            <li><a href={staticPath('en', 'privacy-policy')} hrefLang="en">{t.nav.privacy}</a></li>
-            <li><a href={staticPath('en', 'terms-of-service')} hrefLang="en">{t.nav.terms}</a></li>
+            <li><a href={staticPath('en', 'info')} hrefLang="en">Information centre</a></li>
+            <li><a href={staticPath('en', 'nap')} hrefLang="en">Business details (NAP)</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Resources & policies</h3>
+          <ul>
+            <li><a href={staticPath('en', 'sitemap')} hrefLang="en">HTML sitemap</a></li>
+            <li><a href={staticPath('en', 'privacy-policy')} hrefLang="en">Privacy policy</a></li>
+            <li><a href={staticPath('en', 'cookie-policy')} hrefLang="en">Cookie policy</a></li>
+            <li><a href={staticPath('en', 'terms-of-service')} hrefLang="en">Terms of service</a></li>
+            <li><a href={staticPath('en', 'shipping-policy')} hrefLang="en">Shipping policy</a></li>
+            <li><a href={staticPath('en', 'cancellation-refund-policy')} hrefLang="en">Cancellation & refunds</a></li>
+            <li><a href={staticPath('en', 'disclaimer')} hrefLang="en">Disclaimer</a></li>
+            <li><a href="/sitemap.xml">XML sitemap</a></li>
           </ul>
         </div>
       </div>
-      <div className="wrap ftr__legal">{fmt(t.footer.rights, { year: 2026 })}</div>
+      <div className="wrap ftr__nap">
+        <div>
+          <strong>{COMPANY.name}</strong>
+          <p><span>Head office:</span> {headOffice.address}</p>
+        </div>
+        <div>
+          <strong>Contact</strong>
+          <p><a href={`tel:${COMPANY.phones[0].tel}`}>{COMPANY.phones[0].display}</a> · <a href={`mailto:${COMPANY.email.info}`}>{COMPANY.email.info}</a></p>
+        </div>
+        <div>
+          <strong>Office locations</strong>
+          <p>{COMPANY.offices.map((o) => o.city).join(' · ')}</p>
+        </div>
+      </div>
+      <div className="wrap ftr__legal">
+        <span>{fmt(t.footer.rights, { year: new Date().getFullYear() })}</span>
+        <span>Prices and availability are subject to confirmation. Import rules vary by destination.</span>
+      </div>
     </footer>
   );
 }
