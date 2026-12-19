@@ -998,3 +998,43 @@ strong, b { font-weight: 600; }
   letter-spacing: normal;
   overflow-wrap: anywhere;
 }
+
+/* Top-bar selectors must paint above the main navigation strip when expanded. */
+.hdr { isolation: auto; }
+.hdr__top {
+  position: relative;
+  z-index: 700;
+  overflow: visible;
+}
+.hdr__topin,
+.hdr__sels {
+  position: relative;
+  z-index: 701;
+  overflow: visible;
+}
+.hdr__sels > * {
+  position: relative;
+}
+.hdr__sels > details[open],
+.hdr__sels > .dd[open] {
+  z-index: 900;
+}
+.hdr__sels .dd__menu {
+  z-index: 1000;
+}
+.nav {
+  position: relative;
+  z-index: 10;
+}
+@media (max-width: 760px) {
+  .hdr__top,
+  .hdr__topin,
+  .hdr__sels {
+    overflow: visible;
+  }
+  .hdr__top { z-index: 700; }
+  .hdr__sels { flex-wrap: wrap; }
+  .hdr__sels > details[open],
+  .hdr__sels > .dd[open] { z-index: 900; }
+}
+
