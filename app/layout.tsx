@@ -3,6 +3,7 @@ import { headers } from 'next/headers';
 import Script from 'next/script';
 import '@fontsource-variable/plus-jakarta-sans';
 import './globals.css';
+import { BackToTop } from '@/components/BackToTop';
 import { GA4_ID, isLang, SITE_URL } from '@/lib/config';
 
 export const metadata: Metadata = {
@@ -23,6 +24,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </head>
       <body>
         {children}
+        <BackToTop />
         {GA4_ID && (
           <>
             <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA4_ID}`} strategy="afterInteractive" />
