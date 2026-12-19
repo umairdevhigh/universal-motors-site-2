@@ -52,7 +52,14 @@ const RANGE_RE = /^(year|engine|mileage)-(\d+)-(\d+)$/;
 // Static pages published only in English until their translations are approved (rollout rule p.26).
 export const STATIC_LANGS: Partial<Record<StaticPage, Lang[]>> = {
   'privacy-policy': ['en'],
-  'terms-of-service': ['en']
+  'terms-of-service': ['en'],
+  info: ['en'],
+  nap: ['en'],
+  sitemap: ['en'],
+  'cookie-policy': ['en'],
+  'shipping-policy': ['en'],
+  'cancellation-refund-policy': ['en'],
+  disclaimer: ['en']
 };
 
 // ---------------------------------------------------------------- builders
