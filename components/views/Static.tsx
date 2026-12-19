@@ -38,7 +38,7 @@ export function StaticView({ lang, r }: { lang: Lang; r: S }) {
           </>
         )}
 
-        {(key === 'global-offices' || key === 'contact-us' || key === 'company-profile') && (
+        {(key === 'global-offices' || key === 'contact-us' || key === 'company-profile' || key === 'nap') && (
           <div className="offices">
             {COMPANY.offices.map((o) => (
               <div key={o.id} className="office">
@@ -47,6 +47,26 @@ export function StaticView({ lang, r }: { lang: Lang; r: S }) {
               </div>
             ))}
           </div>
+        )}
+
+        {key === 'nap' && (
+          <>
+            <ul className="contact-list">
+              {COMPANY.phones.map((p) => <li key={p.tel}><TrackLink event="click_phone" href={`tel:${p.tel}`}>{p.display}</TrackLink> <small>{p.label}</small></li>)}
+              <li><TrackLink event="click_whatsapp" href={`https://wa.me/${COMPANY.whatsapp}`} target="_blank" rel="noopener">WhatsApp</TrackLink></li>
+              <li><a href={`mailto:${COMPANY.email.sales}`}>{COMPANY.email.sales}</a></li>
+              <li><a href={`mailto:${COMPANY.email.info}`}>{COMPANY.email.info}</a></li>
+            </ul>
+            <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({
+              '@context': 'https://schema.org',
+              '@type': 'Organization',
+              name: COMPANY.name,
+              url: 'https://www.universalmotorsltd.com/',
+              email: [COMPANY.email.sales, COMPANY.email.info],
+              contactPoint: COMPANY.phones.map((p) => ({ '@type': 'ContactPoint', telephone: p.display, contactType: 'sales and customer enquiries' })),
+              address: COMPANY.offices.map((o) => ({ '@type': 'PostalAddress', streetAddress: o.address, addressLocality: o.city, addressCountry: o.iso }))
+            })} />
+          </>
         )}
 
         {key === 'contact-us' && (
