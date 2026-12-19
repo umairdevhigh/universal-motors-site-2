@@ -73,7 +73,6 @@ export function SitemapView({ lang }: { lang: Lang }) {
           <h1>Website sitemap</h1>
           <p>Find inventory, stock origins, destination guides, company information and customer policies from one place.</p>
           <a className="btn btn--primary" href="/all-stock/">Browse all available stock</a>
-          <a className="htmlmap__xml" href="/sitemap.xml">View XML sitemap for search engines ↗</a>
         </div>
         <div className="htmlmap__grid">
           <LinkGroup title="Inventory" items={inventory} />
