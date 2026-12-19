@@ -129,8 +129,12 @@ function validRange(k: string, a: number, b: number): boolean {
   return stops.includes(a) && stops.includes(b) && a < b;
 }
 
+const INVENTORY_BRANDS = new Set(VEHICLES.map((vehicle) => vehicle.brand));
+
 function classify(tok: string): Token | null {
-  if (BRANDS[tok]) return { cat: 'brand', v: tok };
+  // Recognise every make present in the inventory feed, not only the legacy taxonomy list.
+  // This keeps make archive URLs in sync as new manufacturers are added to stock.
+  if (BRANDS[tok] || INVENTORY_BRANDS.has(tok)) return { cat: 'brand', v: tok };
   if ((BODY_TYPES as readonly string[]).includes(tok)) return { cat: 'body', v: tok as BodyType };
   if ((STEERING as readonly string[]).includes(tok)) return { cat: 'steering', v: tok };
   if ((TRANSMISSION as readonly string[]).includes(tok)) return { cat: 'transmission', v: tok };
