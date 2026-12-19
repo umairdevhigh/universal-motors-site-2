@@ -955,3 +955,22 @@ strong, b { font-weight: 600; }
 .nav { position: relative; z-index: 101; }
 .nav__dropdown { z-index: 102; }
 .nav__dropdown-menu { z-index: 103; }
+
+
+/* Final navigation dropdown fix: prevent the scrolling nav row from clipping menus. */
+@media (min-width: 761px) {
+  .hdr { position: relative; z-index: 500; }
+  .nav { position: relative; z-index: 501; overflow: visible; }
+  .nav__in { position: relative; z-index: 502; overflow: visible; flex-wrap: wrap; }
+  .nav__category { z-index: 503; }
+  .nav__dropdown-menu { z-index: 504; display: none; }
+  .nav__category:hover .nav__dropdown-menu,
+  .nav__category:focus-within .nav__dropdown-menu,
+  .nav__dropdown[open] .nav__dropdown-menu { display: block; }
+}
+@media (max-width: 760px) {
+  .hdr { position: relative; z-index: 500; }
+  .nav { position: relative; z-index: 501; overflow: visible; }
+  .nav__in { overflow: visible; }
+  .nav__dropdown-menu { z-index: 504; }
+}
