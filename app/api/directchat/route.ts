@@ -5,8 +5,7 @@ import { COMPANY } from '@/lib/config';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-function clean(s: string) { return s.toLowerCase().replace(/[^a-z0-9\\s-]/g,' ').replace(/\\s+/g,' ').trim(); }
-function money(n: number) { return '$'+n.toLocaleString('en-US'); }
+function clean(s: string) { return s.toLowerCase().replace(/[^a-z0-9\s-]/g,' ').replace(/\s+/g,' ').trim(); }
 
 export async function POST(req: NextRequest) {
   try {
@@ -21,12 +20,12 @@ export async function POST(req: NextRequest) {
     const makes = ['toyota','honda','nissan','isuzu','mitsubishi','hino','bmw','subaru','kia','caterpillar','komatsu','doosan','howo','land rover'];
     const make = makes.find(x=>q.includes(x));
     const bodyType = ['suv','sedan','hatchback','mini-van','pickup','pick-up'].find(x=>q.includes(x));
-    const yearMatch = q.match(/\\b(19[8-9]\\d|20[0-3]\\d)\\b/);
-    const priceMatch = q.match(/(?:under|below|max|budget|less than)\\s*\\$?\\s*([\\d,]+)/);
+    const yearMatch = q.match(/\b(19[8-9]\d|20[0-3]\d)\b/);
+    const priceMatch = q.match(/(?:under|below|max|budget|less than)\s*\$?\s*([\d,]+)/);
     const maxPrice = priceMatch ? Number(priceMatch[1].replace(/,/g,'')) : null;
     const inventory = VEHICLES.filter(v=>v.status==='available' && (!wantsInventory || categories.includes(v.type)) && (!make || v.brand.replace(/-/g,' ').includes(make)) && (!bodyType || v.body===bodyType || (bodyType==='pickup' && v.body==='pick-up')) && (!yearMatch || v.year>=Number(yearMatch[1])) && (maxPrice===null || (v.priceUsd!==null && v.priceUsd<=maxPrice)));
     const ranked = inventory.slice().sort((a,b)=>(b.addedAt||'').localeCompare(a.addedAt||'')).slice(0,4);
-    const cards = ranked.map(v=>({stockId:v.stockId,title:v.brand.replace(/-/g,' ').replace(/\\b\\w/g,c=>c.toUpperCase())+' '+v.modelName,year:v.year,priceUsd:v.priceUsd,mileageKm:v.mileageKm,href:'/all-stock/'}));
+    const cards = ranked.map(v=>({stockId:v.stockId,title:v.brand.replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase())+' '+v.modelName,year:v.year,priceUsd:v.priceUsd,mileageKm:v.mileageKm,href:'/all-stock/'}));
     let reply = '';
     if (wantsHuman) reply = 'Absolutely. Our sales team can help with quotations, shipping and availability. Email '+COMPANY.email.sales+' or WhatsApp us at https://wa.me/'+COMPANY.whatsapp+'. Please share your name, destination country and preferred vehicle so the team can assist faster. This chat does not currently create a live agent ticket.';
     else if (wantsShipping) reply = 'Universal Motors exports vehicles and machinery internationally. The company lists RoRo and container shipping options. Shipping cost, route, transit time, import duties and eligibility depend on your destination and the specific vehicle. Please tell me your destination country and the stock item you are considering. Our team can confirm a formal landed-cost estimate at '+COMPANY.email.sales+'.';
