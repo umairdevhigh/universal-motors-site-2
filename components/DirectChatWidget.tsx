@@ -9,7 +9,11 @@ export function DirectChatWidget() {
   const [input,setInput] = useState('');
   const [busy,setBusy] = useState(false);
   const [messages,setMessages] = useState<Msg[]>([{role:'assistant',text:"Hello! I’m the Universal Motors virtual sales assistant. I can help you find cars, trucks or machinery, compare available stock and understand the buying process. Which country are you importing to?"}]);
-  useEffect(() => {\n    try { const saved = localStorage.getItem('um_directchat_history_v1'); if (saved) { const parsed = JSON.parse(saved); if (Array.isArray(parsed) && parsed.length) setMessages(parsed.slice(-40)); } } catch {}\n  }, []);\n  useEffect(() => { try { localStorage.setItem('um_directchat_history_v1', JSON.stringify(messages.slice(-40))); } catch {} }, [messages]);\n  async function send(value = input) {
+  useEffect(() => {
+    try { const saved = localStorage.getItem('um_directchat_history_v1'); if (saved) { const parsed = JSON.parse(saved); if (Array.isArray(parsed) && parsed.length) setMessages(parsed.slice(-40)); } } catch {}
+  }, []);
+  useEffect(() => { try { localStorage.setItem('um_directchat_history_v1', JSON.stringify(messages.slice(-40))); } catch {} }, [messages]);
+  async function send(value = input) {
     const text = value.trim(); if (!text || busy) return;
     const next = [...messages,{role:'user' as const,text}]; setMessages(next); setInput(''); setBusy(true);
     try {
