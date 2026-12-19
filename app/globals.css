@@ -1129,3 +1129,41 @@ strong, b { font-weight: 600; }
 @media (prefers-reduced-motion: reduce) {
   .back-to-top { transition: none; }
 }
+
+
+/* Footer CTA uses the site's primary purple rather than the yellow accent. */
+.ftr__cta-actions .btn--primary {
+  background: #25254e;
+  border-color: #25254e;
+  color: #fff;
+}
+.ftr__cta-actions .btn--primary:hover {
+  background: #30305f;
+  border-color: #30305f;
+  color: #fff;
+}
+.ftr__socials { display:flex; align-items:center; gap:9px; margin-top:1rem; }
+.ftr__socials a { display:grid; place-items:center; width:34px; height:34px; border:1px solid rgba(255,255,255,.24); border-radius:50%; color:#fff; transition:background .18s ease,border-color .18s ease,transform .18s ease; }
+.ftr__socials a:hover { color:#25254e; background:#fab619; border-color:#fab619; transform:translateY(-2px); }
+.ftr__socials svg { display:block; width:16px; height:16px; }
+
+/* Keep the WhatsApp shortcut minimal and stack the scroll-to-top control above it. */
+.wafloat {
+  right:18px;
+  bottom:18px;
+  display:grid;
+  place-items:center;
+  width:48px;
+  height:48px;
+  min-height:48px;
+  padding:0;
+  border-radius:50%;
+  z-index:1100;
+}
+.wafloat span { display:none; }
+.wafloat svg { display:block; width:27px; height:27px; }
+.back-to-top { bottom:82px; }
+@media (max-width:820px) {
+  .wafloat { right:14px; bottom:78px; width:46px; height:46px; min-height:46px; }
+  .back-to-top { right:17px; bottom:136px; }
+}
