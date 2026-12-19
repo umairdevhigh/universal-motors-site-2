@@ -449,4 +449,9 @@ const en = {
 export default en;
 
 type Widen<T> = T extends string ? string : T extends readonly (infer U)[] ? Widen<U>[] : T extends object ? { [K in keyof T]: Widen<T[K]> } : T;
-export type Messages = Widen<typeof en>;
+type EnglishOnlyPage = 'info' | 'nap' | 'sitemap' | 'cookie-policy' | 'shipping-policy' | 'cancellation-refund-policy' | 'disclaimer';
+type WidenedMessages = Widen<typeof en>;
+export type Messages = Omit<WidenedMessages, 'pages'> & {
+  pages: Omit<WidenedMessages['pages'], EnglishOnlyPage> &
+    Partial<Pick<WidenedMessages['pages'], EnglishOnlyPage>>;
+};
