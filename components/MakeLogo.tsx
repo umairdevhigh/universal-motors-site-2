@@ -5,7 +5,7 @@ import { useState } from 'react';
 /** Brand mark with a clean wordmark fallback when an optional SVG is absent or invalid. */
 export function MakeLogo({ src, alt }: { src: string; alt: string }) {
   const [failed, setFailed] = useState(false);
-  const label = alt.replace(/\\s+logo$/i, '').trim();
+  const label = alt.replace(/\s+logo$/i, '').trim();
 
   return (
     <span className="mk__logo">
