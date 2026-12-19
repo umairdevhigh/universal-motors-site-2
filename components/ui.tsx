@@ -160,11 +160,11 @@ function Header({ lang, r, stock, dest }: { lang: Lang; r: Resolved; stock: stri
               <a href={listingPath(lang, { stock: 'all', condition: 'used', type: item.type, filters: {} })}>{item.label}</a>
               <details className="nav__dropdown">
                 <summary aria-label={`Choose new or used ${item.label.toLowerCase()}`}></summary>
-                <div className="nav__dropdown-menu">
-                  <a href={listingPath(lang, { stock: 'all', condition: 'used', type: item.type, filters: {} })}>Used {item.label}</a>
-                  <a href={listingPath(lang, { stock: 'all', condition: 'new', type: item.type, filters: {} })}>New {item.label}</a>
-                </div>
               </details>
+              <div className="nav__dropdown-menu">
+                <a href={listingPath(lang, { stock: 'all', condition: 'used', type: item.type, filters: {} })}>Used {item.label}</a>
+                <a href={listingPath(lang, { stock: 'all', condition: 'new', type: item.type, filters: {} })}>New {item.label}</a>
+              </div>
             </div>
           ))}
           <a href={`${homePath(lang)}#destinations`}>{t.nav.destinations}</a>
