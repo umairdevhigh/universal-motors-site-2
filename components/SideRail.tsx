@@ -10,6 +10,17 @@ import type { StockCountryCode } from '@/data/taxonomy';
 import type { Vehicle } from '@/data/vehicles';
 import { stockOptions } from './ui';
 
+// Brand-specific vector assets for makes that were previously rendering as text-only fallbacks.
+const BRAND_LOGO_SRC: Record<string, string> = {
+  byd: 'https://cdn.jsdelivr.net/gh/vehiclespecs/brand-logos@main/byd-logo.svg',
+  ford: 'https://commons.wikimedia.org/wiki/Special:Redirect/file/Ford%20logo.svg',
+  haval: 'https://commons.wikimedia.org/wiki/Special:Redirect/file/Haval%202023%20logo.svg',
+  changan: 'https://commons.wikimedia.org/wiki/Special:Redirect/file/Changan%20icon.svg',
+  hummer: 'https://cdn.jsdelivr.net/gh/vehiclespecs/brand-logos@main/hummer-logo.svg',
+  jeep: 'https://cdn.jsdelivr.net/gh/vehiclespecs/brand-logos@main/jeep-logo.svg',
+  chery: 'https://commons.wikimedia.org/wiki/Special:Redirect/file/Chery%20symbol.svg',
+};
+
 const top = (items: Vehicle[], get: (x: Vehicle) => string | undefined, n: number) => {
   const m = new Map<string, number>();
   for (const x of items) { const v = get(x); if (v) m.set(v, (m.get(v) || 0) + 1); }
@@ -45,7 +56,7 @@ export function SideRail({ lang, stock = 'japan', target, showStock = false }: {
       {pool.length > 0 && <section className="rail__box">
         <h2>{rail.makes}</h2>
         <ul className="mktiles">
-          {top(makePool, (x) => x.brand, Number.MAX_SAFE_INTEGER).map(([b, n]) => <li key={b}><a href={to({ ...makeBase, brand: b })}><MakeLogo src={`/brands/${b}.svg`} alt={`${brandName(b)} logo`} /><b>{brandName(b)}</b><span className="mk__n">{numberFmt(lang, n)}</span></a></li>)}
+          {top(makePool, (x) => x.brand, Number.MAX_SAFE_INTEGER).map(([b, n]) => <li key={b}><a href={to({ ...makeBase, brand: b })}><MakeLogo src={BRAND_LOGO_SRC[b] || `/brands/${b}.svg`} alt={`${brandName(b)} logo`} /><b>{brandName(b)}</b><span className="mk__n">{numberFmt(lang, n)}</span></a></li>)}
         </ul>
       </section>}
       {groups.length > 0 && <section className="rail__box">
