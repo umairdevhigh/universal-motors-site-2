@@ -30,6 +30,9 @@ export function SideRail({ lang, stock = 'japan', target, showStock = false }: {
     pool = listVehicles(base, target);
   }
   const to = (s: Scope) => listingPath(lang, s, target);
+  // On the homepage, show every make with non-sold car inventory across all stock origins.
+  const makeBase: Scope = showStock ? { stock: 'all', condition: 'used', type: 'cars', filters: {} } : base;
+  const makePool = showStock ? listVehicles(makeBase, target) : pool;
   const groups: { title: string; rows: { label: string; n: number; href: string }[] }[] = [
     { title: t.filters.body, rows: top(pool, (x) => x.body, 6).map(([v, n]) => ({ label: (t.bodies as Record<string, string>)[v] || v, n, href: to({ ...base, body: v as Scope['body'] }) })) },
     ...(['fuel', 'transmission', 'drivetrain', 'colour'] as const).map((k) => ({
@@ -42,7 +45,7 @@ export function SideRail({ lang, stock = 'japan', target, showStock = false }: {
       {pool.length > 0 && <section className="rail__box">
         <h2>{rail.makes}</h2>
         <ul className="mktiles">
-          {top(pool, (x) => x.brand, Number.MAX_SAFE_INTEGER).map(([b, n]) => <li key={b}><a href={to({ ...base, brand: b })}><MakeLogo src={`/brands/${b}.svg`} alt={`${brandName(b)} logo`} /><b>{brandName(b)}</b><span className="mk__n">{numberFmt(lang, n)}</span></a></li>)}
+          {top(makePool, (x) => x.brand, Number.MAX_SAFE_INTEGER).map(([b, n]) => <li key={b}><a href={to({ ...makeBase, brand: b })}><MakeLogo src={`/brands/${b}.svg`} alt={`${brandName(b)} logo`} /><b>{brandName(b)}</b><span className="mk__n">{numberFmt(lang, n)}</span></a></li>)}
         </ul>
       </section>}
       {groups.length > 0 && <section className="rail__box">
