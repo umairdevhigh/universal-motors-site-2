@@ -95,7 +95,14 @@ export const STATIC_PAGES = [
   'contact-us',
   'global-offices',
   'privacy-policy',
-  'terms-of-service'
+  'terms-of-service',
+  'info',
+  'nap',
+  'sitemap',
+  'cookie-policy',
+  'shipping-policy',
+  'cancellation-refund-policy',
+  'disclaimer'
 ] as const;
 export type StaticPage = (typeof STATIC_PAGES)[number];
 export const STATIC_SUBPAGES: Record<string, string[]> = { 'about-universal-motors': ['company-profile'] };
