@@ -10,15 +10,15 @@ import type { StockCountryCode } from '@/data/taxonomy';
 import type { Vehicle } from '@/data/vehicles';
 import { stockOptions } from './ui';
 
-// Brand-specific vector assets for makes that were previously rendering as text-only fallbacks.
+// Self-hosted SVGs keep make marks reliable and consistent across all site environments.
 const BRAND_LOGO_SRC: Record<string, string> = {
-  byd: 'https://cdn.jsdelivr.net/gh/vehiclespecs/brand-logos@main/byd-logo.svg',
-  ford: 'https://commons.wikimedia.org/wiki/Special:Redirect/file/Ford%20logo.svg',
-  haval: 'https://commons.wikimedia.org/wiki/Special:Redirect/file/Haval%202023%20logo.svg',
-  changan: 'https://commons.wikimedia.org/wiki/Special:Redirect/file/Changan%20icon.svg',
-  hummer: 'https://cdn.jsdelivr.net/gh/vehiclespecs/brand-logos@main/hummer-logo.svg',
-  jeep: 'https://cdn.jsdelivr.net/gh/vehiclespecs/brand-logos@main/jeep-logo.svg',
-  chery: 'https://commons.wikimedia.org/wiki/Special:Redirect/file/Chery%20symbol.svg',
+  byd: '/brands/byd.svg',
+  ford: '/brands/ford.svg',
+  haval: '/brands/haval.svg',
+  changan: '/brands/changan.svg',
+  chery: '/brands/chery.svg',
+  hummer: '/brands/hummer.svg',
+  jeep: '/brands/jeep.svg',
 };
 
 const top = (items: Vehicle[], get: (x: Vehicle) => string | undefined, n: number) => {
