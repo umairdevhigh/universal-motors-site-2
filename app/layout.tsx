@@ -4,6 +4,7 @@ import Script from 'next/script';
 import '@fontsource-variable/plus-jakarta-sans';
 import './globals.css';
 import { BackToTop } from '@/components/BackToTop';
+import { DirectChatWidget } from '@/components/DirectChatWidget';
 import { GA4_ID, isLang, SITE_URL } from '@/lib/config';
 
 export const metadata: Metadata = {
@@ -24,6 +25,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </head>
       <body>
         {children}
+        <DirectChatWidget />
         <BackToTop />
         {GA4_ID && (
           <>
