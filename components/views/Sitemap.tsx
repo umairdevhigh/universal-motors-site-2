@@ -1,4 +1,5 @@
-import { COMPANY, type Lang } from '@/lib/config';
+import type { Lang } from '@/lib/config';
+import { countryName } from '@/lib/i18n';
 import { TARGET_COUNTRIES } from '@/data/countries';
 import { STOCK_COUNTRIES } from '@/data/taxonomy';
 import { VEHICLES } from '@/data/vehicles';
@@ -38,9 +39,9 @@ export function SitemapView({ lang }: { lang: Lang }) {
   ];
   const stockOrigins: Item[] = STOCK_COUNTRIES.flatMap((country) => {
     const count = live.filter((v) => v.stockCountry === country.code).length;
-    return count ? [{ label: `${country.name} stock`, href: listingPath(lang, { stock: country.code, filters: {} }) }] : [];
+    return count ? [{ label: `${countryName(lang, country.iso)} stock`, href: listingPath(lang, { stock: country.code, filters: {} }) }] : [];
   });
-  const destinations = TARGET_COUNTRIES.map((country) => ({ label: country.name, href: targetPath(lang, country) }));
+  const destinations = TARGET_COUNTRIES.map((country) => ({ label: countryName(lang, country.iso), href: targetPath(lang, country) }));
   const company: Item[] = [
     { label: 'About Universal Motors', href: staticPath(lang, 'about-universal-motors') },
     { label: 'Company profile', href: staticPath(lang, 'about-universal-motors', 'company-profile') },
