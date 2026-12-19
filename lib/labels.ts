@@ -4,7 +4,14 @@ import { BRANDS, OPTION_FILTER_ORDER, stockByCode, type StockCountryCode } from 
 import { ALL_MODELS, productSlug, type Vehicle } from '@/data/vehicles';
 import { homePath, listingPath, productPath, staticPath, targetPath, type Filters, type Range, type Resolved, type Scope } from './route';
 
-export const brandName = (b: string) => BRANDS[b]?.name || b;
+const BRAND_DISPLAY_NAMES: Record<string, string> = {
+  bmw: 'BMW', byd: 'BYD', ford: 'Ford', haval: 'Haval', changan: 'Changan',
+  chery: 'Chery', hummer: 'Hummer', jeep: 'Jeep', kia: 'Kia', mercedes: 'Mercedes-Benz',
+  'mercedes-benz': 'Mercedes-Benz', 'land-rover': 'Land Rover', howo: 'HOWO',
+  cat: 'CAT'
+};
+const titleCaseBrand = (value: string) => value.split('-').map((part) => part ? part[0].toUpperCase() + part.slice(1).toLowerCase() : part).join(' ');
+export const brandName = (b: string) => BRAND_DISPLAY_NAMES[b.toLowerCase()] || BRANDS[b]?.name || titleCaseBrand(b);
 export const modelName = (m: string) => ALL_MODELS.get(m)?.name || m;
 export const stockOrigin = (lang: Lang, code: StockCountryCode | 'all') => code === 'all' ? (lang === 'en' ? 'All Stock Countries' : 'Global inventory') : countryName(lang, stockByCode(code)!.iso);
 export const stockLabel = (lang: Lang, code: StockCountryCode | 'all') => code === 'all' ? stockOrigin(lang, code) : fmt(getMessages(lang).common.stockOf, { country: stockOrigin(lang, code) });
