@@ -102,7 +102,7 @@ export function TargetView({ lang, r }: { lang: Lang; r: T }) {
               <nav className="stockbar" aria-label={ct.inventoryTitle.replace(/\{[^}]+\}/g, name).trim()}>
                 {stockSwitch(lang, c, {}, true).map((s) => (
                   <a key={s.code} href={s.href} className={`stockbtn${s.code === primaryStock ? ' is-primary' : ''}`}>
-                    <span className="stockbtn__name"><Flag iso={stockByCode(s.code)!.iso} />{stockLabel(lang, s.code as never)}</span>
+                    <span className="stockbtn__name">{s.code === 'all' ? <span aria-hidden="true">🌐</span> : <Flag iso={stockByCode(s.code)!.iso} />}{s.label || stockLabel(lang, s.code as never)}</span>
                     <span className="stockbtn__n">{numberFmt(lang, s.count)}</span>
                   </a>
                 ))}
