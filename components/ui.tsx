@@ -288,7 +288,6 @@ function Footer({ lang }: { lang: Lang }) {
             <li><a href={staticPath('en', 'shipping-policy')} hrefLang="en">Shipping policy</a></li>
             <li><a href={staticPath('en', 'cancellation-refund-policy')} hrefLang="en">Cancellation & refunds</a></li>
             <li><a href={staticPath('en', 'disclaimer')} hrefLang="en">Disclaimer</a></li>
-            <li><a href="/sitemap.xml">XML sitemap</a></li>
           </ul>
         </div>
       </div>
