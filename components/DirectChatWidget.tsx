@@ -47,7 +47,7 @@ export function DirectChatWidget() {
       .dc-car{display:block;text-decoration:none;background:white;border:1px solid #e5e8ef;border-radius:10px;padding:10px;margin-top:7px;color:#25254E}.dc-car b,.dc-car span,.dc-car small{display:block}.dc-car span{font-size:12px;margin:4px 0}.dc-car small{font-size:11px;color:#16864b}
       .dc-suggestions{display:flex;gap:6px;overflow:auto;padding:8px 10px}.dc-suggestions button{white-space:nowrap;border:1px solid #e3e6ee;background:#fff;border-radius:99px;padding:7px 9px;font-size:10px;color:#25254E;cursor:pointer}
       .dc-compose{display:flex;padding:10px;border-top:1px solid #edf0f4;gap:8px}.dc-compose input{min-width:0;flex:1;border:1px solid #dfe3eb;border-radius:10px;padding:11px;font:inherit;font-size:13px;outline-color:#FAB619}.dc-compose button{width:42px;border:0;border-radius:10px;background:#FAB619;color:#25254E;font-weight:800;cursor:pointer}.dc-compose button:disabled{opacity:.5}.dc-foot{text-align:center;font-size:9px;color:#8b91a0;padding:0 8px 9px}
-      @media(max-width:480px){.dc-root{right:14px;bottom:16px}.dc-launch{width:46px;height:46px}.dc-panel{right:-2px;bottom:56px}}\n      :global(.wafloat){bottom:78px!important}\n      :global(.back-to-top){bottom:136px!important}
+      @media(max-width:480px){.dc-root{right:14px;bottom:16px}.dc-launch{width:46px;height:46px}.dc-panel{right:-2px;bottom:56px}}
     `}</style>
   </div>;
 }
