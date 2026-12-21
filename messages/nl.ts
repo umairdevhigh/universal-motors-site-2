@@ -75,10 +75,12 @@ const nl: Messages = {
   typesLower: { cars: "auto's", buses: 'bussen', trucks: 'vrachtwagens', machinery: 'machines' },
   conditions: { used: 'Tweedehands', new: 'Nieuw' },
   bodies: {
+    bus: 'Bus',
     sedan: 'Sedan', hatchback: 'Hatchback', suv: 'SUV', 'station-wagon': 'Stationwagen', 'mini-van': 'Minivan',
     van: 'Bestelwagen', 'pick-up': 'Pick-up', coupe: 'Coupé', truck: 'Vrachtwagen', excavator: 'Graafmachine'
   },
   bodiesPlural: {
+    bus: 'bussen',
     sedan: 'sedans', hatchback: 'hatchbacks', suv: "SUV's", 'station-wagon': 'stationwagens', 'mini-van': 'minivans',
     van: 'bestelwagens', 'pick-up': 'pick-ups', coupe: 'coupés', truck: 'vrachtwagens', excavator: 'graafmachines'
   },
