@@ -276,7 +276,6 @@ function Footer({ lang }: { lang: Lang }) {
           <ul>
             <li><a href={staticPath(lang, 'how-to-buy')}>{t.nav.howToBuy}</a></li>
             <li><a href={staticPath('en', 'destinations')} hrefLang="en">All destinations</a></li>
-            <li><a href={staticPath('en', 'quick-import-guide')} hrefLang="en">Quick Import Guide</a></li>
             <li><a href={staticPath(lang, 'how-to-pay')}>{t.nav.howToPay}</a></li>
             <li><a href={staticPath(lang, 'faqs')}>{t.nav.faqs}</a></li>
             <li><a href={staticPath('en', 'blog')} hrefLang="en">Blog & import guides</a></li>
