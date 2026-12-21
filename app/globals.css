@@ -1479,5 +1479,5 @@ strong, b { font-weight: 600; }
 .quick-guide__steps p { color: var(--ink-2); margin: 0; }
 @media (max-width: 680px) {
   .dest__hub-inner, .destinations-guide { align-items: flex-start; flex-direction: column; }
-  .quick-guide__steps { grid-template-columns: 1fr; }
+  .quick-guide__steps, .destinations-guide__steps { grid-template-columns: 1fr; }
 }
