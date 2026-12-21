@@ -64,6 +64,12 @@ function build(lang: Lang) {
             'authors/yousuf-sajid': { title: 'Yousuf Sajid — CEO', description: 'Universal Motors leadership contributor profile.' },
             'authors/muhammad-umair': { title: 'Muhammad Umair — International Multilingual SEO Specialist', description: 'International search and multilingual SEO contributor profile.' },
             'authors/arsalan-javed': { title: 'Arsalan Javed — Universal Motors Contributor', description: 'Universal Motors contributor profile and articles.' },
+            'authors/muhammad-waqas': { title: 'Muhammad Waqas', description: 'Used-vehicle export contributor profile.' },
+            'authors/masoud-khan': { title: 'Masoud Khan', description: 'Digital marketing contributor profile.' },
+            'authors/fizza-kindi': { title: 'Fizza Kindi', description: 'Universal Motors contributor profile.' },
+            'authors/filza-al-kindi': { title: 'Filza Al Kindi', description: 'Universal Motors contributor profile.' },
+            'authors/muniba-khan': { title: 'Muniba Khan', description: 'Visual content contributor profile.' },
+
           };
           const post = posts[r.sub || ''] || posts[''];
           return { k: 'page', t: post.title, u: path, w: norm(post.title + ' ' + post.description) };
