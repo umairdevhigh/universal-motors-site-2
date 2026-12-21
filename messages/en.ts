@@ -72,12 +72,12 @@ const en = {
     kindFilter: 'Filter page',
     kindListing: 'Listing'
   },
-  types: { cars: 'Cars', trucks: 'Trucks', machinery: 'Machinery' },
-  typesLower: { cars: 'cars', trucks: 'trucks', machinery: 'machinery' },
+  types: { cars: 'Cars', buses: 'Buses', trucks: 'Trucks', machinery: 'Machinery' },
+  typesLower: { cars: 'cars', buses: 'buses', trucks: 'trucks', machinery: 'machinery' },
   conditions: { used: 'Used', new: 'New' },
   bodies: {
     sedan: 'Sedan', hatchback: 'Hatchback', suv: 'SUV', 'station-wagon': 'Station wagon', 'mini-van': 'Mini van',
-    van: 'Van', 'pick-up': 'Pick-up', coupe: 'Coupe', truck: 'Truck', excavator: 'Excavator'
+    van: 'Van', 'pick-up': 'Pick-up', coupe: 'Coupe', bus: 'Bus', truck: 'Truck', excavator: 'Excavator'
   },
   bodiesPlural: {
     sedan: 'sedans', hatchback: 'hatchbacks', suv: 'SUVs', 'station-wagon': 'station wagons', 'mini-van': 'mini vans',
