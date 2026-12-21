@@ -153,6 +153,7 @@ function Header({ lang, r, stock, dest }: { lang: Lang; r: Resolved; stock: stri
           <a href={listingPath(lang, { stock: 'all', filters: {} })} className="nav__hl">{e.nav2.inventory}</a>
           {([
             { type: 'cars' as const, label: 'Cars' },
+            { type: 'buses' as const, label: t.types.buses },
             { type: 'trucks' as const, label: t.nav.trucks },
             { type: 'machinery' as const, label: t.nav.machinery }
           ]).map((item) => (
@@ -220,7 +221,7 @@ function Footer({ lang }: { lang: Lang }) {
   const t = getMessages(lang);
   const featured = ['kenya', 'tanzania', 'uganda', 'zambia', 'zimbabwe', 'jamaica', 'ghana', 'united-kingdom'];
   const destinations = featured.map((slug) => TARGET_COUNTRIES.find((c) => c.slug === slug)).filter(Boolean);
-  const categories = (['cars', 'trucks', 'machinery'] as const).filter((type) =>
+  const categories = (['cars', 'buses', 'trucks', 'machinery'] as const).filter((type) =>
     listVehicles({ stock: 'all', condition: 'used', type, filters: {} }).length > 0
   );
   const headOffice = COMPANY.offices[0];
