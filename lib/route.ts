@@ -59,7 +59,8 @@ export const STATIC_LANGS: Partial<Record<StaticPage, Lang[]>> = {
   'cookie-policy': ['en'],
   'shipping-policy': ['en'],
   'cancellation-refund-policy': ['en'],
-  disclaimer: ['en'],\n  blog: ['en']
+  disclaimer: ['en'],
+  blog: ['en']
 };
 
 // ---------------------------------------------------------------- builders
