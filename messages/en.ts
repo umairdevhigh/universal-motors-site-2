@@ -76,10 +76,12 @@ const en = {
   typesLower: { cars: 'cars', buses: 'buses', trucks: 'trucks', machinery: 'machinery' },
   conditions: { used: 'Used', new: 'New' },
   bodies: {
+    bus: 'Bus',
     sedan: 'Sedan', hatchback: 'Hatchback', suv: 'SUV', 'station-wagon': 'Station wagon', 'mini-van': 'Mini van',
     van: 'Van', 'pick-up': 'Pick-up', coupe: 'Coupe', bus: 'Bus', truck: 'Truck', excavator: 'Excavator'
   },
   bodiesPlural: {
+    bus: 'buses',
     sedan: 'sedans', hatchback: 'hatchbacks', suv: 'SUVs', 'station-wagon': 'station wagons', 'mini-van': 'mini vans',
     van: 'vans', 'pick-up': 'pick-ups', coupe: 'coupes', truck: 'trucks', excavator: 'excavators'
   },
