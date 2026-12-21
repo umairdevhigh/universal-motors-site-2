@@ -54,7 +54,9 @@ export function SitemapView({ lang }: { lang: Lang }) {
     { label: 'How to buy', href: staticPath(lang, 'how-to-buy') },
     { label: 'How to pay', href: staticPath(lang, 'how-to-pay') },
     { label: 'FAQs', href: staticPath(lang, 'faqs') },
-    { label: 'Customer testimonials', href: staticPath(lang, 'testimonials') }
+    { label: 'Customer testimonials', href: staticPath(lang, 'testimonials') },
+    { label: 'Vehicle import and export blog', href: staticPath('en', 'blog') },
+    { label: 'Blog contributor profiles', href: staticPath('en', 'blog', 'authors') }
   ];
   const policies: Item[] = [
     { label: 'Privacy policy', href: staticPath('en', 'privacy-policy') },
