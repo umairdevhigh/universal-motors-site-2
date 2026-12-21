@@ -39,6 +39,19 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     case 'home':
       return buildMetadata({ r, lang, path, title: m.homeTitle, description: m.homeDescription, index: true });
     case 'static': {
+      if (r.page === 'blog') {
+        const titles: Record<string, { title: string; description: string }> = {
+          '': { title: 'Vehicle Import & Export Blog | Buying, Shipping and Customs Guides', description: 'Evidence-led guides to importing used cars, reading Japanese auction sheets, RoRo vs container shipping, landed costs and Kenya vehicle import rules.' },
+          authors: { title: 'Our Contributors | Universal Motors Blog', description: 'Meet the publicly verifiable Universal Motors-associated contributors behind our vehicle import and export guides.' },
+          'import-used-car-from-japan-complete-guide': { title: 'How to Import a Used Car from Japan: Complete Buyer Guide', description: 'Learn how to check import rules, verify a Japanese used car, understand export documents, compare shipping and prepare for customs clearance.' },
+          'japanese-car-auction-sheet-how-to-read': { title: 'How to Read a Japanese Car Auction Sheet: Grades and Red Flags', description: 'Understand auction grades, condition maps, inspector remarks, mileage checks and the questions to ask before buying.' },
+          'roro-vs-container-car-shipping': { title: 'RoRo vs Container Car Shipping: Cost, Protection and Choice', description: 'Compare RoRo and container vehicle shipping, carrier requirements, insurance, route availability and total costs.' },
+          'calculate-total-landed-cost-imported-car': { title: 'How to Calculate the Total Landed Cost of an Imported Car', description: 'Understand FOB, freight, insurance, CIF, customs valuation, duties and destination fees with an interactive cost estimator.' },
+          'kenya-used-car-import-rules-and-costs': { title: 'Kenya Used Car Import Rules: Age, RHD, Inspection and Customs', description: 'Check Kenya vehicle age and steering requirements, KEBS inspection, KRA documents, customs valuation and clearance.' }
+        };
+        const meta = titles[r.sub || ''] || titles[''];
+        return buildMetadata({ r, lang, path, title: meta.title, description: meta.description, index: true });
+      }
       const c = staticContent(lang, r);
       return buildMetadata({ r, lang, path, title: `${c.title} | Universal Motors`, description: c.description, index: true });
     }
