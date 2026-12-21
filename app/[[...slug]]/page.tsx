@@ -19,6 +19,7 @@ import { staticContent, StaticView } from '@/components/views/Static';
 import { TargetView } from '@/components/views/Target';
 import { SitemapView } from '@/components/views/Sitemap';
 import { BlogView } from '@/components/views/Blog';
+import { DestinationsView } from '@/components/views/Destinations';
 
 type Props = { params: Promise<{ slug?: string[] }> };
 
@@ -114,7 +115,7 @@ export default async function Page(props: Props) {
   return (
     <Shell lang={lang} r={r} stock={stock} dest={destT ? d : 'global'}>
       {r.kind === 'home' && <HomeView lang={lang} stock={stock} dest={destT} />}
-      {r.kind === 'static' && (r.page === 'sitemap' ? <SitemapView lang={lang} /> : r.page === 'testimonials' ? <TestimonialsView lang={lang} r={r} /> : r.page === 'blog' ? <BlogView lang={lang} sub={r.sub} /> : <StaticView lang={lang} r={r} />)}
+      {r.kind === 'static' && (r.page === 'destinations' ? <DestinationsView lang={lang} /> : r.page === 'sitemap' ? <SitemapView lang={lang} /> : r.page === 'testimonials' ? <TestimonialsView lang={lang} r={r} /> : r.page === 'blog' ? <BlogView lang={lang} sub={r.sub} /> : <StaticView lang={lang} r={r} />)}
       {r.kind === 'target' && <TargetView lang={lang} r={r} />}
       {r.kind === 'listing' && <ListingView lang={lang} r={r} dest={destT} />}
       {r.kind === 'product' && <ProductView lang={lang} r={r} />}
