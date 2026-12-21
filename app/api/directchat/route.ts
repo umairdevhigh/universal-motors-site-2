@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { VEHICLES } from '@/data/vehicles';
 import { COMPANY } from '@/lib/config';
+import { saveDirectChatTurn } from '@/lib/adminStore';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -11,6 +12,7 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const message = typeof body.message === 'string' ? body.message.slice(0,1000) : '';
+    const conversationId = typeof body.conversationId === 'string' ? body.conversationId : '';
     if (!message.trim()) return NextResponse.json({reply:'Please enter a message.'},{status:400});
     const q = clean(message);
     const wantsHuman = /human|agent|person|sales team|speak to|call me|contact me|representative/.test(q);
@@ -35,6 +37,11 @@ export async function POST(req: NextRequest) {
     else if (/country|where.*ship|destination/.test(q)) reply = 'We support international enquiries. Which destination country should I use to narrow down suitable stock and explain the import considerations?';
     else if (/price|cost|quote/.test(q)) reply = 'Vehicle prices shown on the website are generally FOB USD and may change. Import freight, insurance, duties, taxes and local charges are separate unless confirmed in a written quotation. Tell me the vehicle and destination country to narrow this down.';
     else reply = 'I can help you search the available inventory, compare vehicles, explain the export process and collect the details our sales team needs. Tell me your destination country, vehicle type and approximate budget in USD.';
-    return NextResponse.json({reply,vehicles:cards});
+    let chatSaved = false;
+    if (conversationId) {
+      try { await saveDirectChatTurn(conversationId, message, reply); chatSaved = true; }
+      catch (error) { console.error('[directchat] conversation persistence failed:', error instanceof Error ? error.message : 'unknown error'); }
+    }
+    return NextResponse.json({reply,vehicles:cards,chatSaved});
   } catch { return NextResponse.json({reply:'Sorry, I could not process that message. Please try again.'},{status:400}); }
 }
