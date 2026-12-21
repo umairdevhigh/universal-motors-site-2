@@ -48,7 +48,7 @@ export function HomeView({ lang, stock, dest }: { lang: Lang; stock: 'all' | Sto
   const finderDests = TARGET_COUNTRIES.map((c) => ({ slug: c.slug, name: cn(c), href: targetPath(cl(c), c) })).sort((a, b) => a.name.localeCompare(b.name, lang));
   const makesFor = (type: 'cars' | 'buses' | 'trucks' | 'machinery') =>
     [...new Set(live.filter((x) => x.type === type).map((x) => x.brand))].sort().map((b) => ({ label: brandName(b), href: listingPath(lang, { stock: live.find((x) => x.type === type && x.brand === b)!.stockCountry, condition: 'used', type, brand: b, filters: {} }) }));
-  const modelsFor = (type: 'cars' | 'trucks' | 'machinery') => {
+  const modelsFor = (type: 'cars' | 'buses' | 'trucks' | 'machinery') => {
     const out: Record<string, { label: string; href: string }[]> = {};
     for (const mk of makesFor(type)) {
       const brand = live.find((x) => x.type === type && brandName(x.brand) === mk.label)!.brand;
