@@ -60,9 +60,14 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
           'international-vehicle-fleet-procurement': { title: 'International Fleet Procurement: A Guide for Dealers and Businesses', description: 'Plan fleet sourcing with clear specifications, supplier checks, inspection standards, lifecycle cost and shipping.' },
           'right-hand-drive-vs-left-hand-drive-markets': { title: 'Right-Hand Drive vs Left-Hand Drive: Export Buyer Guide', description: 'Check steering configuration, import eligibility, headlamp rules, road safety and destination requirements.' },
           'after-import-used-car-maintenance-first-30-days': { title: 'First 30 Days After Importing a Used Car: Maintenance Checklist', description: 'A post-arrival checklist for safety, fluids, tyres, brakes, servicing, local support and ownership documents.' },
-          'authors-yousuf-sajid': { title: 'Yousuf Sajid | CEO & Universal Motors Contributor', description: 'Leadership profile for Yousuf Sajid, CEO of Universal Motors Ltd, with company and editorial contribution context.' },
-          'authors-muhammad-umair': { title: 'Muhammad Umair | International Multilingual SEO Specialist', description: 'Meet Muhammad Umair, International Multilingual SEO Specialist contributing to Universal Motors’ global search and content strategy.' },
-          'authors-arsalan-javed': { title: 'Arsalan Javed | Universal Motors Ltd Contributor', description: 'Professional profile and Universal Motors contribution details for Arsalan Javed.' },
+          'authors/yousuf-sajid': { title: 'Yousuf Sajid | CEO, Universal Motors Ltd', description: 'Leadership profile for Yousuf Sajid, CEO of Universal Motors Ltd.' },
+          'authors/muhammad-umair': { title: 'Muhammad Umair | International Multilingual SEO Specialist', description: 'International multilingual SEO, technical SEO, AEO and GEO contributor profile.' },
+          'authors/arsalan-javed': { title: 'Arsalan Javed | Universal Motors Ltd Contributor', description: 'Professional profile and editorial contributions from Arsalan Javed.' },
+          'authors/muhammad-waqas': { title: 'Muhammad Waqas | Vehicle Export Contributor', description: 'Vehicle sourcing and used-vehicle export contributor profile.' },
+          'authors/masoud-khan': { title: 'Masoud Khan | Digital Marketing Contributor', description: 'Digital marketing, content strategy and search visibility contributor profile.' },
+          'authors/fizza-kindi': { title: 'Fizza Kindi | Universal Motors Contributor', description: 'Universal Motors contributor profile and published articles.' },
+          'authors/filza-al-kindi': { title: 'Filza Al Kindi | Universal Motors Contributor', description: 'Universal Motors contributor profile and published articles.' },
+          'authors/muniba-khan': { title: 'Muniba Khan | Visual Content Contributor', description: 'Graphic design, visual content and brand identity contributor profile.' },
         };
         const meta = titles[r.sub || ''] || titles[''];
         return buildMetadata({ r, lang, path, title: meta.title, description: meta.description, index: true });
