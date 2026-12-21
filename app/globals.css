@@ -1468,6 +1468,9 @@ strong, b { font-weight: 600; }
 .destinations-guide { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; margin-top: 2.5rem; padding: 1.4rem 1.5rem; background: #f5fcff; border: 1px solid var(--line); border-radius: var(--r); }
 .destinations-guide h2 { margin: 0 0 .3rem; font-size: 1.15rem; }
 .destinations-guide p { margin: 0; color: var(--ink-2); }
+.destinations-guide__steps { margin: 0; padding-left: 1.25rem; flex: 1 1 32rem; color: var(--ink-2); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem 1.25rem; }
+.destinations-guide__steps li { padding-left: .15rem; }
+.destinations-guide__steps strong { color: var(--ink); }
 .quick-guide { padding-block: 2rem 4rem; }
 .quick-guide__steps { list-style: none; padding: 0; margin: 1.5rem 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; counter-reset: guide; }
 .quick-guide__steps li { counter-increment: guide; padding: 1.1rem; border: 1px solid var(--line); border-radius: var(--r-sm); background: #fff; }
