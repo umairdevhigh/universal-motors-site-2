@@ -16,7 +16,7 @@ const AUTHORS: Author[] = [
   { id: 'muniba-khan', name: 'Muniba Khan', role: 'Graphic Designer and Visual Content Creator', location: 'Karachi, Pakistan', bio: 'A Universal Motors Ltd-associated creative professional. Her public LinkedIn headline describes work in graphic design, illustration, logo design, flyer and brochure design, brand identity and calligraphy. A Universal Motors hiring post also identifies her as the contact for a Content Creator role.', experience: 'Public company hiring material describes a 1–3 year experience requirement for the Content Creator vacancy; this is not represented as Muniba’s personal years of experience.', focus: ['Graphic design', 'Visual storytelling', 'Brand identity and content'], linkedin: 'https://pk.linkedin.com/in/muniba-khan-a08a5332a', initials: 'MK' }
 ];
 
-type Section = { heading: string; paragraphs: string[]; bullets?: string[]; note?: string };
+type Section = { heading: string; paragraphs?: string[]; bullets?: string[]; note?: string };
 type Article = { slug: string; title: string; deck: string; category: string; read: string; date: string; author: string; keywords: string[]; intro: string; sections: Section[]; faq: { q: string; a: string }[]; takeaways: string[]; visual: 'steps'|'auction'|'shipping'|'cost'|'kenya'; sources: { label: string; url: string }[] };
 const ARTICLES: Article[] = [
   {
