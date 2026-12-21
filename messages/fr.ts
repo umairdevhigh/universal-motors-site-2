@@ -72,7 +72,7 @@ const fr: Messages = {
     kindListing: 'Annonce'
   },
   types: { cars: 'Voitures', trucks: 'Camions', machinery: 'Engins' },
-  typesLower: { cars: 'voitures', trucks: 'camions', machinery: 'engins' },
+  typesLower: { cars: 'voitures', buses: 'bus', trucks: 'camions', machinery: 'engins' },
   conditions: { used: 'Occasion', new: 'Neuf' },
   bodies: {
     sedan: 'Berline', hatchback: 'Compacte', suv: 'SUV', 'station-wagon': 'Break', 'mini-van': 'Monospace',
