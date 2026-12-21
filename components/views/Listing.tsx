@@ -40,7 +40,9 @@ function valueOf(x: Vehicle, k: FilterKey | 'brand' | 'body'): string | number |
   }
 }
 
-export function ListingView({ lang, r, dest }: { lang: Lang; r: L; dest?: TargetCountry }) {
+const PAGE_SIZE = 100;
+
+export function ListingView({ lang, r, dest, page = 1 }: { lang: Lang; r: L; dest?: TargetCountry; page?: number }) {
   const t = getMessages(lang);
   const { scope, target } = r;
   // A destination chosen in the header only narrows what is shown; the URL and canonical page never change.
@@ -48,6 +50,11 @@ export function ListingView({ lang, r, dest }: { lang: Lang; r: L; dest?: Target
   const items = listVehicles(scope, eff);
   const totalNoTarget = eff ? listVehicles(scope).length : 0;
   const h1 = headingFor(lang, r);
+  const sortedItems = [...items].sort((a, b) => b.addedAt.localeCompare(a.addedAt) || b.year - a.year);
+  const pageCount = Math.max(1, Math.ceil(sortedItems.length / PAGE_SIZE));
+  const currentPage = Math.min(Math.max(1, page), pageCount);
+  const pageItems = sortedItems.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  const pageHref = (n: number) => `${link(scope)}${n > 1 ? `?page=${n}` : ''}`;
   const link = (s: Scope) => listingPath(lang, s, target);
 
   // ----- facets (each value is a real folder URL, only offered when it has stock)
@@ -152,7 +159,20 @@ export function ListingView({ lang, r, dest }: { lang: Lang; r: L; dest?: Target
           </aside>
           <div>
             <p className="listing__count">{fmt(t.common.results, { count: numberFmt(lang, items.length) })} · {t.listing.sort}</p>
-            {items.length ? <VehicleGrid lang={lang} items={items.sort((a, b) => b.addedAt.localeCompare(a.addedAt) || b.year - a.year)} /> : (
+            {items.length ? <>
+              <VehicleGrid lang={lang} items={pageItems} />
+              {pageCount > 1 && <nav className="pagination" aria-label="Listing pages">
+                <span className="pagination__summary">Page {currentPage} of {pageCount}</span>
+                <div className="pagination__links">
+                  {currentPage > 1 && <a className="pagination__link" href={pageHref(currentPage - 1)} rel="prev">Previous</a>}
+                  {Array.from({ length: pageCount }, (_, i) => i + 1).filter((n) => n === 1 || n === pageCount || Math.abs(n - currentPage) <= 2).map((n, i, visible) => <span key={n} className="pagination__item">
+                    {i > 0 && n - visible[i - 1] > 1 && <span className="pagination__ellipsis">…</span>}
+                    <a className={`pagination__link${n === currentPage ? ' is-current' : ''}`} href={pageHref(n)} aria-current={n === currentPage ? 'page' : undefined}>{n}</a>
+                  </span>)}
+                  {currentPage < pageCount && <a className="pagination__link" href={pageHref(currentPage + 1)} rel="next">Next</a>}
+                </div>
+              </nav>}
+            </> : (
               <div className="empty">
                 <p><strong>{t.common.noResults}</strong></p>
                 <p>{fmt(t.common.noResultsHint, { auction: numberFmt(lang, 150000) })}</p>
