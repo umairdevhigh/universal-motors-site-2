@@ -62,7 +62,7 @@ export function breadcrumbs(lang: Lang, r: Resolved): Crumb[] {
   let target = r.kind === 'listing' ? r.target : undefined;
   if (r.kind === 'product') {
     const x = r.vehicle;
-    scope = { stock: x.stockCountry, condition: x.condition, type: x.type, brand: x.brand, body: x.body, filters: { model: x.model } };
+    scope = { stock: x.stockCountry, owner: x.stockOwner, condition: x.condition, type: x.type, brand: x.brand, body: x.body, filters: { model: x.model } };
     tail = { name: `${vehicleName(x)} ${x.year}` };
   } else if (r.kind === 'listing') scope = r.scope;
   else return [];
@@ -70,8 +70,9 @@ export function breadcrumbs(lang: Lang, r: Resolved): Crumb[] {
   const c: Crumb[] = [home];
   if (target) c.push({ name: countryName(lang, target.iso), href: targetPath(lang, target) });
   const steps: Scope[] = [];
-  const base: Scope = { stock: scope.stock, owner: scope.owner, filters: {} };
+  const base: Scope = { stock: scope.stock, filters: {} };
   steps.push({ ...base });
+  if (scope.owner) steps.push({ ...base, owner: scope.owner });
   if (scope.condition) steps.push({ ...base, condition: scope.condition });
   if (scope.type) steps.push({ ...base, condition: scope.condition, type: scope.type });
   let acc: Scope = { ...base, condition: scope.condition, type: scope.type };
