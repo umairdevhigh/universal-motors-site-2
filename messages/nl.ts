@@ -71,8 +71,8 @@ const nl: Messages = {
     kindFilter: 'Filterpagina',
     kindListing: 'Aanbod'
   },
-  types: { cars: "Auto's", trucks: 'Vrachtwagens', machinery: 'Machines' },
-  typesLower: { cars: "auto's", trucks: 'vrachtwagens', machinery: 'machines' },
+  types: { cars: "Auto's", buses: 'Bussen', trucks: 'Vrachtwagens', machinery: 'Machines' },
+  typesLower: { cars: "auto's", buses: 'bussen', trucks: 'vrachtwagens', machinery: 'machines' },
   conditions: { used: 'Tweedehands', new: 'Nieuw' },
   bodies: {
     sedan: 'Sedan', hatchback: 'Hatchback', suv: 'SUV', 'station-wagon': 'Stationwagen', 'mini-van': 'Minivan',
