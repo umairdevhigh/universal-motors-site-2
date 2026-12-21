@@ -289,18 +289,6 @@ const en = {
       description: 'Explore the 43 destination markets served by Universal Motors. Choose your country to view local vehicle import information and available stock.',
       body: []
     },
-    'quick-import-guide': {
-      title: 'Quick Import Guide',
-      description: 'A practical overview of choosing an eligible vehicle, requesting an export quotation, preparing documents and arranging shipping with Universal Motors.',
-      body: [
-        'Choose your destination. Start with the country page to review the market information and the relevant contact route.',
-        'Confirm import eligibility. Vehicle age, steering position, vehicle category, inspection, emissions and registration requirements vary by country and can change. Confirm the current rules with the relevant local authority or a licensed clearing agent before committing to a vehicle.',
-        'Choose a vehicle. Browse available stock or ask Universal Motors to source a vehicle from its export network. Confirm the stock ID, specification, condition, inspection information and current availability.',
-        'Request an export quotation. Ask the sales team to confirm the vehicle price and the shipping basis, such as FOB or CIF, together with any freight or insurance included. Duties, taxes, port handling and local clearance charges may be additional.',
-        'Confirm the order and documents. Review the proforma invoice and payment instructions, then confirm the export documents required for your destination with your sales contact and clearing agent.',
-        'Arrange shipping and destination clearance. Shipping may be arranged by RoRo or container depending on the vehicle and route. Vessel schedules and transit estimates can change; coordinate arrival, customs clearance and collection with your local agent.'
-      ]
-    },
     'company-profile': {
       title: 'Company profile',
       description: 'Company profile of Universal Motors LTD: offices, contact lines and export services.',
@@ -466,7 +454,7 @@ const en = {
 export default en;
 
 type Widen<T> = T extends string ? string : T extends readonly (infer U)[] ? Widen<U>[] : T extends object ? { [K in keyof T]: Widen<T[K]> } : T;
-type EnglishOnlyPage = 'info' | 'nap' | 'sitemap' | 'cookie-policy' | 'shipping-policy' | 'cancellation-refund-policy' | 'disclaimer' | 'destinations' | 'quick-import-guide';
+type EnglishOnlyPage = 'info' | 'nap' | 'sitemap' | 'cookie-policy' | 'shipping-policy' | 'cancellation-refund-policy' | 'disclaimer' | 'destinations';
 type WidenedMessages = Widen<typeof en>;
 export type Messages = Omit<WidenedMessages, 'pages'> & {
   pages: Omit<WidenedMessages['pages'], EnglishOnlyPage> &
