@@ -116,3 +116,70 @@ export async function updateEnquiryStatus(pathname: string, status: LeadStatus) 
 }
 
 export const LEAD_STATUSES: LeadStatus[] = ['new', 'contacted', 'quoted', 'negotiation', 'converted', 'lost'];
+
+
+export type DirectChatMessage = { role: 'assistant' | 'user'; text: string; at: string };
+export type DirectChatConversation = {
+  id: string;
+  startedAt: string;
+  updatedAt: string;
+  messages: DirectChatMessage[];
+};
+const CHAT_PREFIX = 'admin/directchat/';
+
+export async function saveDirectChatTurn(id: string, userText: string, assistantText: string) {
+  if (!/^[a-f0-9-]{20,40}$/i.test(id)) throw new Error('Invalid chat reference.');
+  const pathname = CHAT_PREFIX + id + '.json';
+  const existing = await readChatPath(pathname);
+  const now = new Date().toISOString();
+  const conversation: DirectChatConversation = existing || { id, startedAt: now, updatedAt: now, messages: [] };
+  conversation.messages.push(
+    { role: 'user', text: userText.slice(0, 1000), at: now },
+    { role: 'assistant', text: assistantText.slice(0, 3000), at: now }
+  );
+  conversation.messages = conversation.messages.slice(-100);
+  conversation.updatedAt = now;
+  await writeChatPath(pathname, conversation, !!existing);
+}
+
+async function readChatPath(pathname: string): Promise<DirectChatConversation | null> {
+  const { token, storeId } = credentials();
+  const response = await fetch(blobUrl(storeId, pathname), { headers: { authorization: 'Bearer ' + token }, cache: 'no-store' });
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error('Could not read chat (' + response.status + ').');
+  return await response.json() as DirectChatConversation;
+}
+
+async function writeChatPath(pathname: string, chat: DirectChatConversation, overwrite: boolean) {
+  await apiRequest('/?pathname=' + encodeURIComponent(pathname), {
+    method: 'PUT',
+    headers: {
+      'x-vercel-blob-access': 'private',
+      'x-content-type': 'application/json',
+      'x-add-random-suffix': '0',
+      'x-allow-overwrite': overwrite ? '1' : '0'
+    },
+    body: JSON.stringify(chat)
+  });
+}
+
+export async function readDirectChats(): Promise<DirectChatConversation[]> {
+  let cursor: string | undefined;
+  let hasMore = true;
+  const paths: string[] = [];
+  while (hasMore) {
+    const params = new URLSearchParams({ prefix: CHAT_PREFIX, limit: '1000' });
+    if (cursor) params.set('cursor', cursor);
+    const response = await apiRequest('/?' + params.toString(), { method: 'GET' });
+    const page = await response.json() as { blobs?: { pathname: string }[]; cursor?: string; hasMore?: boolean };
+    paths.push(...(page.blobs || []).map((blob) => blob.pathname));
+    hasMore = !!page.hasMore;
+    cursor = page.cursor;
+  }
+  const rows: DirectChatConversation[] = [];
+  for (let i = 0; i < paths.length; i += 12) {
+    const batch = await Promise.all(paths.slice(i, i + 12).map(readChatPath));
+    rows.push(...batch.filter((row): row is DirectChatConversation => !!row));
+  }
+  return rows.sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
+}
