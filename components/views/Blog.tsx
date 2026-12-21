@@ -183,16 +183,16 @@ const FEATURED_VEHICLE_IMAGES: Record<string, { src: string; alt: string }> = {
   'roro-vs-container-car-shipping': { src: 'https://images.unsplash.com/photo-1566847438217-76e82d383f84?auto=format&fit=crop&w=1400&q=85', alt: 'Vehicle carrier transport and logistics' },
   'calculate-total-landed-cost-imported-car': { src: 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=1400&q=85', alt: 'Modern passenger car on a road' },
   'kenya-used-car-import-rules-and-costs': { src: 'https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=1400&q=85', alt: 'SUV photographed in a natural outdoor setting' },
-  'hybrid-vs-petrol-used-cars': { src: 'https://images.unsplash.com/photo-1593941707882-a5bba14938c7?auto=format&fit=crop&w=1400&q=85', alt: 'Electric vehicle charging' },
-  'used-electric-car-battery-health': { src: 'https://images.unsplash.com/photo-1593941707882-a5bba14938c7?auto=format&fit=crop&w=1400&q=85', alt: 'Electric vehicle charging station' },
-  'suv-pickup-or-sedan': { src: 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1400&q=85', alt: 'SUV driving on an open road' },
-  'used-truck-inspection-checklist': { src: 'https://images.unsplash.com/photo-1519003722824-194d4455a60c?auto=format&fit=crop&w=1400&q=85', alt: 'Commercial truck on the road' },
-  'buying-a-used-excavator': { src: 'https://images.unsplash.com/photo-1580901368919-7738efb0f87e?auto=format&fit=crop&w=1400&q=85', alt: 'Heavy construction equipment at a worksite' },
-  'used-car-mileage-vs-age': { src: 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1400&q=85', alt: 'Modern car photographed from the front' },
-  'used-diesel-engine-inspection': { src: 'https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=1400&q=85', alt: 'Vehicle engine bay and mechanical components' },
-  'international-fleet-procurement': { src: 'https://images.unsplash.com/photo-1501706362039-c6e13d5d4f4a?auto=format&fit=crop&w=1400&q=85', alt: 'Fleet of vehicles ready for transport' },
-  'right-hand-drive-vs-left-hand-drive': { src: 'https://images.unsplash.com/photo-1502161254066-6c74afbf07aa?auto=format&fit=crop&w=1400&q=85', alt: 'Car dashboard and steering wheel' },
-  'first-30-days-after-importing-used-car': { src: 'https://images.unsplash.com/photo-1507136566006-cfc505b114fc?auto=format&fit=crop&w=1400&q=85', alt: 'Used car parked outdoors after delivery' }
+  'hybrid-vs-petrol-used-car': { src: 'https://images.unsplash.com/photo-1593941707882-a5bba14938c7?auto=format&fit=crop&w=1400&q=85', alt: 'Electric vehicle charging' },
+  'used-electric-car-battery-health-check': { src: 'https://images.unsplash.com/photo-1593941707882-a5bba14938c7?auto=format&fit=crop&w=1400&q=85', alt: 'Electric vehicle charging station' },
+  'how-to-choose-right-suv-pickup-sedan': { src: 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1400&q=85', alt: 'SUV driving on an open road' },
+  'used-truck-prepurchase-inspection-checklist': { src: 'https://images.unsplash.com/photo-1519003722824-194d4455a60c?auto=format&fit=crop&w=1400&q=85', alt: 'Commercial truck on the road' },
+  'buying-used-excavator-heavy-machinery': { src: 'https://images.unsplash.com/photo-1580901368919-7738efb0f87e?auto=format&fit=crop&w=1400&q=85', alt: 'Heavy construction equipment at a worksite' },
+  'used-car-mileage-vs-age-what-matters': { src: 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1400&q=85', alt: 'Modern car photographed from the front' },
+  'diesel-engine-inspection-used-vehicle': { src: 'https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=1400&q=85', alt: 'Vehicle engine bay and mechanical components' },
+  'international-vehicle-fleet-procurement': { src: 'https://images.unsplash.com/photo-1501706362039-c6e13d5d4f4a?auto=format&fit=crop&w=1400&q=85', alt: 'Fleet of vehicles ready for transport' },
+  'right-hand-drive-vs-left-hand-drive-markets': { src: 'https://images.unsplash.com/photo-1502161254066-6c74afbf07aa?auto=format&fit=crop&w=1400&q=85', alt: 'Car dashboard and steering wheel' },
+  'after-import-used-car-maintenance-first-30-days': { src: 'https://images.unsplash.com/photo-1507136566006-cfc505b114fc?auto=format&fit=crop&w=1400&q=85', alt: 'Used car parked outdoors after delivery' }
 };
 
 function Graphic({ type, slug }: { type: Article['visual']; slug?: string }) {
