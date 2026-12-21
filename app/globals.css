@@ -1338,3 +1338,31 @@ strong, b { font-weight: 600; }
 .blog-checklist input{width:17px;height:17px;min-height:17px;flex:0 0 17px;margin-top:3px;accent-color:#17a650}
 @media(max-width:900px){.blog-hero__grid,.blog-article-hero__grid{grid-template-columns:1fr}.blog-trust__grid{grid-template-columns:repeat(2,minmax(0,1fr))}.blog-author-grid{grid-template-columns:1fr 1fr}.blog-article-layout{grid-template-columns:1fr;gap:20px}.blog-toc{position:static;max-height:none}.blog-toc ol{columns:2}}
 @media(max-width:620px){.blog-hero,.blog-article-hero{padding:38px 0}.blog-card-grid,.blog-card--featured{grid-template-columns:1fr}.blog-card--featured{display:flex;grid-column:auto}.blog-trust__grid,.blog-author-grid{grid-template-columns:1fr}.blog-heading{align-items:flex-start;flex-direction:column}.blog-heading>a{white-space:normal}.blog-graphic{padding:15px;min-height:180px}.blog-graphic__nodes{gap:4px}.blog-graphic__node i{right:-6px}.blog-graphic__node strong{font-size:.59rem}.blog-article-layout{padding-top:24px}.blog-article{padding:20px}.blog-tool__fields{grid-template-columns:1fr}.blog-toc ol{columns:1}.blog-next{flex-direction:column}}
+
+
+/* Editorial featured art: vehicle illustration with contextual port/road scene. */
+.blog-graphic{position:relative;isolation:isolate;background:linear-gradient(145deg,#f7fbff 0%,#dceaf2 55%,#b7cbd7 100%);min-height:250px}
+.blog-graphic:before{content:"";position:absolute;inset:auto -8% -20% -8%;height:46%;background:linear-gradient(180deg,#c6d3da,#8fa5b3);transform:skewY(-5deg);z-index:-1}
+.blog-graphic:after{content:"";position:absolute;right:8%;top:16%;width:34%;height:22%;border-radius:50%;background:rgba(250,182,25,.22);filter:blur(18px);z-index:-1}
+.blog-graphic__nodes{position:relative;z-index:2}
+.blog-graphic__top,.blog-graphic__bottom{position:relative;z-index:2}
+.blog-graphic__nodes:before{content:"";position:absolute;left:4%;right:4%;bottom:-36px;height:55px;border-radius:50%;background:rgba(37,37,78,.12);filter:blur(12px);z-index:-1}
+.blog-card__visual{background:linear-gradient(135deg,#25254e,#285c70);padding:14px}
+.blog-card__visual .blog-graphic{min-height:220px}
+.blog-card__visual .blog-graphic__nodes{margin:18px 0}
+.blog-coauthors{display:flex;gap:16px;flex-wrap:wrap;margin-top:18px}
+.blog-profile-head{display:flex;align-items:center;gap:22px}
+.blog-profile-head .blog-author__avatar{width:88px;height:88px;flex-basis:88px;font-size:1.6rem}
+.blog-profile{padding-block:52px 80px;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:34px}
+.blog-profile>section{padding:28px;border:1px solid var(--line);border-radius:16px;background:#fff}
+.blog-profile-articles{display:grid;gap:14px}
+.blog-profile-articles article{padding:16px;border:1px solid var(--line);border-radius:12px}
+.blog-profile-articles span{font-size:.75rem;color:#13828a;font-weight:800}
+.blog-profile-articles h3{margin:8px 0}
+.blog-profile-articles p{margin:0;color:var(--ink-2)}
+.blog-profile .blog-author__focus{margin-top:12px}
+.blog-author__body h3 a{color:var(--navy);text-decoration:none}
+.blog-author__body h3 a:hover{text-decoration:underline}
+.blog-byline strong a{color:#fff;text-decoration:none}
+.blog-byline strong a:hover{color:#fab619}
+@media(max-width:760px){.blog-profile{grid-template-columns:1fr}.blog-profile-head{align-items:flex-start}}
