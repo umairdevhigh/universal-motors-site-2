@@ -13,7 +13,6 @@ import { PREF_TEXT } from '@/lib/prefsText';
 import { StockPrefBar, DestClear } from '../client';
 import { allowedFor } from '@/lib/route';
 import { RightRail } from '../RightRail';
-import { REGION_LABEL } from '@/lib/regions';
 import { Finder } from '../Extras';
 import { VideoCard } from '../Testimonials';
 import { TESTI_I18N, VIDEO_TESTIMONIALS, WRITTEN_TESTIMONIALS } from '@/data/testimonials';
@@ -40,7 +39,6 @@ export function HomeView({ lang, stock, dest }: { lang: Lang; stock: 'all' | Sto
   const secMach = newest((x) => x.type === 'machinery', 8);
   const makes = Object.keys(BRANDS).filter((b) => BRANDS[b].japanese).map((b) => ({ b, n: jpCars.filter((x) => x.brand === b).length })).filter((m) => m.n);
   const bodies = BODY_TYPES.map((b) => ({ b, n: jpCars.filter((x) => x.body === b).length })).filter((m) => m.n);
-  const regions = [...new Set(TARGET_COUNTRIES.map((c) => c.region))];
   const cn = (c: (typeof TARGET_COUNTRIES)[number]) => countryName(lang, c.iso);
   const cl = (c: (typeof TARGET_COUNTRIES)[number]) => lang;
   const stockTiles = stockOptions(lang);
@@ -144,22 +142,13 @@ export function HomeView({ lang, stock, dest }: { lang: Lang; stock: 'all' | Sto
         <RightRail lang={lang} />
       </div>
 
-      <section className="dest" id="destinations">
-        <div className="wrap">
-          <h2>{h.byDestination}</h2>
-          <p className="lead">{h.destinationLead}</p>
-          <div className="dest__grid">
-            {regions.map((rg) => (
-              <div key={rg}>
-                <h3>{REGION_LABEL[rg][lang]}</h3>
-                <ul>
-                  {TARGET_COUNTRIES.filter((c) => c.region === rg).sort((a, b) => cn(a).localeCompare(cn(b), lang)).map((c) => (
-                    <li key={c.slug}><a href={targetPath(cl(c), c)} hrefLang={cl(c)}><Flag iso={c.iso} />{cn(c)}</a></li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+      <section className="dest dest--hub">
+        <div className="wrap dest__hub-inner">
+          <div>
+            <h2>{h.byDestination}</h2>
+            <p className="lead">{h.destinationLead}</p>
           </div>
+          <a className="btn btn--primary" href={staticPath('en', 'destinations')} hrefLang="en">Explore all {TARGET_COUNTRIES.length} destinations <span aria-hidden="true">→</span></a>
         </div>
       </section>
 
