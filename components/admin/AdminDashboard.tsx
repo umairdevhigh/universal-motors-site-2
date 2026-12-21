@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import type { EnquiryLead, LeadStatus } from '@/lib/adminStore';
+import type { EnquiryLead, LeadStatus, DirectChatConversation } from '@/lib/adminStore';
 
 type Lead = EnquiryLead & { pathname: string };
 type CountRow = { label?: string; value?: string; count: number };
@@ -18,7 +18,7 @@ type Inventory = {
   listings: Listing[];
 };
 type Props = { inventory: Inventory; initialLeads: Lead[]; storageError: boolean };
-type Tab = 'overview' | 'leads' | 'listings' | 'makes' | 'filters';
+type Tab = 'overview' | 'leads' | 'chats' | 'listings' | 'makes' | 'filters';
 const STATUS_OPTIONS: LeadStatus[] = ['new', 'contacted', 'quoted', 'negotiation', 'converted', 'lost'];
 const statusLabel = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const fmt = (n: number) => new Intl.NumberFormat('en-US').format(n);
@@ -37,6 +37,10 @@ function BarRows({ rows, total }: { rows: CountRow[]; total: number }) {
 export default function AdminDashboard({ inventory, initialLeads, storageError }: Props) {
   const [tab, setTab] = useState<Tab>('overview');
   const [leads, setLeads] = useState<Lead[]>(initialLeads);
+  const [chats, setChats] = useState<DirectChatConversation[]>([]);
+  const [chatSearch, setChatSearch] = useState('');
+  const [chatError, setChatError] = useState('');
+  const [selectedChat, setSelectedChat] = useState('');
   const [leadSearch, setLeadSearch] = useState('');
   const [leadStatus, setLeadStatus] = useState('all');
   const [listingSearch, setListingSearch] = useState('');
@@ -59,6 +63,18 @@ export default function AdminDashboard({ inventory, initialLeads, storageError }
       (listingOwner === 'all' || item.stockOwner === listingOwner) &&
       haystack.includes(listingSearch.toLowerCase());
   }), [inventory.listings, listingSearch, listingStatus, listingOrigin]);
+
+  async function refreshChats() {
+    setBusy('chats'); setChatError('');
+    try {
+      const response = await fetch('/api/admin/directchats', { cache: 'no-store' });
+      const data = await response.json();
+      if (!response.ok || !data.ok) throw new Error(data.error || 'Could not load chatbot conversations.');
+      setChats(data.conversations || []);
+      setNotice('Chatbot conversations refreshed.');
+    } catch (error) { setChatError(error instanceof Error ? error.message : 'Could not load chatbot conversations.'); }
+    finally { setBusy(''); }
+  }
 
   async function refreshLeads() {
     setBusy('refresh');
@@ -103,7 +119,7 @@ export default function AdminDashboard({ inventory, initialLeads, storageError }
   }
 
   const tabs: { id: Tab; label: string }[] = [
-    { id: 'overview', label: 'Overview' }, { id: 'leads', label: 'Enquiries' },
+    { id: 'overview', label: 'Overview' }, { id: 'leads', label: 'Enquiries' }, { id: 'chats', label: 'Direct Chat' },
     { id: 'listings', label: 'Listings' }, { id: 'makes', label: 'Makes & models' }, { id: 'filters', label: 'Filter counts' }
   ];
 
@@ -122,11 +138,11 @@ export default function AdminDashboard({ inventory, initialLeads, storageError }
     </header>
 
     <nav className="admx-tabs" aria-label="Admin sections">
-      {tabs.map((item) => <button key={item.id} className={tab === item.id ? 'is-active' : ''} onClick={() => { setTab(item.id); setNotice(''); }}>{item.label}</button>)}
+      {tabs.map((item) => <button key={item.id} className={tab === item.id ? 'is-active' : ''} onClick={() => { setTab(item.id); setNotice(''); if (item.id === 'chats') refreshChats(); }}>{item.label}</button>)}
     </nav>
 
-    {(notice || leadError) && <div className={'admx-notice ' + (leadError ? 'is-error' : '')}>
-      <span>{leadError || notice}</span>{leadError && <button onClick={() => setLeadError('')}>Dismiss</button>}
+    {(notice || leadError || chatError) && <div className={'admx-notice ' + (leadError || chatError ? 'is-error' : '')}>
+      <span>{leadError || chatError || notice}</span>{(leadError || chatError) && <button onClick={() => { setLeadError(''); setChatError(''); }}>Dismiss</button>}
     </div>}
 
     {tab === 'overview' && <>
@@ -179,6 +195,22 @@ export default function AdminDashboard({ inventory, initialLeads, storageError }
         </tr>)}
       </tbody></table></div> : <div className="admx-empty admx-empty--large"><b>No enquiries match this view.</b><span>Try a different search or status filter. New enquiries will be saved automatically.</span></div>}
       <p className="admx-footnote">Changing a status saves it to private storage. Customer contact details are only returned to authenticated admin sessions.</p>
+    </section>}
+
+
+    {tab === 'chats' && <section className="admx-section">
+      <div className="admx-section-heading"><div><span className="admx-kicker">CUSTOMER CONVERSATIONS</span><h2>Direct Chat conversations</h2><p>Messages sent through the website chatbot, saved in private storage.</p></div>
+        <div className="admx-toolbar"><button className="admx-btn admx-btn--light" onClick={refreshChats} disabled={busy === 'chats'}>{busy === 'chats' ? 'Refreshing…' : '↻ Refresh'}</button></div>
+      </div>
+      <div className="admx-lead-kpis"><span><b>{chats.length}</b> Conversations</span><span><b>{chats.reduce((n, c) => n + c.messages.filter(m => m.role === 'user').length, 0)}</b> Customer messages</span></div>
+      <div className="admx-filters"><input value={chatSearch} onChange={e => setChatSearch(e.target.value)} placeholder="Search conversation messages…" /></div>
+      {chats.filter(c => c.messages.some(m => m.text.toLowerCase().includes(chatSearch.toLowerCase()))).length ? <div className="admx-chat-list">
+        {chats.filter(c => c.messages.some(m => m.text.toLowerCase().includes(chatSearch.toLowerCase()))).map(c => <details className="admx-panel" key={c.id} open={selectedChat === c.id} onToggle={e => { if ((e.currentTarget as HTMLDetailsElement).open) setSelectedChat(c.id); }}>
+          <summary className="admx-panel-heading"><h3>Conversation · {c.id.slice(0, 8)}</h3><span>{new Date(c.updatedAt).toLocaleString()} · {c.messages.filter(m => m.role === 'user').length} customer messages</span></summary>
+          <div className="admx-chat-messages">{c.messages.map((m, i) => <div className={'admx-chat-message ' + m.role} key={i}><b>{m.role === 'user' ? 'Visitor' : 'Assistant'}</b><p>{m.text}</p><small>{new Date(m.at).toLocaleString()}</small></div>)}</div>
+        </details>)}
+      </div> : <div className="admx-empty admx-empty--large"><b>No chatbot conversations found.</b><span>New Direct Chat messages will appear here after visitors send a message. Earlier chats were only stored in each visitor’s browser and cannot be recovered.</span></div>}
+      <p className="admx-footnote">Conversations are accessible only after Admin login. Visitor messages are stored privately in Vercel Blob.</p>
     </section>}
 
     {tab === 'listings' && <section className="admx-section">
