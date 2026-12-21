@@ -75,7 +75,7 @@ export function HomeView({ lang, stock, dest }: { lang: Lang; stock: 'all' | Sto
   const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqItems.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
   // No WebSite SearchAction: the data-connected search never creates URLs (Page Blueprint p.12).
   const railStock = (stock === 'all' ? 'japan' : stock) as StockCountryCode;
-  const stockSecs = stock === 'all' ? [] : (['cars', 'trucks', 'machinery'] as const).map((ty) => ({
+  const stockSecs = stock === 'all' ? [] : (['cars', 'buses', 'trucks', 'machinery'] as const).map((ty) => ({
     ty, items: newest((x) => x.type === ty, 8), title: `${e.sections.recent} · ${stockLabel(lang, stock)} · ${(t.types as Record<string, string>)[ty]}`,
     href: listingPath(lang, { stock, condition: 'used', type: ty, filters: {} })
   })).filter((s) => s.items.length);
