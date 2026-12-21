@@ -167,7 +167,7 @@ function Header({ lang, r, stock, dest }: { lang: Lang; r: Resolved; stock: stri
               </div>
             </div>
           ))}
-          <a href={`${homePath(lang)}#destinations`}>{t.nav.destinations}</a>
+          <a href={staticPath('en', 'destinations')} hrefLang="en">{t.nav.destinations}</a>
           <a href={staticPath(lang, 'how-to-buy')}>{e.nav2.howToBuy}</a>
           <a href={staticPath(lang, 'how-to-pay')}>{t.nav.howToPay}</a>
           <a href={staticPath('en', 'blog')} hrefLang="en">Blog & guides</a>
@@ -267,12 +267,16 @@ function Footer({ lang }: { lang: Lang }) {
         </div>
         <div>
           <h3>Popular destinations</h3>
-          <ul>{destinations.map((c) => c && <li key={c.slug}><a href={targetPath(lang, c)}>{countryName(lang, c.iso)}</a></li>)}</ul>
+          <ul>{destinations.map((c) => c && <li key={c.slug}><a href={targetPath(lang, c)}>{countryName(lang, c.iso)}</a></li>)}
+            <li><a href={staticPath('en', 'destinations')} hrefLang="en">View all destinations</a></li>
+          </ul>
         </div>
         <div>
           <h3>Customer support</h3>
           <ul>
             <li><a href={staticPath(lang, 'how-to-buy')}>{t.nav.howToBuy}</a></li>
+            <li><a href={staticPath('en', 'destinations')} hrefLang="en">All destinations</a></li>
+            <li><a href={staticPath('en', 'quick-import-guide')} hrefLang="en">Quick Import Guide</a></li>
             <li><a href={staticPath(lang, 'how-to-pay')}>{t.nav.howToPay}</a></li>
             <li><a href={staticPath(lang, 'faqs')}>{t.nav.faqs}</a></li>
             <li><a href={staticPath('en', 'blog')} hrefLang="en">Blog & import guides</a></li>
