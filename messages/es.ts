@@ -75,10 +75,12 @@ const es: Messages = {
   typesLower: { cars: 'autos', buses: 'autobuses', trucks: 'camiones', machinery: 'maquinaria' },
   conditions: { used: 'Usado', new: 'Nuevo' },
   bodies: {
+    bus: 'Autobús',
     sedan: 'Sedán', hatchback: 'Hatchback', suv: 'SUV', 'station-wagon': 'Station wagon', 'mini-van': 'Minivan',
     van: 'Furgón', 'pick-up': 'Pickup', coupe: 'Cupé', truck: 'Camión', excavator: 'Excavadora'
   },
   bodiesPlural: {
+    bus: 'autobuses',
     sedan: 'sedanes', hatchback: 'hatchbacks', suv: 'SUV', 'station-wagon': 'station wagons', 'mini-van': 'minivans',
     van: 'furgones', 'pick-up': 'pickups', coupe: 'cupés', truck: 'camiones', excavator: 'excavadoras'
   },
