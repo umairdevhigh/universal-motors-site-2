@@ -102,7 +102,8 @@ export const STATIC_PAGES = [
   'cookie-policy',
   'shipping-policy',
   'cancellation-refund-policy',
-  'disclaimer'
+  'disclaimer',
+  'blog'
 ] as const;
 export type StaticPage = (typeof STATIC_PAGES)[number];
 export const STATIC_SUBPAGES: Record<string, string[]> = { 'about-universal-motors': ['company-profile'], blog: ['import-used-car-from-japan-complete-guide', 'japanese-car-auction-sheet-how-to-read', 'roro-vs-container-car-shipping', 'calculate-total-landed-cost-imported-car', 'kenya-used-car-import-rules-and-costs', 'authors'] };
