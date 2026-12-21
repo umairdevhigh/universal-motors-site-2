@@ -71,8 +71,8 @@ const pl: Messages = {
     kindFilter: 'Strona filtrów',
     kindListing: 'Oferta'
   },
-  types: { cars: 'Samochody', trucks: 'Ciężarówki', machinery: 'Maszyny' },
-  typesLower: { cars: 'samochody', trucks: 'ciężarówki', machinery: 'maszyny' },
+  types: { cars: 'Samochody', buses: 'Autobusy', trucks: 'Ciężarówki', machinery: 'Maszyny' },
+  typesLower: { cars: 'samochody', buses: 'autobusy', trucks: 'ciężarówki', machinery: 'maszyny' },
   conditions: { used: 'Używane', new: 'Nowe' },
   bodies: {
     sedan: 'Sedan', hatchback: 'Hatchback', suv: 'SUV', 'station-wagon': 'Kombi', 'mini-van': 'Minivan',
