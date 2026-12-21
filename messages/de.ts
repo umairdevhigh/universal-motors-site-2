@@ -75,10 +75,12 @@ const de: Messages = {
   typesLower: { cars: 'Pkw', buses: 'busse', trucks: 'Lkw', machinery: 'Maschinen' },
   conditions: { used: 'Gebraucht', new: 'Neu' },
   bodies: {
+    bus: 'Bus',
     sedan: 'Limousine', hatchback: 'Schräghecklimousine', suv: 'SUV', 'station-wagon': 'Kombi', 'mini-van': 'Minivan',
     van: 'Transporter', 'pick-up': 'Pick-up', coupe: 'Coupé', truck: 'Lkw', excavator: 'Bagger'
   },
   bodiesPlural: {
+    bus: 'Busse',
     sedan: 'Limousinen', hatchback: 'Schräghecklimousinen', suv: 'SUVs', 'station-wagon': 'Kombis', 'mini-van': 'Minivans',
     van: 'Transporter', 'pick-up': 'Pick-ups', coupe: 'Coupés', truck: 'Lkw', excavator: 'Bagger'
   },
