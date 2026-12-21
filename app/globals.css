@@ -1481,3 +1481,13 @@ strong, b { font-weight: 600; }
   .dest__hub-inner, .destinations-guide { align-items: flex-start; flex-direction: column; }
   .quick-guide__steps, .destinations-guide__steps { grid-template-columns: 1fr; }
 }
+
+
+/* Archive pagination */
+.pagination { display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; margin:1.5rem 0 2rem; padding:1rem 0; border-top:1px solid var(--line, #e5e7eb); }
+.pagination__summary { color:var(--ink-2); font-size:.9rem; }
+.pagination__links { display:flex; align-items:center; gap:.4rem; flex-wrap:wrap; }
+.pagination__link { display:inline-flex; min-width:2.35rem; min-height:2.35rem; align-items:center; justify-content:center; padding:.45rem .7rem; border:1px solid var(--line, #d9dee8); border-radius:.55rem; color:var(--ink); text-decoration:none; font-weight:600; }
+.pagination__link:hover,.pagination__link.is-current { background:var(--purple, #25254E); border-color:var(--purple, #25254E); color:#fff; }
+.pagination__ellipsis { padding:0 .2rem; color:var(--ink-2); }
+@media(max-width:600px){.pagination{align-items:flex-start;flex-direction:column}.pagination__links{gap:.3rem}.pagination__link{min-width:2.1rem;min-height:2.1rem;padding:.35rem .55rem}}
