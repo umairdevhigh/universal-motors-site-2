@@ -61,8 +61,7 @@ export const STATIC_LANGS: Partial<Record<StaticPage, Lang[]>> = {
   'cancellation-refund-policy': ['en'],
   disclaimer: ['en'],
   blog: ['en'],
-  destinations: ['en'],
-  'quick-import-guide': ['en']
+  destinations: ['en']
 };
 
 // ---------------------------------------------------------------- builders
