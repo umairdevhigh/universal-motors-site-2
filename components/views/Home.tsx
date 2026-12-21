@@ -202,12 +202,6 @@ export function HomeView({ lang, stock, dest }: { lang: Lang; stock: 'all' | Sto
         <div className="faqs">{faqItems.map((f) => <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
       </section>
 
-      <section className="wrap block">
-        <div className="ctaband">
-          <div><h2>{e.cta.title}</h2><p>{e.cta.text}</p></div>
-          <a className="btn btn--primary" href={staticPath(lang, 'contact-us')}>{e.cta.btn}</a>
-        </div>
-      </section>
 
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(org)} />
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(faqLd)} />
