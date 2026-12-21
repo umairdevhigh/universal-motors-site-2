@@ -71,7 +71,7 @@ const sw: Messages = {
     kindFilter: 'Ukurasa wa kichujio',
     kindListing: 'Tangazo'
   },
-  types: { cars: 'Magari', trucks: 'Malori', machinery: 'Mitambo' },
+  types: { cars: 'Magari', buses: 'Mabasi', trucks: 'Malori', machinery: 'Mitambo' },
   typesLower: { cars: 'magari', buses: 'mabasi', trucks: 'malori', machinery: 'mitambo' },
   conditions: { used: 'Yaliyotumika', new: 'Mapya' },
   bodies: {
