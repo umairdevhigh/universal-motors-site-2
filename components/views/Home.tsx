@@ -34,6 +34,7 @@ export function HomeView({ lang, stock, dest }: { lang: Lang; stock: 'all' | Sto
   const jpCars = live.filter((x) => x.stockCountry === 'japan' && x.type === 'cars');
   const secJapan = newest((x) => x.stockCountry === 'japan' && x.type === 'cars', 8);
   const secTrucks = newest((x) => x.type === 'trucks', 8);
+  const secBuses = newest((x) => x.type === 'buses', 8);
   const secUae = newest((x) => x.stockCountry === 'uae' && x.type === 'cars', 8);
   const secSgTh = newest((x) => (x.stockCountry === 'singapore' || x.stockCountry === 'thailand') && x.type === 'cars', 8);
   const secMach = newest((x) => x.type === 'machinery', 8);
@@ -45,7 +46,7 @@ export function HomeView({ lang, stock, dest }: { lang: Lang; stock: 'all' | Sto
   const guideCountries = ['kenya', 'tanzania', 'uganda', 'zambia', 'zimbabwe', 'ghana', 'jamaica', 'bahamas', 'guyana', 'united-kingdom', 'ireland', 'chile', 'mozambique']
     .map((sl) => TARGET_COUNTRIES.find((c) => c.slug === sl)).filter(Boolean) as (typeof TARGET_COUNTRIES);
   const finderDests = TARGET_COUNTRIES.map((c) => ({ slug: c.slug, name: cn(c), href: targetPath(cl(c), c) })).sort((a, b) => a.name.localeCompare(b.name, lang));
-  const makesFor = (type: 'cars' | 'trucks' | 'machinery') =>
+  const makesFor = (type: 'cars' | 'buses' | 'trucks' | 'machinery') =>
     [...new Set(live.filter((x) => x.type === type).map((x) => x.brand))].sort().map((b) => ({ label: brandName(b), href: listingPath(lang, { stock: live.find((x) => x.type === type && x.brand === b)!.stockCountry, condition: 'used', type, brand: b, filters: {} }) }));
   const modelsFor = (type: 'cars' | 'trucks' | 'machinery') => {
     const out: Record<string, { label: string; href: string }[]> = {};
@@ -57,7 +58,7 @@ export function HomeView({ lang, stock, dest }: { lang: Lang; stock: 'all' | Sto
     }
     return out;
   };
-  const finderLinks = { cars: listingPath(lang, { stock: 'japan', condition: 'used', type: 'cars', filters: {} }), trucks: listingPath(lang, { stock: 'japan', condition: 'used', type: 'trucks', filters: {} }), machinery: listingPath(lang, { stock: 'china', condition: 'used', type: 'machinery', filters: {} }) };
+  const finderLinks = { cars: listingPath(lang, { stock: 'japan', condition: 'used', type: 'cars', filters: {} }), buses: listingPath(lang, { stock: 'all', condition: 'used', type: 'buses', filters: {} }), trucks: listingPath(lang, { stock: 'japan', condition: 'used', type: 'trucks', filters: {} }), machinery: listingPath(lang, { stock: 'china', condition: 'used', type: 'machinery', filters: {} }) };
   const faqItems = [1, 2, 3, 4, 5, 6].map((n) => ({ q: (e.faq as any)[`q${n}`] as string, a: (e.faq as any)[`a${n}`] as string }));
 
   const org = {
@@ -118,7 +119,7 @@ export function HomeView({ lang, stock, dest }: { lang: Lang; stock: 'all' | Sto
       </section>
 
       <section className="wrap block" id="find">
-        <Finder t={e.finder} dests={finderDests} links={finderLinks} makes={{ cars: makesFor('cars'), trucks: makesFor('trucks'), machinery: makesFor('machinery') }} models={{ ...modelsFor('cars'), ...modelsFor('trucks'), ...modelsFor('machinery') }} />
+        <Finder t={e.finder} dests={finderDests} links={finderLinks} makes={{ cars: makesFor('cars'), buses: makesFor('buses'), trucks: makesFor('trucks'), machinery: makesFor('machinery') }} models={{ ...modelsFor('cars'), ...modelsFor('buses'), ...modelsFor('trucks'), ...modelsFor('machinery') }} />
         <ul className="truststrip">{[e.trust.t1, e.trust.t2, e.trust.t3, e.trust.t4].map((x) => <li key={x}>{x}</li>)}</ul>
       </section>
 
@@ -134,6 +135,7 @@ export function HomeView({ lang, stock, dest }: { lang: Lang; stock: 'all' | Sto
         {stock === 'all' && <>
         <Section id="japan" title={e.sections.jp} items={secJapan} href={listingPath(lang, { stock: 'japan', condition: 'used', type: 'cars', filters: {} })} />
         <Section title={e.sections.trucks} items={secTrucks} href={listingPath(lang, { stock: 'japan', condition: 'used', type: 'trucks', filters: {} })} />
+        <Section title="Recently listed buses" items={secBuses} href={listingPath(lang, { stock: 'all', condition: 'used', type: 'buses', filters: {} })} />
         <Section title={e.sections.ae} items={secUae} href={listingPath(lang, { stock: 'uae', condition: 'used', type: 'cars', filters: {} })} />
         <Section title={e.sections.sgth} items={secSgTh} href={listingPath(lang, { stock: 'thailand', condition: 'used', type: 'cars', filters: {} })} />
         <Section title={e.sections.mach} items={secMach} href={listingPath(lang, { stock: 'china', condition: 'used', type: 'machinery', filters: {} })} />
