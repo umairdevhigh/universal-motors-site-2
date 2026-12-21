@@ -71,7 +71,7 @@ const de: Messages = {
     kindFilter: 'Filterseite',
     kindListing: 'Fahrzeugangebot'
   },
-  types: { cars: 'Pkw', trucks: 'Lkw', machinery: 'Maschinen' },
+  types: { cars: 'Pkw', buses: 'Busse', trucks: 'Lkw', machinery: 'Maschinen' },
   typesLower: { cars: 'Pkw', buses: 'busse', trucks: 'Lkw', machinery: 'Maschinen' },
   conditions: { used: 'Gebraucht', new: 'Neu' },
   bodies: {
