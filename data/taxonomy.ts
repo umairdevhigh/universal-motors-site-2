@@ -20,7 +20,7 @@ export const stockByCode = (c: string) => STOCK_COUNTRIES.find((x) => x.code ===
 export const CONDITIONS = ['used', 'new'] as const;
 export type Condition = (typeof CONDITIONS)[number];
 
-export const TYPES = ['cars', 'trucks', 'machinery'] as const;
+export const TYPES = ['cars', 'buses', 'trucks', 'machinery'] as const;
 export type VType = (typeof TYPES)[number];
 
 export const BRANDS: Record<string, { name: string; japanese: boolean }> = {
@@ -57,6 +57,7 @@ export const BODY_TYPES = [
   'van',
   'pick-up',
   'coupe',
+  'bus',
   'truck',
   'excavator'
 ] as const;
