@@ -170,6 +170,7 @@ function Header({ lang, r, stock, dest }: { lang: Lang; r: Resolved; stock: stri
           <a href={`${homePath(lang)}#destinations`}>{t.nav.destinations}</a>
           <a href={staticPath(lang, 'how-to-buy')}>{e.nav2.howToBuy}</a>
           <a href={staticPath(lang, 'how-to-pay')}>{t.nav.howToPay}</a>
+          <a href={staticPath('en', 'blog')} hrefLang="en">Blog & guides</a>
           <a href={staticPath(lang, 'faqs')}>{t.nav.faqs}</a>
           <a href={staticPath(lang, 'testimonials')}>{TESTI_I18N[lang].nav}</a>
           <a href={staticPath(lang, 'about-universal-motors')}>{e.nav2.about}</a>
@@ -274,6 +275,7 @@ function Footer({ lang }: { lang: Lang }) {
             <li><a href={staticPath(lang, 'how-to-buy')}>{t.nav.howToBuy}</a></li>
             <li><a href={staticPath(lang, 'how-to-pay')}>{t.nav.howToPay}</a></li>
             <li><a href={staticPath(lang, 'faqs')}>{t.nav.faqs}</a></li>
+            <li><a href={staticPath('en', 'blog')} hrefLang="en">Blog & import guides</a></li>
             <li><a href={staticPath(lang, 'contact-us')}>{t.nav.contact}</a></li>
             <li><a href={staticPath(lang, 'testimonials')}>{TESTI_I18N[lang].nav}</a></li>
           </ul>
