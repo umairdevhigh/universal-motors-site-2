@@ -106,7 +106,7 @@ export const STATIC_PAGES = [
   'blog'
 ] as const;
 export type StaticPage = (typeof STATIC_PAGES)[number];
-export const STATIC_SUBPAGES: Record<string, string[]> = { 'about-universal-motors': ['company-profile'], blog: ['import-used-car-from-japan-complete-guide', 'japanese-car-auction-sheet-how-to-read', 'roro-vs-container-car-shipping', 'calculate-total-landed-cost-imported-car', 'kenya-used-car-import-rules-and-costs', 'authors'] };
+export const STATIC_SUBPAGES: Record<string, string[]> = { 'about-universal-motors': ['company-profile'], blog: ['import-used-car-from-japan-complete-guide', 'japanese-car-auction-sheet-how-to-read', 'roro-vs-container-car-shipping', 'calculate-total-landed-cost-imported-car', 'kenya-used-car-import-rules-and-costs', 'hybrid-vs-petrol-used-car', 'used-electric-car-battery-health-check', 'how-to-choose-right-suv-pickup-sedan', 'used-truck-prepurchase-inspection-checklist', 'buying-used-excavator-heavy-machinery', 'used-car-mileage-vs-age-what-matters', 'diesel-engine-inspection-used-vehicle', 'international-vehicle-fleet-procurement', 'right-hand-drive-vs-left-hand-drive-markets', 'after-import-used-car-maintenance-first-30-days', 'authors', 'authors-yousuf-sajid', 'authors-muhammad-umair', 'authors-arsalan-javed', 'authors-muhammad-waqas', 'authors-masoud-khan', 'authors-fizza-kindi', 'authors-filza-al-kindi', 'authors-muniba-khan'] };
 
 // Reserved slugs: anything a target-country slug, brand slug or model slug must never equal.
 export function reservedSlugs(): Set<string> {
