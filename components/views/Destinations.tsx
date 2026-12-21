@@ -56,13 +56,20 @@ export function DestinationsView({ lang, r }: { lang: Lang; r: StaticRoute }) {
           })}
         </div>
 
-        <aside className="destinations-guide">
+        <section className="destinations-guide" aria-labelledby="destinations-guide-title">
           <div>
-            <h2>New to importing a vehicle?</h2>
-            <p>Follow our quick guide to understand vehicle eligibility, quotations, documents and shipping.</p>
+            <span className="destinations-page__eyebrow">QUICK IMPORT GUIDE</span>
+            <h2 id="destinations-guide-title">Importing a vehicle in a few simple steps</h2>
+            <p>Before choosing a vehicle, check the import rules for your destination country. Requirements for vehicle age, steering position, inspection and registration vary by market.</p>
           </div>
-          <a className="btn btn--primary" href={staticPath('en', 'quick-import-guide')} hrefLang="en">Quick Import Guide <span aria-hidden="true">→</span></a>
-        </aside>
+          <ol className="destinations-guide__steps">
+            <li><strong>Choose your destination.</strong> Open your country page above to review local information.</li>
+            <li><strong>Check eligibility.</strong> Confirm current import and registration rules with the relevant authority or a licensed clearing agent.</li>
+            <li><strong>Select a vehicle.</strong> Browse available stock or ask our team to source a vehicle. Confirm its stock ID, condition and specifications.</li>
+            <li><strong>Request a quotation.</strong> Check the vehicle price, FOB or CIF basis, shipping and any additional destination charges.</li>
+            <li><strong>Prepare documents and shipping.</strong> Confirm the required export documents, shipping method and clearance arrangements with your sales contact and local agent.</li>
+          </ol>
+        </section>
       </section>
     </>
   );
