@@ -40,6 +40,14 @@ const categoryUrls = [
   "/global/results/AE/trucks?countryID=185",
   "/global/results/CN/machinery?countryID=36"
 ];
+const busDetailLinks = [
+  "/global/results/Toyota-Coaster-2020/cars/55793",
+  "/global/results/Mitsubishi-Rosa-2004/cars/50989",
+  "/global/results/Toyota-Coaster-2025/cars/50986",
+  "/global/results/Mitsubishi-Rosa-1997/cars/49482",
+  "/global/results/Toyota-Coaster-2000/cars/42616"
+];
+const BUS_LEGACY_IDS = new Set([55793, 50989, 50986, 49482, 42616]);
 const categoryPages = [];
 for (let i = 0; i < categoryUrls.length; i += 5) {
   const batch = await Promise.allSettled(categoryUrls.slice(i, i + 5).map(async (path) => {
@@ -61,7 +69,7 @@ const discoveredDetailLinks = sourcePages.flatMap((sourceHtml) =>
     .filter(Boolean)
 );
 console.log("Universal Motors category sources fetched: " + categoryPages.length + "/" + categoryUrls.length + ".");
-const hrefs = [...new Set([...sitemapLinks, ...homepageLinks, ...discoveredDetailLinks])];
+const hrefs = [...new Set([...sitemapLinks, ...homepageLinks, ...discoveredDetailLinks, ...busDetailLinks])];
 if (hrefs.length < 10) {
   console.warn("Inventory sync skipped: too few published product URLs (" + hrefs.length + "). Keeping last generated snapshot.");
   process.exit(0);
@@ -70,7 +78,7 @@ console.log("Universal Motors published sitemap: " + sitemapLinks.length + " pro
 const slug = (s) => String(s || "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const number = (v) => v == null || v === "" ? undefined : Number(v);
 const country = { Japan: "japan", "United Arab Emirates": "uae", Thailand: "thailand", China: "china", Singapore: "singapore", "South Korea": "south-korea", Germany: "germany", "United Kingdom": "uk", "United States": "usa" };
-const bodyMap = { Sedan: "sedan", Hatchback: "hatchback", SUV: "suv", "Station Wagon": "station-wagon", "Mini Van": "mini-van", Van: "van", "Pick Up": "pick-up", Coupe: "coupe" };
+const bodyMap = { Bus: "bus", Sedan: "sedan", Hatchback: "hatchback", SUV: "suv", "Station Wagon": "station-wagon", "Mini Van": "mini-van", Van: "van", "Pick Up": "pick-up", Coupe: "coupe" };
 const fuelMap = { Petrol: "petrol", Diesel: "diesel", "Hybrid (Petrol)": "hybrid-petrol", "Hybrid (Diesel)": "hybrid-diesel", Electric: "electric", "Plug-in Hybrid": "plug-in-hybrid" };
 const colourMap = { White: "white", Black: "black", Silver: "silver", Gray: "gray", Grey: "gray", Blue: "blue", "Navy Blue": "blue", Red: "red", Green: "green", Yellow: "yellow", Pearl: "pearl", Beige: "beige", Brown: "brown" };
 async function fetchVehicle(path) {
@@ -95,7 +103,8 @@ async function fetchVehicle(path) {
   if (start < 0 || end < 0) throw new Error("No vehicle payload: " + path);
   const encoded = page.slice(start + marker.length, end + 1);
   const car = JSON.parse("{" + JSON.parse('"' + encoded + '"'));
-  const type = path.includes("/cars/") ? "cars" : path.includes("/trucks/") ? "trucks" : "machinery";
+  const legacyId = Number(path.split("/").pop());
+  const type = BUS_LEGACY_IDS.has(legacyId) ? "buses" : path.includes("/cars/") ? "cars" : path.includes("/trucks/") ? "trucks" : "machinery";
   const location = car.locationName || "Japan";
   const make = String(car.makeName || "").trim();
   const modelName = String(car.modelName || car.listingTitle || "").trim();
@@ -103,14 +112,14 @@ async function fetchVehicle(path) {
   const item = {
     stockId: car.stockCode,
     stockOwner: /it'?s\s+a\s+dealer\s+stock/i.test(page.replace(/<[^>]*>/g, ' ')) ? 'dealers' : 'uml',
-    legacyId: Number(path.split("/").pop()),
+    legacyId,
     type,
     stockCountry: country[location] || "japan",
     condition: String(car.conditionType).toLowerCase() === "new" ? "new" : "used",
     brand: slug(make),
     model: slug(modelName),
     modelName,
-    body: type === "trucks" ? "truck" : type === "machinery" ? "excavator" : (bodyMap[car.typeOfBody] || "suv"),
+    body: type === "buses" ? "bus" : type === "trucks" ? "truck" : type === "machinery" ? "excavator" : (bodyMap[car.typeOfBody] || "suv"),
     year: number(car.year) || new Date().getFullYear(),
     priceUsd: number(car.price),
     mileageKm: type === "machinery" ? undefined : number(car.mileage),
@@ -178,7 +187,7 @@ for (const sourceHtml of sourcePages) {
       brand: slug(make),
       model: slug(modelName),
       modelName,
-      body: type === 'trucks' ? 'truck' : type === 'machinery' ? 'excavator' : (bodyMap[car.typeOfBody] || 'suv'),
+      body: type === 'buses' ? 'bus' : type === 'trucks' ? 'truck' : type === 'machinery' ? 'excavator' : (bodyMap[car.typeOfBody] || 'suv'),
       year: number(car.year) || new Date().getFullYear(),
       priceUsd: number(car.price) ?? null,
       mileageKm: type === 'machinery' ? undefined : number(car.mileage),
