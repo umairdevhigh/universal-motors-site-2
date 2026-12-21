@@ -75,10 +75,12 @@ const sw: Messages = {
   typesLower: { cars: 'magari', buses: 'mabasi', trucks: 'malori', machinery: 'mitambo' },
   conditions: { used: 'Yaliyotumika', new: 'Mapya' },
   bodies: {
+    bus: 'Basi',
     sedan: 'Sedan', hatchback: 'Hatchback', suv: 'SUV', 'station-wagon': 'Station wagon', 'mini-van': 'Mini van',
     van: 'Vani', 'pick-up': 'Pick-up', coupe: 'Coupe', truck: 'Lori', excavator: 'Kichimbuzi (excavator)'
   },
   bodiesPlural: {
+    bus: 'mabasi',
     sedan: 'magari aina ya sedan', hatchback: 'magari aina ya hatchback', suv: 'magari aina ya SUV', 'station-wagon': 'magari aina ya station wagon', 'mini-van': 'magari aina ya mini van',
     van: 'magari aina ya vani', 'pick-up': 'magari aina ya pick-up', coupe: 'magari aina ya coupe', truck: 'malori', excavator: 'mitambo ya kuchimba (excavator)'
   },
