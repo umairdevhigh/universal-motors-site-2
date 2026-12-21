@@ -71,7 +71,7 @@ const es: Messages = {
     kindFilter: 'Página de filtro',
     kindListing: 'Anuncio'
   },
-  types: { cars: 'Autos', trucks: 'Camiones', machinery: 'Maquinaria' },
+  types: { cars: 'Autos', buses: 'Autobuses', trucks: 'Camiones', machinery: 'Maquinaria' },
   typesLower: { cars: 'autos', buses: 'autobuses', trucks: 'camiones', machinery: 'maquinaria' },
   conditions: { used: 'Usado', new: 'Nuevo' },
   bodies: {
