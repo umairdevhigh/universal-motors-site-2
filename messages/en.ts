@@ -78,7 +78,7 @@ const en = {
   bodies: {
     bus: 'Bus',
     sedan: 'Sedan', hatchback: 'Hatchback', suv: 'SUV', 'station-wagon': 'Station wagon', 'mini-van': 'Mini van',
-    van: 'Van', 'pick-up': 'Pick-up', coupe: 'Coupe', bus: 'Bus', truck: 'Truck', excavator: 'Excavator'
+    van: 'Van', 'pick-up': 'Pick-up', coupe: 'Coupe', truck: 'Truck', excavator: 'Excavator'
   },
   bodiesPlural: {
     bus: 'buses',
