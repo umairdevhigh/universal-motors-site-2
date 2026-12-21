@@ -466,7 +466,7 @@ const en = {
 export default en;
 
 type Widen<T> = T extends string ? string : T extends readonly (infer U)[] ? Widen<U>[] : T extends object ? { [K in keyof T]: Widen<T[K]> } : T;
-type EnglishOnlyPage = 'info' | 'nap' | 'sitemap' | 'cookie-policy' | 'shipping-policy' | 'cancellation-refund-policy' | 'disclaimer';
+type EnglishOnlyPage = 'info' | 'nap' | 'sitemap' | 'cookie-policy' | 'shipping-policy' | 'cancellation-refund-policy' | 'disclaimer' | 'destinations' | 'quick-import-guide';
 type WidenedMessages = Widen<typeof en>;
 export type Messages = Omit<WidenedMessages, 'pages'> & {
   pages: Omit<WidenedMessages['pages'], EnglishOnlyPage> &
