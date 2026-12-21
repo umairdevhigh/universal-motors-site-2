@@ -169,8 +169,8 @@ export function resolvePath(pathname: string): Resolved {
   // Static pages (same slug in every language)
   if ((STATIC_PAGES as readonly string[]).includes(first)) {
     const page = first as StaticPage;
-    const sub = segs[1];
-    if (segs.length > 2) return { kind: 'notfound' };
+    const sub = page === 'blog' && segs[1] === 'authors' && segs.length === 3 ? segs.slice(1).join('/') : segs[1];
+    if (segs.length > (page === 'blog' && sub?.startsWith('authors/') ? 3 : 2)) return { kind: 'notfound' };
     if (sub && !(STATIC_SUBPAGES[page] || []).includes(sub)) return { kind: 'notfound' };
     const langs = STATIC_LANGS[page];
     if (langs && !langs.includes(lang)) return { kind: 'notfound' };
