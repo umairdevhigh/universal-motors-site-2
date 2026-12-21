@@ -6,18 +6,25 @@ type Msg = { role: 'assistant' | 'user'; text: string; vehicles?: { stockId: str
 
 export function DirectChatWidget() {
   const [open,setOpen] = useState(false);
+  const [conversationId,setConversationId] = useState('');
   const [input,setInput] = useState('');
   const [busy,setBusy] = useState(false);
   const [messages,setMessages] = useState<Msg[]>([{role:'assistant',text:"Hello! I’m the Universal Motors virtual sales assistant. I can help you find cars, trucks or machinery, compare available stock and understand the buying process. Which country are you importing to?"}]);
   useEffect(() => {
-    try { const saved = localStorage.getItem('um_directchat_history_v1'); if (saved) { const parsed = JSON.parse(saved); if (Array.isArray(parsed) && parsed.length) setMessages(parsed.slice(-40)); } } catch {}
+    try {
+      let id = localStorage.getItem('um_directchat_id_v1');
+      if (!id) { id = crypto.randomUUID(); localStorage.setItem('um_directchat_id_v1', id); }
+      setConversationId(id);
+      const saved = localStorage.getItem('um_directchat_history_v1');
+      if (saved) { const parsed = JSON.parse(saved); if (Array.isArray(parsed) && parsed.length) setMessages(parsed.slice(-40)); }
+    } catch {}
   }, []);
   useEffect(() => { try { localStorage.setItem('um_directchat_history_v1', JSON.stringify(messages.slice(-40))); } catch {} }, [messages]);
   async function send(value = input) {
     const text = value.trim(); if (!text || busy) return;
     const next = [...messages,{role:'user' as const,text}]; setMessages(next); setInput(''); setBusy(true);
     try {
-      const response = await fetch('/api/directchat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({message:text,history:next.slice(-10).map(m=>({role:m.role,text:m.text}))})});
+      const response = await fetch('/api/directchat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({message:text,conversationId,history:next.slice(-10).map(m=>({role:m.role,text:m.text}))})});
       const data = await response.json();
       const answer: Msg = {role:'assistant',text:data.reply || 'I could not process that request. Please try again.'};
       if (Array.isArray(data.vehicles)) answer.vehicles=data.vehicles;
