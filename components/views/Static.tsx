@@ -23,7 +23,7 @@ export function StaticView({ lang, r }: { lang: Lang; r: S }) {
       <Breadcrumbs lang={lang} crumbs={breadcrumbs(lang, r)} />
       <article className="wrap prose">
         <h1>{c.title}</h1>
-        {key === 'how-to-buy' ? (
+        {key === 'how-to-buy' || key === 'quick-import-guide' ? (
           <ol className="steps">{c.body.map((p, i) => <li key={i}><span>{p}</span></li>)}</ol>
         ) : c.body.map((p, i) => <p key={i}>{p}</p>)}
 
