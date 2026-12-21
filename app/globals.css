@@ -1417,3 +1417,32 @@ strong, b { font-weight: 600; }
   .blog-article .blog-author-box .blog-author--compact{grid-template-columns:44px minmax(0,1fr);gap:11px;padding:13px}
   .blog-article .blog-author-box .blog-author__avatar{width:44px;height:44px;min-width:44px;font-size:.9rem}
 }
+
+
+/* Keep the three-column marketplace layout responsive after the final visual overrides.
+   These rules intentionally come last so later desktop declarations cannot undo the breakpoints. */
+@media (max-width: 1280px) {
+  .withrail--3 {
+    grid-template-columns: 260px minmax(0, 1fr);
+  }
+  .withrail--3 > .rail--right {
+    grid-column: 1 / -1;
+    position: static;
+    max-height: none;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    order: 3;
+  }
+}
+@media (max-width: 1024px) {
+  .withrail--3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .withrail--3 > .rail {
+    position: static;
+    max-height: none;
+  }
+  .withrail--3 > .rail--right {
+    grid-column: auto;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  }
+}
