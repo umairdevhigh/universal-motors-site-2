@@ -1398,3 +1398,22 @@ strong, b { font-weight: 600; }
 .blog-section>.blog-graphic{max-width:720px}
 @media(max-width:620px){.blog-graphic__photo{height:190px}.blog-card__visual .blog-graphic__photo{height:180px}.blog-graphic__node strong{font-size:.56rem}.blog-graphic__bottom{font-size:.5rem}}
 @media(prefers-reduced-motion:reduce){.blog-graphic__photo img{transition:none}}
+
+
+/* Single-article contributor summaries: full-width, readable cards */
+.blog-article .blog-author-box{width:100%;min-width:0;overflow:hidden}
+.blog-article .blog-author-box .blog-author-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;width:100%;min-width:0}
+.blog-article .blog-author-box .blog-author--compact{display:grid;grid-template-columns:54px minmax(0,1fr);align-items:start;gap:14px;width:100%;min-width:0;padding:18px;background:#f9fbfd;border:1px solid #e3e9f0;border-radius:13px;box-shadow:none}
+.blog-article .blog-author-box .blog-author__avatar{width:54px;height:54px;min-width:54px;flex:none}
+.blog-article .blog-author-box .blog-author__body{width:100%;min-width:0;overflow-wrap:anywhere}
+.blog-article .blog-author-box .blog-author__body h3{font-size:1rem;line-height:1.35;overflow-wrap:anywhere}
+.blog-article .blog-author-box .blog-author__role{line-height:1.5;margin:4px 0 9px}
+.blog-article .blog-author-box .blog-author__body p{line-height:1.65;margin:0 0 8px;overflow-wrap:anywhere}
+.blog-article .blog-author-box .blog-author__meta{font-size:.78rem!important}
+.blog-article .blog-author-box .blog-author__focus{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.blog-article .blog-author-box .blog-author__focus span{max-width:100%;white-space:normal;line-height:1.4}
+.blog-article .blog-author-box .blog-author__body>a{display:inline-block;max-width:100%;overflow-wrap:anywhere;margin-top:2px}
+@media(max-width:520px){
+  .blog-article .blog-author-box .blog-author--compact{grid-template-columns:44px minmax(0,1fr);gap:11px;padding:13px}
+  .blog-article .blog-author-box .blog-author__avatar{width:44px;height:44px;min-width:44px;font-size:.9rem}
+}
