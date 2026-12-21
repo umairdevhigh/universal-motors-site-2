@@ -40,7 +40,23 @@ function build(lang: Lang) {
   return [...base, ...extra].filter(({ r }) => !(r.kind === 'listing' && r.target && (r.scope.brand || r.scope.body || r.scope.filters.model))).map(({ r, path }) => {
     switch (r.kind) {
       case 'home': return { k: 'page', t: 'Universal Motors', u: path, w: norm('universal motors home') };
-      case 'static': { const c = staticContent(lang, r); return { k: 'page', t: c.title, u: path, w: norm(c.title + ' ' + c.description) }; }
+      case 'static': {
+        if (r.page === 'blog') {
+          const posts: Record<string, { title: string; description: string }> = {
+            '': { title: 'Vehicle Import and Export Blog', description: 'Buying guides, shipping, customs, landed costs and international vehicle import rules.' },
+            authors: { title: 'Blog Contributors', description: 'Public profiles of Universal Motors-associated guide contributors.' },
+            'import-used-car-from-japan-complete-guide': { title: 'How to Import a Used Car from Japan', description: 'Import rules, vehicle checks, export documents, shipping and customs clearance.' },
+            'japanese-car-auction-sheet-how-to-read': { title: 'How to Read a Japanese Car Auction Sheet', description: 'Auction grades, condition maps, remarks, mileage and red flags.' },
+            'roro-vs-container-car-shipping': { title: 'RoRo vs Container Car Shipping', description: 'Compare shipping methods, routes, insurance and vehicle handling.' },
+            'calculate-total-landed-cost-imported-car': { title: 'Calculate the Total Landed Cost of an Imported Car', description: 'FOB, freight, insurance, customs valuation, duties and local charges.' },
+            'kenya-used-car-import-rules-and-costs': { title: 'Kenya Used Car Import Rules', description: 'Age limits, right-hand drive, KEBS inspection, KRA documents and customs.' }
+          };
+          const post = posts[r.sub || ''] || posts[''];
+          return { k: 'page', t: post.title, u: path, w: norm(post.title + ' ' + post.description) };
+        }
+        const c = staticContent(lang, r);
+        return { k: 'page', t: c.title, u: path, w: norm(c.title + ' ' + c.description) };
+      }
       case 'target': { const n = countryName(lang, r.target.iso); return { k: 'page', t: n, s: r.target.ports.join(', '), u: path, w: norm(`${n} ${countryName('en', r.target.iso)} ${r.target.ports.join(' ')} ${r.target.slug}`) }; }
       case 'listing': {
         const h = headingFor(lang, r);
