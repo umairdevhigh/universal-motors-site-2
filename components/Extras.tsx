@@ -196,9 +196,9 @@ export function StickyBar({ wa, label, cost, stockId }: { wa: string; label: str
 }
 
 // ------------------------------------------------------------ homepage finder (navigates to crawlable pages only)
-export interface FinderOption { type: 'cars' | 'trucks' | 'machinery'; stock: string; href: string }
-export function Finder({ t, dests, links, makes, models }: { t: Extra['finder']; dests: { slug: string; name: string; href: string }[]; links: { cars: string; trucks: string; machinery: string }; makes: Record<string, { label: string; href: string }[]>; models: Record<string, { label: string; href: string }[]> }) {
-  const [type, setType] = useState<'cars' | 'trucks' | 'machinery'>('cars');
+export interface FinderOption { type: 'cars' | 'buses' | 'trucks' | 'machinery'; stock: string; href: string }
+export function Finder({ t, dests, links, makes, models }: { t: Extra['finder']; dests: { slug: string; name: string; href: string }[]; links: { cars: string; buses: string; trucks: string; machinery: string }; makes: Record<string, { label: string; href: string }[]>; models: Record<string, { label: string; href: string }[]> }) {
+  const [type, setType] = useState<'cars' | 'buses' | 'trucks' | 'machinery'>('cars');
   const [dest, setDest] = useState('');
   const [make, setMake] = useState('');
   const [model, setModel] = useState('');
@@ -208,7 +208,7 @@ export function Finder({ t, dests, links, makes, models }: { t: Extra['finder'];
     <form className="finder" aria-labelledby="finderh" onSubmit={(e) => { e.preventDefault(); track('select_destination_country', { destination_country: dest || 'none', source: 'finder' }); if (target) window.location.href = target; }}>
       <h2 id="finderh">{t.title}</h2>
       <div className="finder__tabs" role="tablist" aria-label={t.iWant}>
-        {(['cars', 'trucks', 'machinery'] as const).map((k) => <button key={k} type="button" role="tab" aria-selected={type === k} className={type === k ? 'is-on' : ''} onClick={() => { setType(k); setMake(''); setModel(''); }}>{t[k]}</button>)}
+        {(['cars', 'buses', 'trucks', 'machinery'] as const).map((k) => <button key={k} type="button" role="tab" aria-selected={type === k} className={type === k ? 'is-on' : ''} onClick={() => { setType(k); setMake(''); setModel(''); }}>{t[k]}</button>)}
       </div>
       <div className="finder__row">
         <label className="fld"><span>{t.importingTo}</span>
