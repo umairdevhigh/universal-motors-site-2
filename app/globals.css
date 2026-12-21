@@ -1366,3 +1366,8 @@ strong, b { font-weight: 600; }
 .blog-byline strong a{color:#fff;text-decoration:none}
 .blog-byline strong a:hover{color:#fab619}
 @media(max-width:760px){.blog-profile{grid-template-columns:1fr}.blog-profile-head{align-items:flex-start}}
+
+.blog-graphic__vehicle{display:block;width:100%;height:auto;max-height:185px;border-radius:12px;box-shadow:0 8px 20px rgba(37,37,78,.1);margin-bottom:10px}
+.blog-graphic__top{font-size:.6rem}
+.blog-graphic__nodes{margin:12px 0}
+.blog-graphic__bottom{font-size:.58rem}
