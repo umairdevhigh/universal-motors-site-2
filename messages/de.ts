@@ -72,7 +72,7 @@ const de: Messages = {
     kindListing: 'Fahrzeugangebot'
   },
   types: { cars: 'Pkw', trucks: 'Lkw', machinery: 'Maschinen' },
-  typesLower: { cars: 'Pkw', trucks: 'Lkw', machinery: 'Maschinen' },
+  typesLower: { cars: 'Pkw', buses: 'busse', trucks: 'Lkw', machinery: 'Maschinen' },
   conditions: { used: 'Gebraucht', new: 'Neu' },
   bodies: {
     sedan: 'Limousine', hatchback: 'Schräghecklimousine', suv: 'SUV', 'station-wagon': 'Kombi', 'mini-van': 'Minivan',
