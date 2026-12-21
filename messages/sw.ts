@@ -72,7 +72,7 @@ const sw: Messages = {
     kindListing: 'Tangazo'
   },
   types: { cars: 'Magari', trucks: 'Malori', machinery: 'Mitambo' },
-  typesLower: { cars: 'magari', trucks: 'malori', machinery: 'mitambo' },
+  typesLower: { cars: 'magari', buses: 'mabasi', trucks: 'malori', machinery: 'mitambo' },
   conditions: { used: 'Yaliyotumika', new: 'Mapya' },
   bodies: {
     sedan: 'Sedan', hatchback: 'Hatchback', suv: 'SUV', 'station-wagon': 'Station wagon', 'mini-van': 'Mini van',
