@@ -5,7 +5,7 @@ const en = {
   meta: {
     siteName: 'Universal Motors',
     homeTitle: 'Japanese Used Cars for Sale, Shipped Worldwide | Universal Motors',
-    homeDescription: 'Buy quality Japanese used cars, trucks and machinery direct from Japan, UAE and Thailand stock. Inspected, shipped by RoRo or container to Africa, the Caribbean, South America and Europe.',
+    homeDescription: 'Buy quality Japanese used cars, buses, trucks and machinery direct from Japan, UAE and Thailand stock. Inspected, shipped by RoRo or container to Africa, the Caribbean, South America and Europe.',
     listingTitle: '{h1} | Universal Motors',
     listingDescription: 'Browse {count} {subject} from our {origin} stock. Inspected before shipping, clear FOB prices in USD and worldwide delivery from Universal Motors.',
     productTitle: '{name} {year} – Stock {stockId} | Universal Motors',
