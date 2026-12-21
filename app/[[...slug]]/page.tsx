@@ -21,7 +21,7 @@ import { SitemapView } from '@/components/views/Sitemap';
 import { BlogView } from '@/components/views/Blog';
 import { DestinationsView } from '@/components/views/Destinations';
 
-type Props = { params: Promise<{ slug?: string[] }> };
+type Props = { params: Promise<{ slug?: string[] }>; searchParams: Promise<{ page?: string }> };
 
 async function resolve(props: Props): Promise<Exclude<Resolved, { kind: 'redirect' } | { kind: 'notfound' }>> {
   const { slug = [] } = await props.params;
@@ -34,6 +34,8 @@ async function resolve(props: Props): Promise<Exclude<Resolved, { kind: 'redirec
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const r = await resolve(props);
+  const query = await props.searchParams;
+  const pageNumber = Math.max(1, Number.parseInt(query.page || '1', 10) || 1);
   const lang = r.lang;
   const m = getMessages(lang).meta;
   const path = pathInLang(r, lang)!;
@@ -83,7 +85,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
       const h1 = headingFor(lang, r);
       const override = await getFacetDirective(path);
       const index = override === 'index' ? true : override === 'noindex' ? false : listingIndexable(r, count);
-      return buildMetadata({ r, lang, path, title: fmt(m.listingTitle, { h1 }), description: fmt(m.listingDescription, { count: numberFmt(lang, count), subject: subjectOf(lang, r.scope), origin: stockOrigin(lang, r.scope.stock) }), index });
+      return buildMetadata({ r, lang, path: pageNumber > 1 ? `${path}?page=${pageNumber}` : path, title: fmt(m.listingTitle, { h1 }), description: fmt(m.listingDescription, { count: numberFmt(lang, count), subject: subjectOf(lang, r.scope), origin: stockOrigin(lang, r.scope.stock) }), index });
     }
     case 'product': {
       const x = r.vehicle;
@@ -106,6 +108,8 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
 export default async function Page(props: Props) {
   const r = await resolve(props);
+  const query = await props.searchParams;
+  const pageNumber = Math.max(1, Number.parseInt(query.page || '1', 10) || 1);
   const lang: Lang = r.lang;
   const h = await headers();
   const s = h.get('x-um-stock') || 'all';
@@ -117,7 +121,7 @@ export default async function Page(props: Props) {
       {r.kind === 'home' && <HomeView lang={lang} stock={stock} dest={destT} />}
       {r.kind === 'static' && (r.page === 'destinations' ? <DestinationsView lang={lang} r={r} /> : r.page === 'sitemap' ? <SitemapView lang={lang} /> : r.page === 'testimonials' ? <TestimonialsView lang={lang} r={r} /> : r.page === 'blog' ? <BlogView lang={lang} sub={r.sub} /> : <StaticView lang={lang} r={r} />)}
       {r.kind === 'target' && <TargetView lang={lang} r={r} />}
-      {r.kind === 'listing' && <ListingView lang={lang} r={r} dest={destT} />}
+      {r.kind === 'listing' && <ListingView lang={lang} r={r} dest={destT} page={pageNumber} />}
       {r.kind === 'product' && <ProductView lang={lang} r={r} />}
     </Shell>
   );
