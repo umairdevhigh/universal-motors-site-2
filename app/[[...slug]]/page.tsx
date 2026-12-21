@@ -17,7 +17,8 @@ import { ProductView } from '@/components/views/Product';
 import { TestimonialsView } from '@/components/views/Testimonials';
 import { staticContent, StaticView } from '@/components/views/Static';
 import { TargetView } from '@/components/views/Target';
-import { SitemapView } from '@/components/views/Sitemap';\nimport { BlogView } from '@/components/views/Blog';
+import { SitemapView } from '@/components/views/Sitemap';
+import { BlogView } from '@/components/views/Blog';
 
 type Props = { params: Promise<{ slug?: string[] }> };
 
