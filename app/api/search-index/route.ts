@@ -49,7 +49,21 @@ function build(lang: Lang) {
             'japanese-car-auction-sheet-how-to-read': { title: 'How to Read a Japanese Car Auction Sheet', description: 'Auction grades, condition maps, remarks, mileage and red flags.' },
             'roro-vs-container-car-shipping': { title: 'RoRo vs Container Car Shipping', description: 'Compare shipping methods, routes, insurance and vehicle handling.' },
             'calculate-total-landed-cost-imported-car': { title: 'Calculate the Total Landed Cost of an Imported Car', description: 'FOB, freight, insurance, customs valuation, duties and local charges.' },
-            'kenya-used-car-import-rules-and-costs': { title: 'Kenya Used Car Import Rules', description: 'Age limits, right-hand drive, KEBS inspection, KRA documents and customs.' }
+            'kenya-used-car-import-rules-and-costs': { title: 'Kenya Used Car Import Rules', description: 'Age limits, right-hand drive, KEBS inspection, KRA documents and customs.' },
+
+            'hybrid-vs-petrol-used-car': { title: 'Hybrid vs Petrol Used Cars', description: 'Fuel economy, battery health, service access and ownership cost.' },
+            'used-electric-car-battery-health-check': { title: 'Used Electric Car Battery Health', description: 'Battery state of health, charging behaviour and EV inspection.' },
+            'how-to-choose-right-suv-pickup-sedan': { title: 'SUV, Pickup or Sedan?', description: 'Choose a vehicle based on use, space, payload and operating cost.' },
+            'used-truck-prepurchase-inspection-checklist': { title: 'Used Truck Inspection Checklist', description: 'Engine, chassis, brakes, tyres, payload and lifecycle cost.' },
+            'buying-used-excavator-heavy-machinery': { title: 'Buying a Used Excavator', description: 'Hydraulics, undercarriage, engine and heavy machinery inspection.' },
+            'used-car-mileage-vs-age-what-matters': { title: 'Used Car Mileage vs Age', description: 'Odometer checks, service records and age-related deterioration.' },
+            'diesel-engine-inspection-used-vehicle': { title: 'Used Diesel Engine Inspection', description: 'Smoke, injectors, turbocharger, DPF and emissions systems.' },
+            'international-vehicle-fleet-procurement': { title: 'International Fleet Procurement', description: 'Fleet sourcing, supplier checks, lifecycle cost and shipping.' },
+            'right-hand-drive-vs-left-hand-drive-markets': { title: 'Right-Hand Drive vs Left-Hand Drive', description: 'Steering side, destination import eligibility and compliance.' },
+            'after-import-used-car-maintenance-first-30-days': { title: 'First 30 Days After Importing a Used Car', description: 'Post-arrival safety, servicing and maintenance checklist.' },
+            'authors/yousuf-sajid': { title: 'Yousuf Sajid — CEO', description: 'Universal Motors leadership contributor profile.' },
+            'authors/muhammad-umair': { title: 'Muhammad Umair — International Multilingual SEO Specialist', description: 'International search and multilingual SEO contributor profile.' },
+            'authors/arsalan-javed': { title: 'Arsalan Javed — Universal Motors Contributor', description: 'Universal Motors contributor profile and articles.' },
           };
           const post = posts[r.sub || ''] || posts[''];
           return { k: 'page', t: post.title, u: path, w: norm(post.title + ' ' + post.description) };
