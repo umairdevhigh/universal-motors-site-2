@@ -22,6 +22,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang={lang}>
       <head>
         <meta httpEquiv="content-language" content={lang} />
+        {/* Warm connections for the external hero and vehicle-photo origins used across the site. */}
+        <link rel="preconnect" href="https://universal-motors-global.vercel.app" />
+        <link rel="preconnect" href="https://umstorage2026.blob.core.windows.net" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://img.youtube.com" />
       </head>
       <body>
         {children}
