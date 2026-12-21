@@ -72,7 +72,7 @@ const pt: Messages = {
     kindListing: 'Anúncio'
   },
   types: { cars: 'Carros', trucks: 'Camiões', machinery: 'Maquinaria' },
-  typesLower: { cars: 'carros', trucks: 'camiões', machinery: 'maquinaria' },
+  typesLower: { cars: 'carros', buses: 'autocarros', trucks: 'camiões', machinery: 'maquinaria' },
   conditions: { used: 'Usado', new: 'Novo' },
   bodies: {
     sedan: 'Sedan', hatchback: 'Hatchback', suv: 'SUV', 'station-wagon': 'Carrinha', 'mini-van': 'Monovolume',
