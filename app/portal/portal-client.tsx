@@ -83,7 +83,7 @@ export default function PortalClient() {
     if (password.length < 8) { setMessage('Use a password with at least 8 characters.'); setBusy(false); return; }
     if (mode === 'signup') {
       const email = contactEmail.trim().toLowerCase();
-      if (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) { setMessage('Enter a valid email address. We will use it for verification and password recovery.'); setBusy(false); return; }
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setMessage('Enter a valid email address. We will use it for verification and password recovery.'); setBusy(false); return; }
       const {data,error} = await supabase.auth.signUp({
         email, password,
         options: { emailRedirectTo: `${window.location.origin}/portal`, data: { username:clean, role, full_name:signupName.trim(), contact_email:email } }
