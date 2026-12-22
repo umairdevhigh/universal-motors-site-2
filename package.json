@@ -14,7 +14,8 @@
     "@fontsource-variable/plus-jakarta-sans": "5.2.6",
     "next": "^15.5.29",
     "react": "^19.1.10",
-    "react-dom": "^19.1.10"
+    "react-dom": "^19.1.10",
+    "@supabase/supabase-js": "^2.89.0"
   },
   "devDependencies": {
     "@types/node": "22.18.6",
