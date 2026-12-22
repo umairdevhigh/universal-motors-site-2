@@ -199,29 +199,6 @@ export default function PortalClient() {
     setBusy(false);
   }
 
-  async function addSavedVehicle(e:React.FormEvent) {
-    e.preventDefault(); if (!supabase || !profile || profile.role !== 'customer') return;
-    const stockId=savedVehicleDraft.stock_id.trim(); const title=savedVehicleDraft.vehicle_title.trim();
-    if(!stockId || !title){setMessage('Enter the stock ID and vehicle title.');return;}
-    setBusy(true);setMessage('');
-    const {error}=await supabase.from('customer_saved_vehicles').insert({customer_id:profile.id,stock_id:stockId,vehicle_title:title,vehicle_url:savedVehicleDraft.vehicle_url.trim()});
-    if(error)setMessage(error.code==='23505'?'This vehicle is already in your saved list.':error.message);
-    else {setSavedVehicleDraft({stock_id:'',vehicle_title:'',vehicle_url:''});setMessage('Vehicle added to your saved list.');if(session)await loadAccount(session);}
-    setBusy(false);
-  }
-  async function removeSavedVehicle(id:string) {
-    if(!supabase)return;setBusy(true);const {error}=await supabase.from('customer_saved_vehicles').delete().eq('id',id);
-    setMessage(error?.message||'Vehicle removed from saved list.');if(session)await loadAccount(session);setBusy(false);
-  }
-  async function createEnquiry(e:React.FormEvent) {
-    e.preventDefault();if(!supabase||!profile||profile.role!=='customer')return;
-    if(!enquiryDraft.vehicle_title.trim()){setMessage('Enter the vehicle title for your enquiry.');return;}
-    setBusy(true);setMessage('');
-    const {error}=await supabase.from('customer_enquiries').insert({customer_id:profile.id,stock_id:enquiryDraft.stock_id.trim()||null,vehicle_title:enquiryDraft.vehicle_title.trim(),message:enquiryDraft.message.trim()});
-    if(error)setMessage(error.message);else{setEnquiryDraft({stock_id:'',vehicle_title:'',message:''});setMessage('Your enquiry has been submitted.');if(session)await loadAccount(session);}
-    setBusy(false);
-  }
-
   async function saveProfile(e:React.FormEvent) {
     e.preventDefault(); if (!supabase || !profile) return; setBusy(true); setMessage('');
     const fields = {
