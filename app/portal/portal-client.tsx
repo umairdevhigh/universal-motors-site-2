@@ -222,51 +222,44 @@ export default function PortalClient() {
   if (resetMode) return <main className="min-h-[75vh] bg-[#F5FCFF] px-4 py-16"><form onSubmit={saveNewPassword} className="mx-auto max-w-md space-y-4 rounded-2xl border bg-white p-7 shadow-sm"><p className="text-sm font-bold uppercase tracking-widest text-[#17A650]">Universal Motors</p><h1 className="text-2xl font-extrabold text-[#25254E]">Set a new password</h1><label className={labelClass}>New password</label><input required minLength={8} type="password" autoComplete="new-password" className={inputClass} value={recoveryPassword} onChange={e=>setRecoveryPassword(e.target.value)}/><button disabled={busy} className="w-full rounded-lg bg-[#FAB619] p-3 font-bold text-[#25254E]">{busy?'Saving…':'Update password'}</button>{message&&<p role="status" className="text-sm text-slate-600">{message}</p>}</form></main>;
 
   if (!session || !profile) return (
-    <main className="min-h-[calc(100vh-80px)] bg-[#F5FCFF] px-4 py-10 sm:px-6 lg:py-14">
-      <div className="mx-auto grid max-w-6xl overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-[0_24px_80px_rgba(37,37,78,.12)] lg:min-h-[650px] lg:grid-cols-[1.02fr_.98fr]">
-        <section className="relative flex flex-col justify-between overflow-hidden bg-[#25254E] p-7 text-white sm:p-10 lg:p-12">
-          <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full border-[42px] border-white/[.05]"/>
-          <div className="pointer-events-none absolute -bottom-32 -left-20 h-80 w-80 rounded-full border-[52px] border-[#FAB619]/10"/>
-          <div className="relative z-10">
-            <a href="/" className="inline-flex items-center gap-3 text-white no-underline">
-              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#FAB619] text-xl font-black text-[#25254E]">UM</span>
-              <span><strong className="block text-lg font-extrabold tracking-wide">UNIVERSAL MOTORS</strong><span className="text-[10px] font-semibold tracking-[.24em] text-white/60">GLOBAL VEHICLE MARKETPLACE</span></span>
-            </a>
-            <div className="mt-16 max-w-lg sm:mt-20">
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[.07] px-3 py-1.5 text-xs font-bold tracking-wide text-[#FAB619]"><span className="h-1.5 w-1.5 rounded-full bg-[#FAB619]"/> YOUR ACCOUNT. YOUR VEHICLES.</span>
-              <h1 className="mt-6 text-4xl font-black leading-[1.08] tracking-tight sm:text-5xl">Your journey with<br/><span className="text-[#FAB619]">Universal Motors</span><br/>starts here.</h1>
-              <p className="mt-5 max-w-md text-base leading-7 text-white/70">A single place to manage enquiries, saved vehicles, purchases and shipping updates — whether you’re buying or dealing.</p>
-            </div>
+    <main className="um-login-page">
+      <div className="um-login-layout">
+        <aside className="um-login-aside">
+          <a href="/" className="um-login-brand"><span className="um-login-mark">UM</span><span><strong>UNIVERSAL MOTORS</strong><small>GLOBAL VEHICLE MARKETPLACE</small></span></a>
+          <div className="um-login-intro">
+            <span className="um-login-kicker">YOUR ACCOUNT. YOUR VEHICLES.</span>
+            <h1>Your journey with <em>Universal Motors</em> starts here.</h1>
+            <p>Manage enquiries, saved vehicles, purchases and shipping updates from one secure account.</p>
           </div>
-          <div className="relative z-10 mt-14 grid gap-3 sm:grid-cols-2">
-            <div className="rounded-2xl border border-white/10 bg-white/[.06] p-4"><span className="text-xl text-[#FAB619]">♡</span><strong className="mt-2 block text-sm">Saved vehicles</strong><span className="mt-1 block text-xs leading-5 text-white/60">Keep interesting stock close at hand.</span></div>
-            <div className="rounded-2xl border border-white/10 bg-white/[.06] p-4"><span className="text-xl text-[#FAB619]">↗</span><strong className="mt-2 block text-sm">Track your journey</strong><span className="mt-1 block text-xs leading-5 text-white/60">Follow enquiries and shipping progress.</span></div>
+          <div className="um-login-benefits">
+            <div><span className="um-login-benefit-icon">♡</span><span><strong>Saved vehicles</strong><small>Keep the vehicles you love close at hand.</small></span></div>
+            <div><span className="um-login-benefit-icon">↗</span><span><strong>Track your journey</strong><small>Follow enquiries and shipping progress.</small></span></div>
           </div>
-          <p className="relative z-10 mt-8 text-xs text-white/40">© {new Date().getFullYear()} Universal Motors. All rights reserved.</p>
-        </section>
-        <section className="flex items-center justify-center p-5 sm:p-10 lg:p-12">
-          <div className="w-full max-w-md">
-            <div className="mb-8 flex items-center justify-between gap-3">
-              <div><p className="text-xs font-extrabold uppercase tracking-[.2em] text-[#17A650]">Account portal</p><h2 className="mt-2 text-3xl font-black tracking-tight text-[#25254E]">{mode==='signup'?'Create your account':'Welcome back'}</h2><p className="mt-2 text-sm leading-6 text-slate-500">{mode==='signup'?'Join Universal Motors as a customer or dealer.':'Sign in to continue to your personal workspace.'}</p></div>
-              <a href="/" aria-label="Back to website" title="Back to website" className="shrink-0 rounded-full border border-slate-200 px-3 py-2 text-xs font-bold text-[#25254E] hover:bg-slate-50">← Site</a>
+          <small className="um-login-copyright">© {new Date().getFullYear()} Universal Motors. All rights reserved.</small>
+        </aside>
+        <section className="um-login-main">
+          <div className="um-login-form-wrap">
+            <div className="um-login-heading">
+              <div><span className="um-login-eyebrow">ACCOUNT PORTAL</span><h2>{mode==='signup'?'Create your account':'Welcome back'}</h2><p>{mode==='signup'?'Join Universal Motors as a customer or dealer.':'Sign in to continue to your personal workspace.'}</p></div>
+              <a href="/" className="um-login-back">← Back to site</a>
             </div>
-            <div className="mb-6 grid grid-cols-2 rounded-xl bg-slate-100 p-1.5">
-              <button type="button" onClick={()=>{setMode('login');setMessage('');}} className={`rounded-lg px-3 py-3 text-sm font-bold transition ${mode==='login'?'bg-white text-[#25254E] shadow-sm':'text-slate-500 hover:text-[#25254E]'}`}>Log in</button>
-              <button type="button" onClick={()=>{setMode('signup');setMessage('');}} className={`rounded-lg px-3 py-3 text-sm font-bold transition ${mode==='signup'?'bg-white text-[#25254E] shadow-sm':'text-slate-500 hover:text-[#25254E]'}`}>Create account</button>
+            <div className="um-login-tabs">
+              <button type="button" onClick={()=>{setMode('login');setMessage('');}} className={mode==='login'?'is-active':''}>Log in</button>
+              <button type="button" onClick={()=>{setMode('signup');setMessage('');}} className={mode==='signup'?'is-active':''}>Create account</button>
             </div>
-            <form onSubmit={authenticate} className="space-y-4">
+            <form onSubmit={authenticate} className="um-login-form">
               {mode==='signup' && <>
-                <div><label className={labelClass}>I’m joining as</label><div className="grid grid-cols-2 gap-2"><button type="button" onClick={()=>setRole('customer')} className={`rounded-xl border px-3 py-3 text-sm font-bold ${role==='customer'?'border-[#FAB619] bg-[#FFF8E6] text-[#25254E] ring-1 ring-[#FAB619]':'border-slate-200 text-slate-500'}`}>Customer</button><button type="button" onClick={()=>setRole('dealer')} className={`rounded-xl border px-3 py-3 text-sm font-bold ${role==='dealer'?'border-[#FAB619] bg-[#FFF8E6] text-[#25254E] ring-1 ring-[#FAB619]':'border-slate-200 text-slate-500'}`}>Dealer</button></div></div>
-                <div><label className={labelClass}>Full name</label><input required value={signupName} onChange={e=>setSignupName(e.target.value)} className={inputClass} placeholder="Your full name"/></div>
-                <div><label className={labelClass}>Email address</label><input required type="email" value={contactEmail} onChange={e=>setContactEmail(e.target.value)} className={inputClass} placeholder="you@example.com"/><p className="mt-1.5 text-xs leading-5 text-slate-500">We’ll send a verification link and use this address for password recovery.</p></div>
+                <div className="um-login-field"><label>I’m joining as</label><div className="um-login-role"><button type="button" onClick={()=>setRole('customer')} className={role==='customer'?'is-selected':''}>Customer</button><button type="button" onClick={()=>setRole('dealer')} className={role==='dealer'?'is-selected':''}>Dealer</button></div></div>
+                <div className="um-login-field"><label>Full name</label><input required value={signupName} onChange={e=>setSignupName(e.target.value)} placeholder="Your full name"/></div>
+                <div className="um-login-field"><label>Email address</label><input required type="email" value={contactEmail} onChange={e=>setContactEmail(e.target.value)} placeholder="you@example.com"/><small>We’ll send a verification link and use this address for password recovery.</small></div>
               </>}
-              <div><label className={labelClass}>{mode==='signup'?'Choose a unique username':'Email address or username'}</label><input required autoComplete="username" minLength={mode==='signup'?3:undefined} maxLength={mode==='signup'?24:254} pattern={mode==='signup'?'[A-Za-z0-9_]+':undefined} type="text" value={username} onChange={e=>setUsername(e.target.value)} className={inputClass} placeholder={mode==='signup'?'e.g. dealer_ahmed':'you@example.com'}/></div>
-              <div><div className="mb-1 flex items-center justify-between"><label className={labelClass}>Password</label>{mode==='login'&&<span className="text-[11px] font-medium text-slate-400">Secure sign in</span>}</div><input required type="password" minLength={8} autoComplete={mode==='signup'?'new-password':'current-password'} value={password} onChange={e=>setPassword(e.target.value)} className={inputClass} placeholder="At least 8 characters"/>{mode==='signup'&&<p className="mt-1.5 text-xs text-slate-500">Use at least 8 characters.</p>}</div>
-              <button disabled={busy} className="w-full rounded-xl bg-[#FAB619] px-5 py-3.5 text-sm font-extrabold text-[#25254E] shadow-sm transition hover:bg-[#f5ad08] disabled:cursor-wait disabled:opacity-60">{busy?'Please wait…':mode==='signup'?'Create my account':'Log in to my account'} <span aria-hidden="true">→</span></button>
+              <div className="um-login-field"><label>{mode==='signup'?'Choose a unique username':'Email address or username'}</label><input required autoComplete="username" minLength={mode==='signup'?3:undefined} maxLength={mode==='signup'?24:254} pattern={mode==='signup'?'[A-Za-z0-9_]+':undefined} type="text" value={username} onChange={e=>setUsername(e.target.value)} placeholder={mode==='signup'?'e.g. dealer_ahmed':'you@example.com'}/></div>
+              <div className="um-login-field"><div className="um-login-label-row"><label>Password</label>{mode==='login'&&<small>Secure sign in</small>}</div><input required type="password" minLength={8} autoComplete={mode==='signup'?'new-password':'current-password'} value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 8 characters"/>{mode==='signup'&&<small>Use at least 8 characters.</small>}</div>
+              <button disabled={busy} className="um-login-submit">{busy?'Please wait…':mode==='signup'?'Create my account':'Log in to my account'} <span>→</span></button>
             </form>
-            {mode==='login' && <button type="button" onClick={requestPasswordReset} disabled={busy} className="mt-4 text-sm font-bold text-[#25254E] underline decoration-[#FAB619] decoration-2 underline-offset-4 disabled:opacity-50">Forgot password? Send recovery link</button>}
-            {message && <p role="status" className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm leading-6 text-slate-700">{message}</p>}
-            <div className="mt-7 border-t border-slate-100 pt-5"><p className="text-xs leading-5 text-slate-500">{mode==='signup'?'Your email must be verified before you can sign in.':'New to Universal Motors?'} {mode==='login'?'Select “Create account” above to get started.':'A verification link will be sent to your email address.'} Existing legacy accounts can still use their username while they upgrade.</p><p className="mt-4 text-center text-xs text-slate-400">Need assistance? <a href="/contact-us/" className="font-bold text-[#25254E] underline underline-offset-2">Contact our team</a></p></div>
+            {mode==='login' && <button type="button" onClick={requestPasswordReset} disabled={busy} className="um-login-forgot">Forgot password? Send recovery link</button>}
+            {message && <p role="status" className="um-login-message">{message}</p>}
+            <div className="um-login-footer"><p>{mode==='signup'?'Your email must be verified before you can sign in. A verification link will be sent to your email address.':'New to Universal Motors? Select “Create account” above to get started. Existing legacy accounts can still use their username while they upgrade.'}</p><p>Need assistance? <a href="/contact-us/">Contact our team</a></p></div>
           </div>
         </section>
       </div>
