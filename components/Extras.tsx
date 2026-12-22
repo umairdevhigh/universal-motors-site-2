@@ -50,9 +50,9 @@ export function SavedPanel({ t, tc, labels }: { t: Extra['saved']; tc: Extra['cm
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(false); setCmp(false); } }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); }, []);
   return (
     <div className="saved">
-      <button type="button" className="saved__btn" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 21s-7-4.6-9.3-9A5.3 5.3 0 0 1 12 6a5.3 5.3 0 0 1 9.3 6c-2.3 4.4-9.3 9-9.3 9z" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
-        {labels} <b className="saved__n">{saved.length}</b>
+      <button type="button" className="saved__btn saved__btn--icon" aria-label={`${labels}: ${saved.length}`} title={`${labels}: ${saved.length}`} aria-expanded={open} onClick={() => setOpen(!open)}>
+        <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M20.8 8.8c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11A4.8 4.8 0 0 1 12 6.2a4.8 4.8 0 0 1 8.8 2.6Z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        <b className="saved__n">{saved.length}</b>
       </button>
       {open && (
         <div className="saved__pop" role="dialog" aria-label={t.title}>
