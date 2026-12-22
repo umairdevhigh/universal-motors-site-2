@@ -45,7 +45,7 @@ export default function PortalClient() {
     if (error) { setMessage('Your account profile could not be loaded. Check that the portal database migration has been applied.'); return; }
     setProfile(data as Profile);
     setForm(data as Profile);
-    const [s,p,e,d] = await Promise.all([
+    const [s,p,e,d,v] = await Promise.all([
       supabase.from('dealer_submissions').select('*').order('created_at',{ascending:false}),
       supabase.from('purchases').select('*,shipping_events(*)').order('created_at',{ascending:false}),
       supabase.from('customer_enquiries').select('*').order('created_at',{ascending:false}),
@@ -62,7 +62,7 @@ export default function PortalClient() {
       if (event === 'PASSWORD_RECOVERY') setResetMode(true);
       if (!active) return;
       setSession(next);
-      if (next) void loadAccount(next); else { setProfile(null); setSubmissions([]); setPurchases([]); setEnquiries([]); setDocuments([]); }
+      if (next) void loadAccount(next); else { setProfile(null); setSubmissions([]); setPurchases([]); setEnquiries([]); setDocuments([]); setSavedVehicles([]); }
     });
     return () => { active=false; subscription.unsubscribe(); };
   },[supabase,loadAccount]);
@@ -168,6 +168,31 @@ export default function PortalClient() {
     if (!supabase || !profile || !profile.email || !profile.email.includes('@')) { setMessage('Add a valid contact email to your profile first.'); return; }
     setBusy(true); const {error} = await supabase.auth.updateUser({email:profile.email.trim().toLowerCase()});
     setMessage(error ? error.message : 'A verification link has been sent to your email. Your account will use that verified address after confirmation.'); setBusy(false);
+  }
+
+  async function addSavedVehicle(e:React.FormEvent) {
+    e.preventDefault(); if (!supabase || !profile || profile.role !== 'customer') return;
+    const stockId=savedVehicleDraft.stock_id.trim(); const title=savedVehicleDraft.vehicle_title.trim();
+    if(!stockId || !title){setMessage('Enter the stock ID and vehicle title.');return;}
+    setBusy(true);setMessage('');
+    const {error}=await supabase.from('customer_saved_vehicles').insert({customer_id:profile.id,stock_id:stockId,vehicle_title:title,vehicle_url:savedVehicleDraft.vehicle_url.trim()});
+    if(error)setMessage(error.code==='23505'?'This vehicle is already in your saved list.':error.message);
+    else {setSavedVehicleDraft({stock_id:'',vehicle_title:'',vehicle_url:''});setMessage('Vehicle added to your saved list.');if(session)await loadAccount(session);}
+    setBusy(false);
+  }
+
+  async function removeSavedVehicle(id:string) {
+    if(!supabase)return;setBusy(true);const {error}=await supabase.from('customer_saved_vehicles').delete().eq('id',id);
+    setMessage(error?.message||'Vehicle removed from saved list.');if(session)await loadAccount(session);setBusy(false);
+  }
+
+  async function createEnquiry(e:React.FormEvent) {
+    e.preventDefault();if(!supabase||!profile||profile.role!=='customer')return;
+    if(!enquiryDraft.vehicle_title.trim()){setMessage('Enter the vehicle title for your enquiry.');return;}
+    setBusy(true);setMessage('');
+    const {error}=await supabase.from('customer_enquiries').insert({customer_id:profile.id,stock_id:enquiryDraft.stock_id.trim()||null,vehicle_title:enquiryDraft.vehicle_title.trim(),message:enquiryDraft.message.trim()});
+    if(error)setMessage(error.message);else{setEnquiryDraft({stock_id:'',vehicle_title:'',message:''});setMessage('Your enquiry has been submitted.');if(session)await loadAccount(session);}
+    setBusy(false);
   }
 
   async function saveProfile(e:React.FormEvent) {
