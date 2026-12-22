@@ -254,7 +254,7 @@ export default function PortalClient() {
     <main className="um-login-page">
       <div className="um-login-layout">
         <aside className="um-login-aside">
-          <a href="/" className="um-login-brand"><span className="um-login-mark">UM</span><span><strong>UNIVERSAL MOTORS</strong><small>GLOBAL VEHICLE MARKETPLACE</small></span></a>
+          <a href="/" className="um-login-brand"><img src="/logo.png" alt="Universal Motors logo" className="um-login-logo"/><span><strong>UNIVERSAL MOTORS</strong><small>GLOBAL VEHICLE MARKETPLACE</small></span></a>
           <div className="um-login-intro">
             <span className="um-login-kicker">YOUR ACCOUNT. YOUR VEHICLES.</span>
             <h1>Your journey with <em>Universal Motors</em> starts here.</h1>
