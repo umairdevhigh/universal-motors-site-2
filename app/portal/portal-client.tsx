@@ -22,6 +22,7 @@ export default function PortalClient() {
   const supabase = portalSupabase();
   const [session,setSession] = useState<Session|null>(null);
   const [profile,setProfile] = useState<Profile|null>(null);
+  const [profileError,setProfileError] = useState('');
   const [mode,setMode] = useState<'login'|'signup'>('login');
   const [role,setRole] = useState<'customer'|'dealer'>('customer');
   const [username,setUsername] = useState('');
@@ -44,8 +45,20 @@ export default function PortalClient() {
 
   const loadAccount = useCallback(async (current: Session) => {
     if (!supabase) return;
-    const {data,error} = await supabase.from('profiles').select('*').eq('id',current.user.id).single();
-    if (error) { setMessage('Your account profile could not be loaded. Check that the portal database migration has been applied.'); return; }
+    setProfileError('');
+    const {data,error} = await supabase.from('profiles').select('*').eq('id',current.user.id).maybeSingle();
+    if (error) {
+      const detail = `Profile query failed (${error.code || 'unknown'}): ${error.message}${error.hint ? ` Hint: ${error.hint}` : ''}`;
+      setProfileError(detail);
+      setMessage(detail);
+      return;
+    }
+    if (!data) {
+      const detail = 'No profiles row exists for this authenticated user. The auth-user profile trigger may not be installed or may have failed.';
+      setProfileError(detail);
+      setMessage(detail);
+      return;
+    }
     setProfile(data as Profile);
     setForm(data as Profile);
     const [s,p,e,d,v] = await Promise.all([
@@ -66,7 +79,7 @@ export default function PortalClient() {
       if (event === 'PASSWORD_RECOVERY') setResetMode(true);
       if (!active) return;
       setSession(next);
-      if (next) void loadAccount(next); else { setProfile(null); setSubmissions([]); setPurchases([]); setEnquiries([]); setDocuments([]); setSavedVehicles([]); }
+      if (next) void loadAccount(next); else { setProfile(null); setProfileError(''); setSubmissions([]); setPurchases([]); setEnquiries([]); setDocuments([]); setSavedVehicles([]); }
     });
     return () => { active=false; subscription.unsubscribe(); };
   },[supabase,loadAccount]);
@@ -102,7 +115,7 @@ export default function PortalClient() {
       if (mode === 'signup') {
         const email = contactEmail.trim().toLowerCase();
         if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-          setMessage('Enter a valid email address. We will use it for verification and password recovery.');
+          setMessage('Enter a valid email address. We will use it for account contact and password recovery.');
           return;
         }
         const { data, error } = await supabase.auth.signUp({
@@ -128,7 +141,7 @@ export default function PortalClient() {
           setSession(data.session);
           setMessage('Account created. Your session is active; your profile is loading.');
         } else if (data.user) {
-          setMessage('Your account was created. Check your email and click the verification link before signing in. If no email arrives, the Supabase email sender needs configuration.');
+          setMessage('Account created, but Supabase did not return an active session. Check that Email > Confirm email is turned off in Supabase Auth settings, then try signing in.');
         } else {
           setMessage('Supabase did not return an account. Please try again.');
         }
@@ -250,7 +263,20 @@ export default function PortalClient() {
 
   if (resetMode) return <main className="min-h-[75vh] bg-[#F5FCFF] px-4 py-16"><form onSubmit={saveNewPassword} className="mx-auto max-w-md space-y-4 rounded-2xl border bg-white p-7 shadow-sm"><p className="text-sm font-bold uppercase tracking-widest text-[#17A650]">Universal Motors</p><h1 className="text-2xl font-extrabold text-[#25254E]">Set a new password</h1><label className={labelClass}>New password</label><input required minLength={8} type="password" autoComplete="new-password" className={inputClass} value={recoveryPassword} onChange={e=>setRecoveryPassword(e.target.value)}/><button disabled={busy} className="w-full rounded-lg bg-[#FAB619] p-3 font-bold text-[#25254E]">{busy?'Saving…':'Update password'}</button>{message&&<p role="status" className="text-sm text-slate-600">{message}</p>}</form></main>;
 
-  if (!session || !profile) return (
+  if (session && !profile) return (
+    <main className="min-h-[70vh] bg-[#F5FCFF] px-4 py-16">
+      <section className="mx-auto max-w-xl rounded-2xl border border-amber-300 bg-white p-8 shadow-sm">
+        <h1 className="text-2xl font-bold text-[#25254E]">We couldn’t load your account profile</h1>
+        <p className="mt-3 text-sm leading-6 text-slate-700">{profileError || message || 'Your login is active, but the profile is not available yet.'}</p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <button type="button" onClick={() => void loadAccount(session)} className="rounded-lg bg-[#FAB619] px-5 py-3 font-bold text-[#25254E]">Retry profile loading</button>
+          <button type="button" onClick={logout} className="rounded-lg border border-slate-300 px-5 py-3 font-semibold text-[#25254E]">Log out</button>
+        </div>
+      </section>
+    </main>
+  );
+
+  if (!session) return (
     <main className="um-login-page">
       <div className="um-login-layout">
         <aside className="um-login-aside">
@@ -280,7 +306,7 @@ export default function PortalClient() {
               {mode==='signup' && <>
                 <div className="um-login-field"><label>I’m joining as</label><div className="um-login-role"><button type="button" onClick={()=>setRole('customer')} className={role==='customer'?'is-selected':''}>Customer</button><button type="button" onClick={()=>setRole('dealer')} className={role==='dealer'?'is-selected':''}>Dealer</button></div></div>
                 <div className="um-login-field"><label>Full name</label><input required value={signupName} onChange={e=>setSignupName(e.target.value)} placeholder="Your full name"/></div>
-                <div className="um-login-field"><label>Email address</label><input required type="email" value={contactEmail} onChange={e=>setContactEmail(e.target.value)} placeholder="you@example.com"/><small>We’ll send a verification link and use this address for password recovery.</small></div>
+                <div className="um-login-field"><label>Email address</label><input required type="email" value={contactEmail} onChange={e=>setContactEmail(e.target.value)} placeholder="you@example.com"/><small>We’ll use this address for account contact and password recovery.</small></div>
               </>}
               <div className="um-login-field"><label>{mode==='signup'?'Choose a unique username':'Email address or username'}</label><input required autoComplete="username" minLength={mode==='signup'?3:undefined} maxLength={mode==='signup'?24:254} pattern={mode==='signup'?'[A-Za-z0-9_]+':undefined} type="text" value={username} onChange={e=>setUsername(e.target.value)} placeholder={mode==='signup'?'e.g. dealer_ahmed':'you@example.com'}/></div>
               <div className="um-login-field"><div className="um-login-label-row"><label>Password</label>{mode==='login'&&<small>Secure sign in</small>}</div><input required type="password" minLength={8} autoComplete={mode==='signup'?'new-password':'current-password'} value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 8 characters"/>{mode==='signup'&&<small>Use at least 8 characters.</small>}</div>
@@ -288,7 +314,7 @@ export default function PortalClient() {
             </form>
             {mode==='login' && <button type="button" onClick={requestPasswordReset} disabled={busy} className="um-login-forgot">Forgot password? Send recovery link</button>}
             {message && <p role="status" className="um-login-message">{message}</p>}
-            <div className="um-login-footer"><p>{mode==='signup'?'Your email must be verified before you can sign in. A verification link will be sent to your email address.':'New to Universal Motors? Select “Create account” above to get started. Existing legacy accounts can still use their username while they upgrade.'}</p><p>Need assistance? <a href="/contact-us/">Contact our team</a></p></div>
+            <div className="um-login-footer"><p>{mode==='signup'?'Your account will be ready to use after signup. Keep your email address up to date for account recovery.':'New to Universal Motors? Select “Create account” above to get started. Existing legacy accounts can still use their username while they upgrade.'}</p><p>Need assistance? <a href="/contact-us/">Contact our team</a></p></div>
           </div>
         </section>
       </div>
