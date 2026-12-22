@@ -129,6 +129,16 @@ create table if not exists public.shipping_events (
   created_at timestamptz not null default now()
 );
 
+create table if not exists public.customer_saved_vehicles (
+  id uuid primary key default gen_random_uuid(),
+  customer_id uuid not null references public.profiles(id) on delete cascade,
+  stock_id text not null,
+  vehicle_title text not null,
+  vehicle_url text not null default '',
+  created_at timestamptz not null default now(),
+  unique(customer_id, stock_id)
+);
+
 create table if not exists public.customer_enquiries (
   id uuid primary key default gen_random_uuid(),
   customer_id uuid not null references public.profiles(id) on delete cascade,
@@ -164,6 +174,7 @@ alter table public.portal_documents enable row level security;
 alter table public.purchases enable row level security;
 alter table public.shipping_events enable row level security;
 alter table public.customer_enquiries enable row level security;
+alter table public.customer_saved_vehicles enable row level security;
 alter table public.portal_audit_log enable row level security;
 
 drop policy if exists "profile owner or admin read" on public.profiles;
@@ -184,7 +195,7 @@ with check (dealer_id = auth.uid() and status = 'draft' and exists
 drop policy if exists "dealer updates own unapproved submissions" on public.dealer_submissions;
 create policy "dealer updates own unapproved submissions" on public.dealer_submissions for update
 using (dealer_id = auth.uid() and status in ('draft','changes_required'))
-with check (dealer_id = auth.uid() and status in ('draft','changes_required'));
+with check (dealer_id = auth.uid() and status in ('draft','changes_required','pending_review'));
 drop policy if exists "admin manages submissions" on public.dealer_submissions;
 create policy "admin manages submissions" on public.dealer_submissions for all
 using (public.is_portal_admin()) with check (public.is_portal_admin());
@@ -213,6 +224,11 @@ using (public.is_portal_admin() or exists
 drop policy if exists "admin manages shipping events" on public.shipping_events;
 create policy "admin manages shipping events" on public.shipping_events for all
 using (public.is_portal_admin()) with check (public.is_portal_admin());
+
+drop policy if exists "customer manages own saved vehicles" on public.customer_saved_vehicles;
+create policy "customer manages own saved vehicles" on public.customer_saved_vehicles for all
+using (customer_id = auth.uid() or public.is_portal_admin())
+with check (customer_id = auth.uid() or public.is_portal_admin());
 
 drop policy if exists "customer sees own enquiries" on public.customer_enquiries;
 create policy "customer sees own enquiries" on public.customer_enquiries for select
