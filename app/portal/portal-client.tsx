@@ -109,7 +109,7 @@ export default function PortalClient() {
           email,
           password,
           options: {
-            emailRedirectTo: `${window.location.origin}/login/`,
+            emailRedirectTo: 'https://universal-motors-site-2.vercel.app/login/',
             data: { username: clean, role, full_name: signupName.trim(), contact_email: email }
           }
         });
@@ -158,7 +158,7 @@ export default function PortalClient() {
 
   async function requestPasswordReset() {
     if (!supabase || !username.includes('@')) { setMessage('Enter your registered email address first.'); return; }
-    setBusy(true); const {error} = await supabase.auth.resetPasswordForEmail(username.trim().toLowerCase(), {redirectTo:`${window.location.origin}/login/`});
+    setBusy(true); const {error} = await supabase.auth.resetPasswordForEmail(username.trim().toLowerCase(), {redirectTo:'https://universal-motors-site-2.vercel.app/login/'});
     setMessage(error ? error.message : 'If an account exists for this email, a password-reset link has been sent. Check your inbox.'); setBusy(false);
   }
 
