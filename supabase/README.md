@@ -15,8 +15,10 @@ Add these to Vercel Project → Settings → Environment Variables (Preview firs
 
 Never expose a service-role key in browser code. The portal uses authenticated Supabase sessions and Row Level Security.
 
-## 3. Email verification
-Hosted Supabase requires email confirmation by default. Its built-in email sender is restricted to project-team addresses and currently allows only 2 emails/hour. Before public launch, configure an SMTP provider you already have access to. Supabase supports custom SMTP on the Free plan; the provider may have its own free-tier limits. Do not disable email confirmation for production.
+## 3. Username/password login without verification email
+This implementation uses the username as the login identity. Internally, it maps the username to a reserved, non-deliverable `@accounts.invalid` identity for Supabase Auth. The user's contact email is stored separately and is optional. In Supabase Authentication → Providers → Email, disable **Confirm email** so sign-up returns a usable session without sending a verification email. Do not use the contact email as the login username.
+
+Important trade-off: because no real email verification or recovery flow is configured, users cannot recover a forgotten password by email. Admin-assisted recovery must be handled securely. Do not add a public password reset endpoint that relies on the synthetic address.
 
 ## 4. Promote the first administrator
 1. Register the trusted administrator account through the normal signup flow.
