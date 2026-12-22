@@ -76,30 +76,80 @@ export default function PortalClient() {
   },[profile,form]);
 
   async function authenticate(e:React.FormEvent) {
-    e.preventDefault(); if (!supabase) return; setBusy(true); setMessage('');
-    const clean = username.trim().toLowerCase();
-    if (mode === 'signup' && !/^[a-z0-9_]{3,24}$/.test(clean)) { setMessage('Username must be 3–24 characters and use only letters, numbers or underscores.'); setBusy(false); return; }
-    if (mode === 'login' && !clean.includes('@') && !/^[a-z0-9_]{3,24}$/.test(clean)) { setMessage('Enter your verified email address or legacy username.'); setBusy(false); return; }
-    if (password.length < 8) { setMessage('Use a password with at least 8 characters.'); setBusy(false); return; }
-    if (mode === 'signup') {
-      const email = contactEmail.trim().toLowerCase();
-      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setMessage('Enter a valid email address. We will use it for verification and password recovery.'); setBusy(false); return; }
-      const {data,error} = await supabase.auth.signUp({
-        email, password,
-        options: { emailRedirectTo: `${window.location.origin}/portal`, data: { username:clean, role, full_name:signupName.trim(), contact_email:email } }
-      });
-      if (error) setMessage(error.message);
-      else if (data.session) { setSession(data.session); setMessage('Account created and email verified. Complete your profile to unlock your dashboard.'); }
-      else setMessage('Registration received. Check your inbox and click the verification link before logging in.');
-    } else {
-      const identifier = username.trim();
-      let {data,error} = identifier.includes('@')
-        ? await supabase.auth.signInWithPassword({email:identifier.toLowerCase(),password})
-        : await supabase.auth.signInWithPassword({email:usernameIdentity(clean),password});
-      if (error) setMessage('Login failed. Use the verified email address for new accounts. Older accounts can still use their username.');
-      else if (data.session) { setSession(data.session); setMessage('Welcome back.'); }
+    e.preventDefault();
+    if (!supabase || busy) return;
+    setBusy(true);
+    setMessage('');
+    try {
+      const clean = username.trim().toLowerCase();
+      if (mode === 'signup' && !/^[a-z0-9_]{3,24}$/.test(clean)) {
+        setMessage('Username must be 3–24 characters and use only letters, numbers or underscores.');
+        return;
+      }
+      if (mode === 'login' && !clean.includes('@') && !/^[a-z0-9_]{3,24}$/.test(clean)) {
+        setMessage('Enter your verified email address or legacy username.');
+        return;
+      }
+      if (password.length < 8) {
+        setMessage('Use a password with at least 8 characters.');
+        return;
+      }
+
+      if (mode === 'signup') {
+        const email = contactEmail.trim().toLowerCase();
+        if (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+          setMessage('Enter a valid email address. We will use it for verification and password recovery.');
+          return;
+        }
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            emailRedirectTo: `${window.location.origin}/portal`,
+            data: { username: clean, role, full_name: signupName.trim(), contact_email: email }
+          }
+        });
+        if (error) {
+          const detail = error.message || 'Unknown Supabase signup error.';
+          if (/duplicate key|profiles_username_key|already exists/i.test(detail)) {
+            setMessage('That username is already taken. Please choose another username.');
+          } else if (/email rate limit|sending confirmation email|smtp|email provider/i.test(detail)) {
+            setMessage('Supabase could not send the verification email. Email delivery needs to be configured in Supabase Auth SMTP settings. No account confirmation has been completed.');
+          } else {
+            setMessage(`Registration failed: ${detail}`);
+          }
+          return;
+        }
+        if (data.session) {
+          setSession(data.session);
+          setMessage('Account created. Your session is active; your profile is loading.');
+        } else if (data.user) {
+          setMessage('Your account was created. Check your email and click the verification link before signing in. If no email arrives, the Supabase email sender needs configuration.');
+        } else {
+          setMessage('Supabase did not return an account. Please try again.');
+        }
+      } else {
+        const identifier = username.trim();
+        const { data, error } = identifier.includes('@')
+          ? await supabase.auth.signInWithPassword({ email: identifier.toLowerCase(), password })
+          : await supabase.auth.signInWithPassword({ email: usernameIdentity(clean), password });
+        if (error) {
+          setMessage(error.message || 'Login failed. Check your credentials and email verification status.');
+          return;
+        }
+        if (data.session) {
+          setSession(data.session);
+          setMessage('Welcome back. Loading your portal profile…');
+        } else {
+          setMessage('Login did not create an active session. Verify your email and try again.');
+        }
+      }
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : 'Unexpected network or authentication error.';
+      setMessage(`Could not complete the request: ${detail}`);
+    } finally {
+      setBusy(false);
     }
-    setBusy(false);
   }
 
   async function requestPasswordReset() {
