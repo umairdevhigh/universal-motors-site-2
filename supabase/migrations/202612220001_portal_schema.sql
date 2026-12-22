@@ -45,7 +45,7 @@ begin
     requested_username := 'user_' || substr(replace(new.id::text,'-',''),1,12);
   end if;
   insert into public.profiles (id, role, username, email, full_name)
-  values (new.id, requested_role, requested_username, coalesce(new.email,''), coalesce(new.raw_user_meta_data->>'full_name',''));
+  values (new.id, requested_role, requested_username, coalesce(new.raw_user_meta_data->>'contact_email',''), coalesce(new.raw_user_meta_data->>'full_name',''));
   return new;
 end;
 $$;
