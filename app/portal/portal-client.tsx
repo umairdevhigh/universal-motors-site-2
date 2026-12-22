@@ -101,7 +101,7 @@ export default function PortalClient() {
 
       if (mode === 'signup') {
         const email = contactEmail.trim().toLowerCase();
-        if (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
           setMessage('Enter a valid email address. We will use it for verification and password recovery.');
           return;
         }
