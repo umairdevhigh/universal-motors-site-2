@@ -1498,22 +1498,39 @@ strong, b { font-weight: 600; }
 @media(max-width:600px){.pagination{align-items:flex-start;flex-direction:column}.pagination__links{gap:.3rem}.pagination__link{min-width:2.1rem;min-height:2.1rem;padding:.35rem .55rem}}
 
 
-/* Header utility icons: always visible, including before hover. */
+/* Header utility icons: high-contrast on the navy header, visible without hover. */
 .hdr .saved__btn--icon,
 .hdr .saved__btn--icon:link,
 .hdr .saved__btn--icon:visited,
 .hdr .hdr__account,
 .hdr .hdr__account:link,
 .hdr .hdr__account:visited {
-  color: #25254E !important;
+  color: #FAB619 !important;
+  background: rgba(255,255,255,.10) !important;
+  border: 1px solid rgba(250,182,25,.6) !important;
   opacity: 1 !important;
   visibility: visible !important;
   filter: none !important;
+  flex: none !important;
 }
 .hdr .saved__btn--icon svg,
-.hdr .hdr__account svg { opacity: 1 !important; visibility: visible !important; stroke: currentColor; }
+.hdr .hdr__account svg {
+  display: block !important;
+  width: 21px;
+  height: 21px;
+  color: #FAB619 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  stroke: currentColor !important;
+}
 .hdr .saved__btn--icon:hover,
-.hdr .hdr__account:hover { color: #25254E !important; background: #F5FCFF !important; }
+.hdr .hdr__account:hover {
+  color: #25254E !important;
+  background: #FAB619 !important;
+  border-color: #FAB619 !important;
+}
+.hdr .saved__btn--icon:hover svg,
+.hdr .hdr__account:hover svg { color: #25254E !important; stroke: currentColor !important; }
 .hdr .saved__btn--icon:focus-visible,
 .hdr .hdr__account:focus-visible { outline: 2px solid #FAB619; outline-offset: 3px; }
 
