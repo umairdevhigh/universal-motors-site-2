@@ -144,6 +144,7 @@ function Header({ lang, r, stock, dest }: { lang: Lang; r: Resolved; stock: stri
         <Logo lang={lang} />
         <SearchBox lang={lang} stock={stock} labels={{ placeholder: t.search.placeholder, label: t.search.label, hint: t.search.hint, none: t.search.none, page: t.search.kindPage, archive: t.search.kindArchive, filter: t.search.kindFilter, listing: t.search.kindListing }} />
         <SavedPanel t={e.saved} tc={e.cmp} labels={e.util.saved} />
+        <a className="hdr__account" href="/portal/" aria-label="Login to your account" title="Login"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="3.5" /><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0" /></svg></a>
         <a className="btn btn--primary btn--sm hdr__contact" href={staticPath(lang, 'contact-us')}>{e.nav2.contact}</a>
         <MobileNavToggle label={t.common.menu} />
       </div>
