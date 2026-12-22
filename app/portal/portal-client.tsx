@@ -78,7 +78,8 @@ export default function PortalClient() {
   async function authenticate(e:React.FormEvent) {
     e.preventDefault(); if (!supabase) return; setBusy(true); setMessage('');
     const clean = username.trim().toLowerCase();
-    if (!/^[a-z0-9_]{3,24}$/.test(clean)) { setMessage('Username must be 3–24 characters and use only letters, numbers or underscores.'); setBusy(false); return; }
+    if (mode === 'signup' && !/^[a-z0-9_]{3,24}$/.test(clean)) { setMessage('Username must be 3–24 characters and use only letters, numbers or underscores.'); setBusy(false); return; }
+    if (mode === 'login' && !clean.includes('@') && !/^[a-z0-9_]{3,24}$/.test(clean)) { setMessage('Enter your verified email address or legacy username.'); setBusy(false); return; }
     if (password.length < 8) { setMessage('Use a password with at least 8 characters.'); setBusy(false); return; }
     if (mode === 'signup') {
       const email = contactEmail.trim().toLowerCase();
