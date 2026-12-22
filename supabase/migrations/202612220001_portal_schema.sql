@@ -257,7 +257,7 @@ using (bucket_id = 'portal-private' and
   (public.is_portal_admin() or (storage.foldername(name))[1] = auth.uid()::text));
 drop policy if exists "portal users upload own private files" on storage.objects;
 create policy "portal users upload own private files" on storage.objects for insert
-with check (bucket_id = 'portal-private' and (storage.foldername(name))[1] = auth.uid()::text);
+with check (bucket_id = 'portal-private' and (public.is_portal_admin() or (storage.foldername(name))[1] = auth.uid()::text));
 drop policy if exists "portal users update own private files" on storage.objects;
 create policy "portal users update own private files" on storage.objects for update
 using (bucket_id = 'portal-private' and (storage.foldername(name))[1] = auth.uid()::text)
