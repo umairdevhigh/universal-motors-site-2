@@ -1,3 +1,5 @@
+import nodemailer from 'nodemailer';
+
 type TransactionalEmail = {
   to: string;
   subject: string;
@@ -5,39 +7,29 @@ type TransactionalEmail = {
   html?: string;
 };
 
-type Smtp2GoResponse = {
-  data?: { email_response?: { succeeded?: number; failed?: number; failures?: string[] } };
-  email_response?: { succeeded?: number; failed?: number; failures?: string[] };
-};
-
 export async function sendTransactionalEmail(email: TransactionalEmail): Promise<boolean> {
-  const apiKey = process.env.SMTP2GO_API_KEY;
-  const from = process.env.SMTP2GO_FROM_EMAIL;
-  if (!apiKey || !from) return false;
+  const user = process.env.GMAIL_SMTP_USER;
+  const appPassword = process.env.GMAIL_SMTP_APP_PASSWORD;
+  const from = process.env.GMAIL_SMTP_FROM_EMAIL || user;
+  if (!user || !appPassword || !from) return false;
 
   try {
-    const response = await fetch('https://api.smtp2go.com/v3/email/send', {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        'X-Smtp2go-Api-Key': apiKey
-      },
-      body: JSON.stringify({
-        sender: `Universal Motors <${from}>`,
-        to: [email.to],
-        subject: email.subject,
-        text_body: email.text,
-        ...(email.html ? { html_body: email.html } : {}),
-        fastaccept: true
-      }),
-      cache: 'no-store'
+    const transporter = nodemailer.createTransport({
+      host: 'smtp.gmail.com',
+      port: 587,
+      secure: false,
+      auth: { user, pass: appPassword }
     });
-
-    const result = await response.json() as Smtp2GoResponse;
-    const delivery = result.data?.email_response || result.email_response;
-    return response.ok && (delivery?.failed ?? 0) === 0 && (delivery?.succeeded ?? 0) > 0;
+    const result = await transporter.sendMail({
+      from: { name: 'Universal Motors', address: from },
+      to: email.to,
+      subject: email.subject,
+      text: email.text,
+      ...(email.html ? { html: email.html } : {})
+    });
+    return result.accepted.length > 0 && result.rejected.length === 0;
   } catch (error) {
-    console.error('[email] transactional delivery failed:', error instanceof Error ? error.message : 'unknown error');
+    console.error('[email] Gmail SMTP delivery failed:', error instanceof Error ? error.message : 'unknown error');
     return false;
   }
 }
