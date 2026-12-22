@@ -6,6 +6,7 @@ import { estimate, type Rates } from '@/data/duties';
 import type { Vehicle } from '@/data/vehicles';
 import type { Extra } from '@/messages/extra';
 import { track } from './client';
+import { portalSupabase } from '@/lib/portalSupabase';
 
 const f = (tpl: string, v: Record<string, string | number>) => tpl.replace(/\{(\w+)\}/g, (_, k) => (v[k] !== undefined ? String(v[k]) : `{${k}}`));
 const usd = (n: number) => 'US$ ' + new Intl.NumberFormat('en', { maximumFractionDigits: 0 }).format(n);
@@ -24,6 +25,20 @@ function subscribe(cb: () => void) {
   snapshot = read(); cb();
   return () => { listeners.delete(cb); window.removeEventListener('storage', onStorage); };
 }
+async function syncPortalSaved(item: SavedItem, remove = false) {
+  const db = portalSupabase();
+  if (!db) return;
+  const { data: { user } } = await db.auth.getUser();
+  if (!user) return;
+  if (remove) {
+    await db.from('customer_saved_vehicles').delete().eq('customer_id', user.id).eq('stock_id', item.id);
+  } else {
+    await db.from('customer_saved_vehicles').upsert({
+      customer_id: user.id, stock_id: item.id, vehicle_title: item.name,
+      vehicle_url: item.url || ''
+    }, { onConflict: 'customer_id,stock_id' });
+  }
+}
 function useSaved(): SavedItem[] {
   const raw = useSyncExternalStore(subscribe, () => snapshot, () => '[]');
   return useMemo(() => { try { return JSON.parse(raw) as SavedItem[]; } catch { return []; } }, [raw]);
@@ -34,7 +49,7 @@ export function SaveButton({ item, t, className = '' }: { item: SavedItem; t: Ex
   const on = saved.some((s) => s.id === item.id);
   return (
     <button type="button" className={`save ${on ? 'is-on' : ''} ${className}`} aria-pressed={on} aria-label={`${on ? t.saved : t.save}: ${item.name}`}
-      onClick={(e) => { e.preventDefault(); e.stopPropagation(); write(on ? saved.filter((s) => s.id !== item.id) : [...saved, item]); if (!on) track('save_vehicle', { vehicle_stock_id: item.id }); }}>
+      onClick={(e) => { e.preventDefault(); e.stopPropagation(); write(on ? saved.filter((s) => s.id !== item.id) : [...saved, item]); void syncPortalSaved(item,on); if (!on) track('save_vehicle', { vehicle_stock_id: item.id }); }}>
       <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 21s-7-4.6-9.3-9A5.3 5.3 0 0 1 12 6a5.3 5.3 0 0 1 9.3 6c-2.3 4.4-9.3 9-9.3 9z" fill={on ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg>
       <span className="sr">{on ? t.saved : t.save}</span>
     </button>
@@ -65,13 +80,13 @@ export function SavedPanel({ t, tc, labels }: { t: Extra['saved']; tc: Extra['cm
                     <label className="saved__pick"><input type="checkbox" checked={pick.includes(s.id)} onChange={(e) => setPick(e.target.checked ? [...pick, s.id].slice(-3) : pick.filter((p) => p !== s.id))} /></label>
                     <a href={s.url}>{s.name} {s.year}</a>
                     <span className="muted">{s.price != null ? usd(s.price) : ''}</span>
-                    <button type="button" className="linkbtn" aria-label={`${t.remove}: ${s.name}`} onClick={() => write(saved.filter((x) => x.id !== s.id))}>×</button>
+                    <button type="button" className="linkbtn" aria-label={`${t.remove}: ${s.name}`} onClick={() => { write(saved.filter((x) => x.id !== s.id)); void syncPortalSaved(s,true); }}>×</button>
                   </li>
                 ))}
               </ul>
               <div className="saved__foot">
                 <button type="button" className="btn btn--primary btn--sm" disabled={chosen.length < 2} onClick={() => { setCmp(true); track('compare_vehicles', { count: chosen.length }); }}>{t.compare}</button>
-                <button type="button" className="linkbtn" onClick={() => { write([]); setPick([]); }}>{t.clear}</button>
+                <button type="button" className="linkbtn" onClick={() => { write([]); setPick([]); const db=portalSupabase(); void db?.auth.getUser().then(({data})=>data.user?db.from('customer_saved_vehicles').delete().eq('customer_id',data.user.id):undefined); }}>{t.clear}</button>
               </div>
             </>
           )}
