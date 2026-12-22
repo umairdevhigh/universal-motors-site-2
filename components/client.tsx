@@ -6,6 +6,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 import { useRouter } from 'next/navigation';
 import { COOKIE } from '@/lib/config';
 import { Flag } from './Flag';
+import { portalSupabase } from '@/lib/portalSupabase';
 
 // ---------------------------------------------------------------- analytics (report p.24)
 declare global {
@@ -250,6 +251,19 @@ export function EnquiryForm({ labels, countries, defaultCountry, vehicle, lang, 
         try {
           const res = await fetch('/api/enquiry/', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...data, lang, source }) });
           if (!res.ok) throw new Error();
+          const portal = portalSupabase();
+          if (portal) {
+            const { data: { user } } = await portal.auth.getUser();
+            if (user) {
+              const stockId = String(data.vehicle || vehicle || '').trim();
+              await portal.from('customer_enquiries').insert({
+                customer_id: user.id,
+                stock_id: stockId || null,
+                vehicle_title: stockId ? `Vehicle enquiry — ${stockId}` : 'General vehicle enquiry',
+                message: [String(data.message || ''), `Destination: ${String(data.country || '')}`, `Port: ${String(data.port || '')}`, `Contact: ${String(data.name || '')} · ${String(data.email || '')} · ${String(data.phone || '')}`].filter(Boolean).join('\\n')
+              });
+            }
+          }
           setState('ok');
           track('generate_lead', { destination_country: country, vehicle_stock_id: vehicle, landing_page: source });
         } catch {
