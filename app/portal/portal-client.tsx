@@ -322,8 +322,21 @@ export default function PortalClient() {
     e.preventDefault();if(!supabase||!profile||profile.role!=='customer')return;
     if(!enquiryDraft.vehicle_title.trim()){setMessage('Enter the vehicle title for your enquiry.');return;}
     setBusy(true);setMessage('');
-    const {error}=await supabase.from('customer_enquiries').insert({customer_id:profile.id,stock_id:enquiryDraft.stock_id.trim()||null,vehicle_title:enquiryDraft.vehicle_title.trim(),message:enquiryDraft.message.trim()});
-    if(error)setMessage(error.message);else{setEnquiryDraft({stock_id:'',vehicle_title:'',message:''});setMessage('Your enquiry has been submitted.');if(session)await loadAccount(session);}
+    const {data:created,error}=await supabase.from('customer_enquiries').insert({customer_id:profile.id,stock_id:enquiryDraft.stock_id.trim()||null,vehicle_title:enquiryDraft.vehicle_title.trim(),message:enquiryDraft.message.trim()}).select('id').single();
+    if(error)setMessage('Your enquiry was not submitted: '+error.message);
+    else {
+      let adminSyncError='';
+      if(session?.access_token) {
+        try {
+          const response=await fetch('/api/portal/enquiry-sync',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+session.access_token},body:JSON.stringify({enquiryId:created.id})});
+          const result=await response.json();
+          if(!response.ok||!result.ok)adminSyncError=result.error||'Owner Console sync failed.';
+        } catch(syncError) { adminSyncError=syncError instanceof Error?syncError.message:'Owner Console sync failed.'; }
+      } else adminSyncError='Your login session is unavailable for Owner Console sync.';
+      setEnquiryDraft({stock_id:'',vehicle_title:'',message:''});
+      setMessage(adminSyncError?'Enquiry saved in your account, but Owner Console sync failed: '+adminSyncError:'Enquiry submitted and synced to the Owner Console.');
+      if(session)await loadAccount(session);
+    }
     setBusy(false);
   }
 
