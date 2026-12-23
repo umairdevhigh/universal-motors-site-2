@@ -2190,3 +2190,7 @@ strong, b { font-weight: 600; }
 @media(max-width:1050px){.um-admin-overview{grid-template-columns:1fr minmax(220px,.55fr)}.um-admin-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:720px){.um-admin-overview{grid-template-columns:1fr;padding:23px 20px}.um-admin-overview-art{min-height:130px}.um-admin-overview-emblem{width:130px;height:78px}.um-admin-art-chip-top{top:4px;right:4%}.um-admin-art-chip-bottom{bottom:2px;left:5%}.um-admin-section-nav{margin-inline:-12px;padding-inline:12px}.um-admin-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.um-admin-enquiry-toolbar{grid-template-columns:1fr}.um-admin-results-count{padding:0 3px}}
 @media(prefers-reduced-motion:reduce){.um-admin-shell *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+.um-admin-button-back{display:inline-flex;align-items:center;gap:8px;border:1px solid #dfe3ee!important;background:#fff!important;color:#25254e!important;text-decoration:none!important}
+.um-admin-button-back span{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:#f1f2f8;color:#25254e;font-size:15px;transition:transform .18s ease}
+.um-admin-button-back:hover span{transform:translateX(-3px)}
