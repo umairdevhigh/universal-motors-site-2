@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import type { Session } from '@supabase/supabase-js';
 import { portalSupabase, usernameIdentity } from '@/lib/portalSupabase';
@@ -49,12 +49,16 @@ export default function PortalClient() {
   const [busy,setBusy] = useState(false);
   const [activeSection,setActiveSection] = useState('overview');
   const [listing,setListing] = useState({title:'',vehicle_type:'cars',stock_id:'',description:'',make:'',model:'',year:'',mileage:'',price:'',country:'',port:'',specifications:''});
+  const accountLoadSequence = useRef(0);
 
   const loadAccount = useCallback(async (current: Session) => {
     if (!supabase) return;
+    const requestId = ++accountLoadSequence.current;
     setProfileLoading(true);
     setProfileError('');
+
     const {data,error} = await supabase.from('profiles').select('*').eq('id',current.user.id).maybeSingle();
+    if (requestId !== accountLoadSequence.current) return;
     if (error) {
       const detail = `Profile query failed (${error.code || 'unknown'}): ${error.message}${error.hint ? ` Hint: ${error.hint}` : ''}`;
       setProfileError(detail);
@@ -63,12 +67,15 @@ export default function PortalClient() {
       return;
     }
     if (!data) {
-      const detail = 'No profiles row exists for this authenticated user. The auth-user profile trigger may not be installed or may have failed.';
+      const detail = 'No profiles row exists for this authenticated user. Existing account data has not been changed. Please retry or contact support.';
       setProfileError(detail);
       setMessage(detail);
       setProfileLoading(false);
       return;
     }
+
+    // Only hydrate the form from a confirmed database row. Never replace saved
+    // account collections with empty arrays when an individual query fails.
     setProfile(data as Profile);
     setForm(data as Profile);
     const [s,p,e,d,v] = await Promise.all([
@@ -78,9 +85,15 @@ export default function PortalClient() {
       supabase.from('portal_documents').select('*').eq('owner_id',current.user.id).order('created_at',{ascending:false}),
       supabase.from('customer_saved_vehicles').select('*').eq('customer_id',current.user.id).order('created_at',{ascending:false})
     ]);
-    setSubmissions(s.data || []); setPurchases(p.data || []); setEnquiries(e.data || []); setDocuments(d.data || []); setSavedVehicles(v.data || []);
-    const failed = [s,p,e,d,v].find(result => result.error);
-    if (failed?.error) setMessage('Some account information could not be loaded: '+failed.error.message);
+    if (requestId !== accountLoadSequence.current) return;
+
+    const failures: string[] = [];
+    if (!s.error) setSubmissions(s.data || []); else failures.push(`submissions: ${s.error.message}`);
+    if (!p.error) setPurchases(p.data || []); else failures.push(`purchases: ${p.error.message}`);
+    if (!e.error) setEnquiries(e.data || []); else failures.push(`enquiries: ${e.error.message}`);
+    if (!d.error) setDocuments(d.data || []); else failures.push(`documents: ${d.error.message}`);
+    if (!v.error) setSavedVehicles(v.data || []); else failures.push(`saved vehicles: ${v.error.message}`);
+    if (failures.length) setMessage('Some account records could not be refreshed; previously loaded records have been kept. '+failures.join(' | '));
     setProfileLoading(false);
   },[supabase]);
 
@@ -240,15 +253,32 @@ export default function PortalClient() {
 
   async function saveProfile(e:React.FormEvent) {
     e.preventDefault(); if (!supabase || !profile) return; setBusy(true); setMessage('');
-    const fields = {
-      full_name:form.full_name || '', email:form.email || '', phone:form.phone || '', whatsapp:form.whatsapp || '',
-      country:form.country || '', city:form.city || '', address:form.address || '',
-      preferred_contact:form.preferred_contact || 'email',
-      dealer_business_name:form.dealer_business_name || '', dealer_owner_name:form.dealer_owner_name || '',
-      dealer_website:form.dealer_website || '', dealer_registration_number:form.dealer_registration_number || ''
+    // Preserve every existing non-empty database value if the client form has
+    // not hydrated a field. This prevents stale/partial UI state from blanking
+    // profile columns during a save. Customer saves never touch dealer columns.
+    const keep = (key:keyof Profile, fallback='') => {
+      const value = form[key];
+      if (value === undefined || value === null || String(value).trim() === '') {
+        const existing = profile[key];
+        return existing === undefined || existing === null ? fallback : existing;
+      }
+      return value;
     };
+    const fields: Record<string, any> = {
+      full_name:keep('full_name'), email:keep('email'), phone:keep('phone'), whatsapp:keep('whatsapp'),
+      country:keep('country'), city:keep('city'), address:keep('address'),
+      preferred_contact:keep('preferred_contact','email')
+    };
+    if (profile.role === 'dealer') {
+      Object.assign(fields, {
+        dealer_business_name:keep('dealer_business_name'), dealer_owner_name:keep('dealer_owner_name'),
+        dealer_website:keep('dealer_website'), dealer_registration_number:keep('dealer_registration_number')
+      });
+    }
     const {data,error} = await supabase.from('profiles').update(fields).eq('id',profile.id).select('*').single();
-    if (error) setMessage(error.message); else {setProfile(data as Profile);setForm(data as Profile);setMessage('Profile saved.');}
+    if (error) setMessage('Profile was not changed: '+error.message);
+    else if (!data) setMessage('Profile update returned no saved record. Your existing profile was left unchanged.');
+    else {setProfile(data as Profile);setForm(data as Profile);setMessage('Profile saved securely.');}
     setBusy(false);
   }
 
