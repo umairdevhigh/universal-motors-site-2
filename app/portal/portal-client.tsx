@@ -283,13 +283,13 @@ export default function PortalClient() {
     if (session) await loadAccount(session); setBusy(false);
   }
 
-  async function logout() { if (supabase) await supabase.auth.signOut(); setSession(null); setProfile(null); router.replace('/login/'); }
+  async function logout() { if (!supabase) return; await supabase.auth.signOut(); router.replace('/login/'); }
 
   if (!supabase) return <main className="min-h-[70vh] bg-[#F5FCFF] px-4 py-16"><div className="mx-auto max-w-2xl rounded-2xl border border-amber-300 bg-white p-8"><h1 className="text-2xl font-bold text-[#25254E]">Portal setup is not connected yet</h1><p className="mt-3 text-slate-600">The portal code is ready, but the free database project must be connected before accounts can be created. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in Vercel, then apply the SQL migration in the repository.</p></div></main>;
 
   if (resetMode) return <main className="min-h-[75vh] bg-[#F5FCFF] px-4 py-16"><form onSubmit={saveNewPassword} className="mx-auto max-w-md space-y-4 rounded-2xl border bg-white p-7 shadow-sm"><p className="text-sm font-bold uppercase tracking-widest text-[#17A650]">Universal Motors</p><h1 className="text-2xl font-extrabold text-[#25254E]">Set a new password</h1><label className={labelClass}>New password</label><input required minLength={8} type="password" autoComplete="new-password" className={inputClass} value={recoveryPassword} onChange={e=>setRecoveryPassword(e.target.value)}/><button disabled={busy} className="w-full rounded-lg bg-[#FAB619] p-3 font-bold text-[#25254E]">{busy?'Saving…':'Update password'}</button>{message&&<p role="status" className="text-sm text-slate-600">{message}</p>}</form></main>;
 
-  if (pathname === '/my-account/' && !authReady) return <main className="portal-loading"><div className="portal-loading-card"><span className="portal-loading-mark">M</span><p>Loading your secure account…</p></div></main>;
+  if (!authReady || (session && normalizedPath === '/login') || (!session && normalizedPath === '/my-account')) return <main className="portal-loading" aria-live="polite"><div className="portal-loading-card"><span className="portal-loading-mark">M</span><p>{session ? 'Opening your secure account…' : 'Securing your session…'}</p></div></main>;
 
   if (session && !profile && profileLoading) return <main className="portal-loading" aria-live="polite"><div className="portal-loading-card"><span className="portal-loading-mark">M</span><p>Loading your account workspace…</p></div></main>;
 
