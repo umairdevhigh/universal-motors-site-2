@@ -2062,3 +2062,56 @@ strong, b { font-weight: 600; }
 @media(max-width:1050px){.um-admin-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.um-admin-primary-grid{grid-template-columns:1fr}.um-admin-bottom-grid{grid-template-columns:1fr}}
 @media(max-width:720px){.um-admin-shell{padding:17px 12px 25px}.um-admin-header{align-items:flex-start;flex-direction:column}.um-admin-actions{width:100%}.um-admin-actions .um-admin-button{flex:1}.um-admin-welcome{align-items:flex-start;flex-direction:column;padding:18px}.um-admin-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.um-admin-metric{padding:13px}.um-admin-metric>strong{font-size:25px}.um-admin-card{padding:16px}.um-admin-shipping{grid-template-columns:1fr}.um-admin-enquiry-grid{grid-template-columns:1fr}.um-admin-search{grid-template-columns:1fr}.um-admin-search>.um-admin-button{width:100%}.um-admin-profile-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.um-admin-profile-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.um-admin-profile-columns{grid-template-columns:1fr}.um-admin-profile-span{grid-column:auto}.um-admin-profile-private-docs article,.um-admin-private-docs article{align-items:flex-start}.um-admin-footer{flex-direction:column}}
 @media(max-width:390px){.um-admin-actions{display:grid;grid-template-columns:1fr 1fr}.um-admin-actions .um-admin-button-primary{grid-column:1/-1}.um-admin-brand{align-items:flex-start}.um-admin-brand .um-admin-mark{width:43px;height:43px}}
+
+
+/* Portal Administration — component-level layout and responsive polish */
+.um-admin-shell{padding:34px clamp(18px,4vw,64px) 56px}
+.um-admin-wrap{max-width:1320px}
+.um-admin-header{border:0;padding:4px 0 24px;margin-bottom:22px}
+.um-admin-header>div:first-child{min-width:260px}
+.um-admin-header>div:first-child>p{margin:0 0 7px;color:#168c49;font-size:10px;font-weight:900;letter-spacing:.15em;text-transform:uppercase}
+.um-admin-header h1{margin:0;font-size:clamp(26px,3vw,36px);line-height:1.1;letter-spacing:-.045em}
+.um-admin-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.um-admin-actions .um-admin-button{min-height:42px;padding:10px 15px}
+.um-admin-metrics{gap:14px;margin:0 0 22px}
+.um-admin-metric{display:flex;flex-direction:column;min-height:116px;justify-content:space-between;padding:17px 19px;border-radius:13px;box-shadow:0 8px 24px rgba(37,37,78,.045)}
+.um-admin-metric-top{display:flex;justify-content:space-between;align-items:center;color:#657187;font-size:11px;font-weight:750}
+.um-admin-metric-top b{font-size:8px;letter-spacing:.1em;color:#17a650;background:#eff9f2;padding:4px 7px;border-radius:999px}
+.um-admin-metric>strong{margin:12px 0 2px;font-size:30px!important;line-height:1}
+.um-admin-metric>small{color:#9aa3b1;font-size:9px}
+.um-admin-card{padding:24px;margin-bottom:16px;border-radius:14px;box-shadow:0 7px 25px rgba(37,37,78,.045)}
+.um-admin-card-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:17px}
+.um-admin-card-head h2{margin:5px 0 4px;font-size:18px;line-height:1.25}
+.um-admin-card-head p{margin:0;color:#8791a2;font-size:11px;line-height:1.55}
+.um-admin-section-note{color:#168c49;font-size:9px;font-weight:900;letter-spacing:.14em}
+.um-admin-count{display:grid;place-items:center;min-width:38px;height:38px;padding:0 10px;border-radius:10px;background:#f3f5f9;color:#25254e;font-size:12px;font-weight:900}
+.um-admin-record{padding:17px 0;border-top:1px solid #edf0f5}
+.um-admin-record:first-of-type{border-top:0;padding-top:2px}
+.um-admin-record>div:first-child strong{display:block;color:#25254e;font-size:13px;font-weight:850}
+.um-admin-record p{line-height:1.6}
+.um-admin-record .um-admin-input{width:100%}
+.um-admin-enquiry-grid{grid-template-columns:minmax(0,1fr) 170px 145px;gap:18px;align-items:center}
+.um-admin-enquiry-grid>div:first-child{min-width:0}
+.um-admin-enquiry-grid>div:first-child>p:nth-of-type(2){margin:9px 0;padding:10px 12px;border-left:3px solid #fab619;border-radius:0 8px 8px 0;background:#fafbfd;color:#526078;font-size:11px;white-space:pre-wrap;overflow-wrap:anywhere}
+.um-admin-enquiry-grid>div:first-child>p:last-child{font-size:10px;color:#98a1b0}
+.um-admin-enquiry-grid button{min-height:40px;border-radius:8px;background:#25254e;color:#fff;padding:9px 12px;font-size:10px;font-weight:800}
+.um-admin-purchase-row{display:grid;grid-template-columns:minmax(180px,1fr) minmax(160px,.7fr) minmax(240px,1.2fr);gap:12px;align-items:center}
+.um-admin-purchase-row>div:last-of-type{grid-column:1/-1}
+.um-admin-purchase-row button{min-height:40px;border-radius:8px;padding:9px 12px;font-size:10px;font-weight:850}
+.um-admin-card form{align-items:end}
+.um-admin-card form .um-admin-button{min-height:41px}
+.um-admin-directory .um-admin-table-wrap{margin-top:14px}
+.um-admin-directory .um-admin-table th{padding:13px 14px}
+.um-admin-directory .um-admin-table td{padding:13px 14px}
+.um-admin-directory .um-admin-table td:first-child{font-weight:850;color:#25254e}
+.um-admin-directory .um-admin-table td button{white-space:nowrap}
+.um-admin-audit{padding:13px 0;border-top:1px solid #edf0f5}
+.um-admin-audit:first-child{border-top:0}
+.um-admin-audit strong{font-size:11px}
+.um-admin-document{padding:15px 0}
+.um-admin-document strong{font-size:11px}
+.um-admin-feedback{margin:18px 0 0;padding:14px 16px;border-color:#dfe7f0;box-shadow:0 5px 18px rgba(37,37,78,.04)}
+.um-admin-feedback>span{color:#17a650}
+.um-admin-card pre{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:900px){.um-admin-enquiry-grid{grid-template-columns:minmax(0,1fr) 150px}.um-admin-enquiry-grid>button{grid-column:2}.um-admin-purchase-row{grid-template-columns:1fr 1fr}.um-admin-purchase-row>div:last-of-type{grid-column:1/-1}}
+@media(max-width:640px){.um-admin-shell{padding:18px 12px 36px}.um-admin-header{gap:15px;padding-bottom:18px}.um-admin-actions{display:grid;grid-template-columns:1fr 1fr;width:100%}.um-admin-actions .um-admin-button-primary{grid-column:1/-1}.um-admin-metrics{gap:9px;margin-bottom:15px}.um-admin-metric{min-height:102px;padding:13px}.um-admin-card{padding:17px;margin-bottom:12px}.um-admin-card-head{align-items:flex-start}.um-admin-card-head h2{font-size:16px}.um-admin-enquiry-grid,.um-admin-purchase-row{grid-template-columns:1fr;gap:10px}.um-admin-enquiry-grid>button{grid-column:auto}.um-admin-purchase-row>div:last-of-type{grid-column:auto}.um-admin-directory .um-admin-table{min-width:720px}}
