@@ -266,9 +266,16 @@ drop policy if exists "portal users delete own private files" on storage.objects
 create policy "portal users delete own private files" on storage.objects for delete
 using (bucket_id = 'portal-private' and (storage.foldername(name))[1] = auth.uid()::text);
 
--- Explicit client privileges for authenticated customer/dealer saved-vehicle workflows.
--- RLS above continues to restrict each customer to their own rows.
+-- Explicit table privileges for authenticated portal users.
+-- These grants do not bypass row-level security; the policies above remain authoritative.
+grant select, update on public.profiles to authenticated;
+grant select, insert, update, delete on public.dealer_submissions to authenticated;
+grant select, insert, update, delete on public.portal_documents to authenticated;
+grant select, insert, update, delete on public.purchases to authenticated;
+grant select, insert, update, delete on public.shipping_events to authenticated;
+grant select, insert, update, delete on public.customer_enquiries to authenticated;
 grant select, insert, update, delete on public.customer_saved_vehicles to authenticated;
+grant select, insert on public.portal_audit_log to authenticated;
 
 -- Promote the first trusted administrator manually after signup:
 -- update public.profiles set role = 'admin' where id = '<AUTH_USER_UUID>';
