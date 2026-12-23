@@ -30,6 +30,7 @@ export default function PortalAdmin(){
   if(failures.length)setMessage('Some admin data could not be refreshed. '+failures.join(' | '));
  }
  refreshRef.current=refresh;
+ useEffect(()=>{if(!session){setActiveAccount(null);setAccountData(null);}},[session]);
  useEffect(()=>{if(!db)return;db.auth.getSession().then(({data})=>{if(data.session){setSession(data.session);void refresh(data.session)}});const {data:{subscription}}=db.auth.onAuthStateChange((_e,s)=>{setSession(s);if(s)void refresh(s)});return()=>subscription.unsubscribe();},[]);
  useEffect(()=>{if(!session||role!=='admin')return;let running=false;const sync=()=>{if(running||document.visibilityState!=='visible')return;running=true;void refreshRef.current(session).finally(()=>{running=false;});};window.addEventListener('focus',sync);document.addEventListener('visibilitychange',sync);return()=>{window.removeEventListener('focus',sync);document.removeEventListener('visibilitychange',sync);};},[session,role]);
  async function login(e:React.FormEvent){e.preventDefault();if(!db)return;const identifier=username.trim();const {data,error}=identifier.includes('@')?await db.auth.signInWithPassword({email:identifier.toLowerCase(),password}):await db.auth.signInWithPassword({email:usernameIdentity(identifier),password});if(error)setMessage('Login failed. Use the verified email for new admin accounts; legacy accounts may use username.');else if(data.session){setSession(data.session);await refresh(data.session);}}
