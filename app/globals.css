@@ -1753,3 +1753,12 @@ strong, b { font-weight: 600; }
 .portal-dashboard .portal-content>section.mb-6:first-child h2{font-size:17px!important}
 @media(max-width:900px){.portal-layout{grid-template-columns:1fr!important}.portal-sidebar{position:static!important;flex-direction:row!important;overflow-x:auto}.portal-nav-item{min-width:max-content!important}.portal-sidebar-help{display:none!important}}
 @media(max-width:620px){.portal-topbar{align-items:flex-start;padding:12px 14px}.portal-topbar-user{gap:8px}.portal-online,.portal-topbar-name{display:none}.portal-brand img{width:34px}.portal-brand strong{font-size:11px}.portal-brand small{font-size:7px}.portal-welcome{min-height:0;padding:25px 22px}.portal-welcome-art{width:74px;height:80px;flex-basis:74px;opacity:.85}.portal-art-ring{width:65px;height:65px;box-shadow:0 0 0 8px rgba(255,255,255,.035)}.portal-art-mark{width:43px;height:43px;border-radius:13px;font-size:22px}.portal-welcome-art small{display:none}.portal-welcome h1{font-size:24px}.portal-welcome p{font-size:11px}.portal-stat-grid{grid-template-columns:1fr;gap:9px;margin-bottom:17px}.portal-stat-card{min-height:78px;padding:13px 16px}.portal-stat-icon{width:38px;height:38px;flex-basis:38px}.portal-stat-card strong{font-size:23px}.portal-dashboard{padding-top:15px!important}.portal-sidebar{margin-bottom:3px}}
+
+
+.portal-page-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:4px 0 18px;padding:0 2px}
+.portal-page-heading>div>span{color:#8993a5;font-size:9px;font-weight:900;letter-spacing:.16em}
+.portal-page-heading>div>span b{padding:0 5px;color:#fab619}
+.portal-page-heading h2{margin:6px 0 3px;color:#25254e;font-size:23px;font-weight:900;letter-spacing:-.035em}
+.portal-page-heading p{margin:0;color:#8993a5;font-size:11px;line-height:1.6}
+.portal-heading-date{padding:8px 11px;border:1px solid #e7eaf1;border-radius:8px;background:#fff;color:#7c879b;font-size:9px;font-weight:900;letter-spacing:.1em}
+@media(max-width:620px){.portal-page-heading h2{font-size:20px}.portal-heading-date{display:none}}
