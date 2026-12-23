@@ -42,21 +42,12 @@ export async function middleware(req: NextRequest) {
     return res;
   }
 
-  // Portal administration shares the Owner Console's signed admin session.
+  // Legacy portal-admin URLs now resolve to the canonical Owner Console route.
   if (url.pathname === '/portal/admin' || url.pathname.startsWith('/portal/admin/')) {
-    const authed = !!(await verifyToken(req.cookies.get(ADMIN_COOKIE)?.value));
-    if (!authed) {
-      const target = new URL('/admin/login/', req.url);
-      target.searchParams.set('next', url.pathname + url.search);
-      const res = NextResponse.redirect(target, 303);
-      res.headers.set('x-robots-tag', 'noindex, nofollow, noarchive');
-      res.headers.set('cache-control', 'no-store');
-      return res;
-    }
-    const res = NextResponse.next();
-    res.headers.set('x-robots-tag', 'noindex, nofollow, noarchive');
-    res.headers.set('cache-control', 'no-store');
-    return res;
+    const suffix = url.pathname.slice('/portal/admin'.length);
+    const target = new URL('/admin/portal/' + suffix.replace(/^\/+/, ''), req.url);
+    target.search = url.search;
+    return NextResponse.redirect(target, 308);
   }
 
   if (PASS.test(url.pathname)) return NextResponse.next();
