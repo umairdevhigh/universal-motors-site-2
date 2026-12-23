@@ -51,6 +51,15 @@ export default function PortalClient() {
   const [listing,setListing] = useState({title:'',vehicle_type:'cars',stock_id:'',description:'',make:'',model:'',year:'',mileage:'',price:'',country:'',port:'',specifications:''});
   const accountLoadSequence = useRef(0);
 
+  useEffect(() => {
+    const onSavedSyncError = (event: Event) => {
+      const detail = (event as CustomEvent<string>).detail;
+      setMessage('Vehicle was not saved to your account: ' + (detail || 'Unknown database error.'));
+    };
+    window.addEventListener('um:saved-sync-error', onSavedSyncError);
+    return () => window.removeEventListener('um:saved-sync-error', onSavedSyncError);
+  }, []);
+
   const loadAccount = useCallback(async (current: Session) => {
     if (!supabase) return;
     const requestId = ++accountLoadSequence.current;
