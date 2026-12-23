@@ -52,7 +52,7 @@ export default function AdminDashboard({ inventory, initialLeads, storageError }
   const [leadError, setLeadError] = useState(storageError ? 'Could not connect to private lead storage. Check the Vercel Blob connection.' : '');
 
   const filteredLeads = useMemo(() => leads.filter((lead) => {
-    const haystack = [lead.name, lead.email, lead.phone, lead.country, lead.port, lead.vehicle, lead.message, lead.source].join(' ').toLowerCase();
+    const haystack = [lead.name, lead.customerUsername, lead.email, lead.phone, lead.country, lead.port, lead.vehicle, lead.message, lead.source].join(' ').toLowerCase();
     return (leadStatus === 'all' || lead.status === leadStatus) && haystack.includes(leadSearch.toLowerCase());
   }), [leads, leadSearch, leadStatus]);
 
@@ -109,8 +109,8 @@ export default function AdminDashboard({ inventory, initialLeads, storageError }
   }
 
   function exportLeads() {
-    const headers = ['Received', 'Name', 'Email', 'Phone', 'Destination country', 'Port', 'Vehicle stock ID', 'Message', 'Source', 'Status'];
-    const rows = filteredLeads.map((l) => [l.receivedAt, l.name, l.email, l.phone, l.country, l.port, l.vehicle, l.message, l.source, l.status]);
+    const headers = ['Received', 'Name', 'Username', 'Email', 'Phone', 'Destination country', 'Port', 'Vehicle stock ID', 'Message', 'Source', 'Status'];
+    const rows = filteredLeads.map((l) => [l.receivedAt, l.name, l.customerUsername || '', l.email, l.phone, l.country, l.port, l.vehicle, l.message, l.source, l.status]);
     const csv = [headers, ...rows].map((row) => row.map(escapeCsv).join(',')).join('\r\n');
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
     const a = document.createElement('a');
