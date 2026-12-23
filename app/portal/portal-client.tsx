@@ -127,9 +127,21 @@ export default function PortalClient() {
       supabase.from('portal_documents').select('*').eq('owner_id',current.user.id).order('created_at',{ascending:false}),
       supabase.from('customer_saved_vehicles').select('*').eq('customer_id',current.user.id).order('created_at',{ascending:false})
     ]);
+    let enquirySyncError='';
+    if (!e.error && profile.role === 'customer' && e.data?.length) {
+      const syncResults=await Promise.all(e.data.map(async (item:any) => {
+        try {
+          const response=await fetch('/api/portal/enquiry-sync',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+current.access_token},body:JSON.stringify({enquiryId:item.id})});
+          const result=await response.json();
+          return response.ok && result.ok ? '' : (result.error || 'Owner Console sync failed.');
+        } catch { return 'Owner Console sync request failed.'; }
+      }));
+      enquirySyncError=syncResults.find(Boolean)||'';
+    }
     if (requestId !== accountLoadSequence.current) return;
 
     const failures: string[] = savedMigrationError ? [`saved vehicle sync: ${savedMigrationError}`] : [];
+    if (enquirySyncError) failures.push(`Owner Console enquiry sync: ${enquirySyncError}`);
     if (!s.error) setSubmissions(s.data || []); else failures.push(`submissions: ${s.error.message}`);
     if (!p.error) setPurchases(p.data || []); else failures.push(`purchases: ${p.error.message}`);
     if (!e.error) setEnquiries(e.data || []); else failures.push(`enquiries: ${e.error.message}`);
