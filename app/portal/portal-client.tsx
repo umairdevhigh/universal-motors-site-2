@@ -421,7 +421,6 @@ export default function PortalClient() {
 {message&&<p role="status" className="portal-feedback">{message}</p>}
 </div>
       
-      </div>
     </div>
   </div></main>;
 }
