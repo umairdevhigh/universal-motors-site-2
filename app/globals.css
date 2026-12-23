@@ -1663,3 +1663,30 @@ strong, b { font-weight: 600; }
   .portal-sidebar { margin-inline:-1px; }
   .portal-nav-item { gap:7px; }
 }
+
+
+/* Account app refinement: clear navigation labels, spacing and polished responsive shell. */
+.portal-sidebar { gap:8px; padding:18px 14px; }
+.portal-nav-item { display:grid; grid-template-columns:30px minmax(0,1fr); justify-content:start; align-items:center; gap:11px; min-height:48px; white-space:normal; line-height:1.35; letter-spacing:0; }
+.portal-nav-item > span:last-child { display:block; min-width:0; overflow-wrap:anywhere; }
+.portal-nav-icon { width:30px; height:30px; flex-basis:30px; }
+.portal-nav-item.is-active { background:linear-gradient(100deg,#fff6df,#fffaf0); border-color:#f3dfae; }
+.portal-dashboard .portal-content [data-portal-section] { border-radius:18px; box-shadow:0 8px 28px rgba(37,37,78,.055); }
+.portal-dashboard .portal-content [data-portal-section] h2 { letter-spacing:-.025em; }
+.portal-dashboard .portal-content input,
+.portal-dashboard .portal-content select,
+.portal-dashboard .portal-content textarea { transition:border-color .16s,box-shadow .16s,background .16s; }
+.portal-dashboard .portal-content input:focus,
+.portal-dashboard .portal-content select:focus,
+.portal-dashboard .portal-content textarea:focus { outline:0; border-color:#fab619; box-shadow:0 0 0 3px rgba(250,182,25,.15); }
+.portal-loading { min-height:70vh; display:grid; place-items:center; padding:28px; background:#f5fcff; }
+.portal-loading-card { display:grid; justify-items:center; gap:14px; width:min(100%,360px); padding:34px; border:1px solid #e3e8f0; border-radius:20px; background:#fff; box-shadow:0 14px 45px rgba(37,37,78,.08); color:#64748b; font-size:13px; font-weight:650; }
+.portal-loading-mark { display:grid; width:52px; height:52px; place-items:center; border-radius:15px; background:#25254e; color:#fab619; font-size:25px; font-weight:900; }
+@media(max-width:900px) {
+ .portal-nav-item { display:flex; flex:0 0 auto; min-width:max-content; white-space:nowrap; }
+ .portal-nav-item > span:last-child { overflow-wrap:normal; }
+}
+@media(max-width:560px) {
+ .portal-dashboard header { margin-bottom:15px!important; }
+ .portal-dashboard .portal-content [data-portal-section] { border-radius:15px; }
+}
