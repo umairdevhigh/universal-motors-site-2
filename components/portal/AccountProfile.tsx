@@ -78,7 +78,7 @@ export default function AccountProfile({ username, expectedRole }: { username: s
   if (!session) return <main className="min-h-screen bg-[#F5FCFF] p-6"><div className="mx-auto mt-20 max-w-xl rounded-2xl bg-white p-8"><h1 className="text-2xl font-bold text-[#25254E]">Administrator sign-in required</h1><p className="mt-2 text-slate-600">Sign in to Portal Administration to view private account information.</p><a className="mt-5 inline-block rounded-lg bg-[#FAB619] px-5 py-3 font-bold text-[#25254E]" href="/portal/admin/">Open Portal Admin Login</a></div></main>;
   if (!admin || !profile) return <main className="min-h-screen bg-[#F5FCFF] p-6"><div className="mx-auto mt-20 max-w-xl rounded-2xl bg-white p-8"><h1 className="text-2xl font-bold text-[#25254E]">Private account profile</h1><p className="mt-3 text-sm text-red-700">{error}</p><a className="mt-5 inline-block underline" href="/portal/admin/">Return to Portal Admin</a></div></main>;
 
-  const completedEnquiries = enquiries.filter(e => ['responded','closed'].includes(e.status)).length;
+  const completedEnquiries = enquiries.filter(e => e.status === 'closed').length;
   const stats = expectedRole === 'customer'
     ? [['Saved vehicles',saved.length],['Total enquiries',enquiries.length],['Completed enquiries',completedEnquiries],['Purchases',purchases.length]]
     : [['Stock submissions',submissions.length],['Approved',submissions.filter(s=>s.status==='approved').length],['Pending review',submissions.filter(s=>s.status==='pending_review').length],['Documents',documents.length]];
