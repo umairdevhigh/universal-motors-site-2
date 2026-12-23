@@ -4,12 +4,12 @@ import { adminConfigured } from '@/lib/adminAuth';
 export const metadata: Metadata = { title: 'Sign in · Universal Motors Admin', robots: { index: false, follow: false } };
 export const dynamic = 'force-dynamic';
 
-export default async function Login({ searchParams }: { searchParams: Promise<{ e?: string; out?: string }> }) {
+export default async function Login({ searchParams }: { searchParams: Promise<{ e?: string; out?: string; next?: string }> }) {
   const q = await searchParams;
   const on = adminConfigured();
   return (
     <main className="adm adm--login">
-      <form className="adm__card" method="post" action="/api/admin/login">
+      <form className="adm__card" method="post" action="/api/admin/login">\n        {q.next && <input type="hidden" name="next" value={q.next} /> }
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/logo.png" alt="Universal Motors" className="adm__logo" />
         <p className="adm__eyebrow">OWNER ACCESS</p>
