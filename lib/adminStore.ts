@@ -11,6 +11,8 @@ export type EnquiryLead = {
   message: string;
   lang: string;
   source: string;
+  customerId?: string;
+  customerUsername?: string;
   receivedAt: string;
   status: LeadStatus;
   statusUpdatedAt?: string;
