@@ -19,6 +19,7 @@ export default function AccountProfile({ username, expectedRole }: { username: s
   const [purchases,setPurchases] = useState<any[]>([]);
   const [documents,setDocuments] = useState<any[]>([]);
   const [submissions,setSubmissions] = useState<any[]>([]);
+  const [ownerLeads,setOwnerLeads] = useState<any[]>([]);
   const [error,setError] = useState('');
   const [loading,setLoading] = useState(true);
 
@@ -50,7 +51,7 @@ export default function AccountProfile({ username, expectedRole }: { username: s
         if (!cancelled) { setError('This username belongs to a '+p.role+' account, not a '+expectedRole+' account.'); setLoading(false); }
         return;
       }
-      const [sv,eq,pu,dc,ds] = await Promise.all([
+      const ownerLeadRequest = await fetch('/api/admin/leads',{cache:'no-store'}).catch(()=>null);\n      const ownerLeadPayload = ownerLeadRequest?.ok ? await ownerLeadRequest.json().catch(()=>null) : null;\n      const [sv,eq,pu,dc,ds] = await Promise.all([
         expectedRole === 'customer' ? db.from('customer_saved_vehicles').select('*').eq('customer_id',p.id).order('created_at',{ascending:false}) : Promise.resolve({data:[],error:null}),
         expectedRole === 'customer' ? db.from('customer_enquiries').select('*').eq('customer_id',p.id).order('created_at',{ascending:false}) : Promise.resolve({data:[],error:null}),
         expectedRole === 'customer' ? db.from('purchases').select('*').eq('customer_id',p.id).order('created_at',{ascending:false}) : Promise.resolve({data:[],error:null}),
@@ -59,7 +60,7 @@ export default function AccountProfile({ username, expectedRole }: { username: s
       ]);
       const failures = [sv.error,eq.error,pu.error,dc.error,ds.error].filter(Boolean).map((x:any)=>x.message);
       if (!cancelled) {
-        setProfile(p); setSaved(sv.data||[]); setEnquiries(eq.data||[]); setPurchases(pu.data||[]); setDocuments(dc.data||[]); setSubmissions(ds.data||[]);
+        setProfile(p); setSaved(sv.data||[]); setEnquiries(eq.data||[]); setPurchases(pu.data||[]); setDocuments(dc.data||[]); setSubmissions(ds.data||[]); setOwnerLeads((ownerLeadPayload?.leads||[]).filter((lead:any)=>lead.customerId===p.id));
         if (failures.length) setError('Some account sections could not be loaded: '+failures.join(' | '));
         setLoading(false);
       }
@@ -78,7 +79,7 @@ export default function AccountProfile({ username, expectedRole }: { username: s
   if (!session) return <main className="min-h-screen bg-[#F5FCFF] p-6"><div className="mx-auto mt-20 max-w-xl rounded-2xl bg-white p-8"><h1 className="text-2xl font-bold text-[#25254E]">Administrator sign-in required</h1><p className="mt-2 text-slate-600">Sign in to Portal Administration to view private account information.</p><a className="mt-5 inline-block rounded-lg bg-[#FAB619] px-5 py-3 font-bold text-[#25254E]" href={"/portal/admin/?returnTo="+encodeURIComponent("/"+(expectedRole==="customer"?"user":"dealer")+"/"+username+"/")}>Open Portal Admin Login</a></div></main>;
   if (!admin || !profile) return <main className="min-h-screen bg-[#F5FCFF] p-6"><div className="mx-auto mt-20 max-w-xl rounded-2xl bg-white p-8"><h1 className="text-2xl font-bold text-[#25254E]">Private account profile</h1><p className="mt-3 text-sm text-red-700">{error}</p><a className="mt-5 inline-block underline" href="/portal/admin/">Return to Portal Admin</a></div></main>;
 
-  const completedEnquiries = enquiries.filter(e => e.status === 'closed').length;
+  const ownerLeadById = new Map(ownerLeads.map(lead => [lead.id,lead]));\n  const completedEnquiries = ownerLeads.length ? ownerLeads.filter(lead => lead.status === 'converted').length : enquiries.filter(e => e.status === 'closed').length;
   const stats = expectedRole === 'customer'
     ? [['Saved vehicles',saved.length],['Total enquiries',enquiries.length],['Completed enquiries',completedEnquiries],['Purchases',purchases.length]]
     : [['Stock submissions',submissions.length],['Approved',submissions.filter(s=>s.status==='approved').length],['Pending review',submissions.filter(s=>s.status==='pending_review').length],['Documents',documents.length]];
@@ -92,7 +93,7 @@ export default function AccountProfile({ username, expectedRole }: { username: s
     <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">{stats.map(([k,v])=><div key={k} className={card}><b className="block text-3xl text-[#25254E]">{v}</b><span className="text-sm text-slate-500">{k}</span></div>)}</div>
     {expectedRole==='customer'&&<>
       <section className={card+' mb-5'}><h2 className="mb-3 text-xl font-bold text-[#25254E]">Saved vehicles ({saved.length})</h2>{saved.length?saved.map(v=><div key={v.id} className="flex flex-wrap justify-between gap-2 border-t py-3"><div><b>{v.vehicle_title}</b><p className="text-xs text-slate-500">{v.stock_id} · Saved {new Date(v.created_at).toLocaleString()}</p></div>{v.vehicle_url&&<a className="text-sm font-semibold underline" href={v.vehicle_url} target="_blank" rel="noreferrer">View listing ↗</a>}</div>):<p className="text-sm text-slate-500">No saved vehicles.</p>}</section>
-      <section className={card+' mb-5'}><h2 className="mb-3 text-xl font-bold text-[#25254E]">Customer enquiries ({enquiries.length})</h2>{enquiries.length?enquiries.map(e=><div key={e.id} className="border-t py-3"><div className="flex flex-wrap justify-between gap-2"><b>{e.vehicle_title}</b><span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold">{label(e.status)}</span></div><p className="mt-1 whitespace-pre-wrap text-sm">{e.message||'No message'}</p><p className="mt-1 text-xs text-slate-500">{e.stock_id||'General enquiry'} · {new Date(e.created_at).toLocaleString()} · Ref {e.id}</p></div>):<p className="text-sm text-slate-500">No enquiries submitted.</p>}</section>
+      <section className={card+' mb-5'}><h2 className="mb-3 text-xl font-bold text-[#25254E]">Customer enquiries ({enquiries.length})</h2><p className="mb-2 text-xs text-slate-500">Sales pipeline status is read from the Owner Console when that admin session is available.</p>{enquiries.length?enquiries.map(e=><div key={e.id} className="border-t py-3"><div className="flex flex-wrap justify-between gap-2"><b>{e.vehicle_title}</b><span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold">{label(ownerLeadById.get(e.id)?.status || e.status)}</span></div><p className="mt-1 whitespace-pre-wrap text-sm">{e.message||'No message'}</p><p className="mt-1 text-xs text-slate-500">{e.stock_id||'General enquiry'} · {new Date(e.created_at).toLocaleString()} · Ref {e.id}</p></div>):<p className="text-sm text-slate-500">No enquiries submitted.</p>}</section>
       <section className={card+' mb-5'}><h2 className="mb-3 text-xl font-bold text-[#25254E]">Purchases & shipping ({purchases.length})</h2>{purchases.length?purchases.map(p=><div key={p.id} className="border-t py-3"><b>{p.vehicle_title}</b><p className="text-sm text-slate-600">{p.purchase_reference} · {label(p.purchase_status)} · Shipping: {label(p.shipping_status)}</p><p className="text-xs text-slate-500">{p.stock_id||'No stock ID'} · {new Date(p.created_at).toLocaleString()}</p></div>):<p className="text-sm text-slate-500">No purchase records.</p>}</section>
     </>}
     {expectedRole==='dealer'&&<section className={card+' mb-5'}><h2 className="mb-3 text-xl font-bold text-[#25254E]">Dealer stock submissions ({submissions.length})</h2>{submissions.length?submissions.map(s=><div key={s.id} className="border-t py-3"><div className="flex flex-wrap justify-between gap-2"><b>{s.title}</b><span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold">{label(s.status)}</span></div><p className="text-xs text-slate-500">{s.vehicle_type} · {s.stock_id||'No stock ID'} · {new Date(s.created_at).toLocaleString()}</p><pre className="mt-2 max-h-40 overflow-auto rounded-lg bg-slate-50 p-3 text-xs">{JSON.stringify(s.listing_data,null,2)}</pre></div>):<p className="text-sm text-slate-500">No stock submissions.</p>}</section>}
