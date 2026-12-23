@@ -51,7 +51,9 @@ export default function AccountProfile({ username, expectedRole }: { username: s
         if (!cancelled) { setError('This username belongs to a '+p.role+' account, not a '+expectedRole+' account.'); setLoading(false); }
         return;
       }
-      const ownerLeadRequest = await fetch('/api/admin/leads',{cache:'no-store'}).catch(()=>null);\n      const ownerLeadPayload = ownerLeadRequest?.ok ? await ownerLeadRequest.json().catch(()=>null) : null;\n      const [sv,eq,pu,dc,ds] = await Promise.all([
+      const ownerLeadRequest = await fetch('/api/admin/leads',{cache:'no-store'}).catch(()=>null);
+      const ownerLeadPayload = ownerLeadRequest?.ok ? await ownerLeadRequest.json().catch(()=>null) : null;
+      const [sv,eq,pu,dc,ds] = await Promise.all([
         expectedRole === 'customer' ? db.from('customer_saved_vehicles').select('*').eq('customer_id',p.id).order('created_at',{ascending:false}) : Promise.resolve({data:[],error:null}),
         expectedRole === 'customer' ? db.from('customer_enquiries').select('*').eq('customer_id',p.id).order('created_at',{ascending:false}) : Promise.resolve({data:[],error:null}),
         expectedRole === 'customer' ? db.from('purchases').select('*').eq('customer_id',p.id).order('created_at',{ascending:false}) : Promise.resolve({data:[],error:null}),
@@ -79,7 +81,8 @@ export default function AccountProfile({ username, expectedRole }: { username: s
   if (!session) return <main className="min-h-screen bg-[#F5FCFF] p-6"><div className="mx-auto mt-20 max-w-xl rounded-2xl bg-white p-8"><h1 className="text-2xl font-bold text-[#25254E]">Administrator sign-in required</h1><p className="mt-2 text-slate-600">Sign in to Portal Administration to view private account information.</p><a className="mt-5 inline-block rounded-lg bg-[#FAB619] px-5 py-3 font-bold text-[#25254E]" href={"/portal/admin/?returnTo="+encodeURIComponent("/"+(expectedRole==="customer"?"user":"dealer")+"/"+username+"/")}>Open Portal Admin Login</a></div></main>;
   if (!admin || !profile) return <main className="min-h-screen bg-[#F5FCFF] p-6"><div className="mx-auto mt-20 max-w-xl rounded-2xl bg-white p-8"><h1 className="text-2xl font-bold text-[#25254E]">Private account profile</h1><p className="mt-3 text-sm text-red-700">{error}</p><a className="mt-5 inline-block underline" href="/portal/admin/">Return to Portal Admin</a></div></main>;
 
-  const ownerLeadById = new Map(ownerLeads.map(lead => [lead.id,lead]));\n  const completedEnquiries = ownerLeads.length ? ownerLeads.filter(lead => lead.status === 'converted').length : enquiries.filter(e => e.status === 'closed').length;
+  const ownerLeadById = new Map(ownerLeads.map(lead => [lead.id,lead]));
+  const completedEnquiries = ownerLeads.length ? ownerLeads.filter(lead => lead.status === 'converted').length : enquiries.filter(e => e.status === 'closed').length;
   const stats = expectedRole === 'customer'
     ? [['Saved vehicles',saved.length],['Total enquiries',enquiries.length],['Completed enquiries',completedEnquiries],['Purchases',purchases.length]]
     : [['Stock submissions',submissions.length],['Approved',submissions.filter(s=>s.status==='approved').length],['Pending review',submissions.filter(s=>s.status==='pending_review').length],['Documents',documents.length]];
