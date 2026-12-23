@@ -18,7 +18,9 @@ export async function POST(req: Request) {
     return NextResponse.redirect(new URL('/admin/login/?e=1', req.url), 303);
   }
   fails.delete(ip);
-  const res = NextResponse.redirect(new URL('/admin/', req.url), 303);
+  const requested = new URL(req.url).searchParams.get('next') || '';
+  const safeNext = requested.startsWith('/portal/admin/') || requested === '/portal/admin' ? requested : '/admin/';
+  const res = NextResponse.redirect(new URL(safeNext, req.url), 303);
   res.cookies.set(ADMIN_COOKIE, await makeToken(), {
     httpOnly: true, secure: new URL(req.url).protocol === 'https:', sameSite: 'strict', path: '/', maxAge: SESSION_HOURS * 3600
   });
