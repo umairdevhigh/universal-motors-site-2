@@ -24,13 +24,23 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'The secure admin bridge is not fully configured. Add SUPABASE_SERVICE_ROLE_KEY to the Vercel project as a Production secret, then redeploy.' }, { status: 503, headers: { 'cache-control': 'no-store' } });
   }
 
+  let stage = 'initializing Supabase clients';
   try {
+    // supabase-js 2.89 predates sb_secret_* key handling and may also send the
+    // non-JWT secret key as Authorization: Bearer. Supabase requires new-format
+    // API keys in the apikey header only, so remove that invalid Bearer fallback.
+    const adminFetch: typeof fetch = (input, init) => {
+      const headers = new Headers(init?.headers ?? (input instanceof Request ? input.headers : undefined));
+      if (headers.get('authorization') === `Bearer ${service}`) headers.delete('authorization');
+      return fetch(input, { ...init, headers });
+    };
     const configuredIdentity = process.env.ADMIN_USER || 'admin';
     const email = configuredIdentity.includes('@') ? configuredIdentity.trim().toLowerCase() : usernameIdentity(configuredIdentity);
     const username = (configuredIdentity.includes('@') ? configuredIdentity.split('@')[0] : configuredIdentity).trim().toLowerCase().replace(/[^a-z0-9_.-]/g, '-').slice(0, 40) || 'admin';
-    const admin = createClient(url, service, { auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false } });
+    const admin = createClient(url, service, { auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false }, global: { fetch: adminFetch } });
     const publicClient = createClient(url, anon, { auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false } });
 
+    stage = 'looking up the administrator Auth user';
     let page = 1;
     let authUser: { id: string; email?: string } | null = null;
     while (!authUser && page <= 20) {
@@ -41,6 +51,7 @@ export async function POST(req: Request) {
       page += 1;
     }
 
+    stage = authUser ? 'updating the administrator Auth user' : 'creating the administrator Auth user';
     if (authUser) {
       const { error } = await admin.auth.admin.updateUserById(authUser.id, { password, email_confirm: true, user_metadata: { username, full_name: 'Universal Motors Administrator' } });
       if (error) throw error;
@@ -51,6 +62,7 @@ export async function POST(req: Request) {
     }
     if (!authUser) throw new Error('Could not provision the Owner Console identity.');
 
+    stage = 'saving the administrator profile';
     const { error: profileError } = await admin.from('profiles').upsert({
       id: authUser.id,
       role: 'admin',
@@ -60,13 +72,19 @@ export async function POST(req: Request) {
     }, { onConflict: 'id' });
     if (profileError) throw profileError;
 
+    stage = 'signing in to Supabase Auth';
     const { data: signedIn, error: signInError } = await publicClient.auth.signInWithPassword({ email, password });
     if (signInError) throw signInError;
     if (!signedIn.session) throw new Error('Supabase did not issue an administrator session.');
 
     return NextResponse.json({ session: { access_token: signedIn.session.access_token, refresh_token: signedIn.session.refresh_token } }, { headers: { 'cache-control': 'no-store', 'pragma': 'no-cache' } });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Unexpected admin bridge error.';
-    return NextResponse.json({ error: 'Could not establish the Portal Admin session: ' + message }, { status: 500, headers: { 'cache-control': 'no-store' } });
+    const detail = error instanceof Error
+      ? error.message
+      : error && typeof error === 'object' && 'message' in error
+        ? String((error as { message: unknown }).message)
+        : String(error || 'Unknown error');
+    console.error('[portal-admin-bridge]', { stage, detail });
+    return NextResponse.json({ error: `Portal Admin bridge failed while ${stage}: ${detail}` }, { status: 500, headers: { 'cache-control': 'no-store' } });
   }
 }
