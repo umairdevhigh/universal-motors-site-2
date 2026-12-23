@@ -1917,3 +1917,20 @@ strong, b { font-weight: 600; }
  .portal-view-single form.space-y-6>div>div.grid>div.sm\\:col-span-2,.portal-stock-view form>div:first-child,.portal-stock-view form>div:last-of-type,.portal-stock-view form button{grid-column:auto}
  .portal-record-list article{flex-direction:column}
 }
+
+/* Final refinements for the isolated portal tab panels */
+.portal-view-single>.portal-stock-view{padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+.portal-view-single>section.mt-6{margin-top:0!important}
+.portal-view-single input[type=file]{max-width:100%;padding:10px;border:1px dashed #cfd8e5;border-radius:9px;background:#fafbfd;color:#536078;font-size:11px}
+.portal-view-single select{cursor:pointer}
+.portal-stock-view>div{margin:0!important}
+.portal-stock-view>div:last-child>div{padding:16px 0;border-top:1px solid #edf0f5}
+.portal-stock-view>div:last-child>div:first-of-type{border-top:0}
+.portal-stock-view>div:last-child select{max-width:260px;min-height:42px;padding:9px 11px;border:1px solid #dce3ed;border-radius:9px;background:#fbfcfe;font-size:12px}
+.portal-stock-view>div:last-child input[type=file]{max-width:100%;font-size:11px}
+.portal-stock-view>div:last-child button{min-height:38px;padding:9px 13px;border-radius:8px;background:#25254e;color:white;font-size:11px;font-weight:800}
+.portal-view-single .mt-6{margin-top:0}
+.portal-view-single>section.rounded-2xl{padding:clamp(20px,2.3vw,30px)!important}
+.portal-loading{display:grid;min-height:60vh;place-items:center;background:#f4f6fb;padding:24px}
+.portal-loading-card{display:grid;justify-items:center;gap:14px;padding:32px 42px;border:1px solid #e5eaf1;border-radius:16px;background:#fff;box-shadow:0 8px 30px rgba(31,45,74,.06);color:#536078;font-size:13px;font-weight:650}
+.portal-loading-mark{display:grid;width:42px;height:42px;place-items:center;border-radius:12px;background:#25254e;color:#fab619;font-size:21px;font-weight:900}
