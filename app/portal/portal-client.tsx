@@ -108,6 +108,7 @@ export default function PortalClient() {
       if (next && ['INITIAL_SESSION','SIGNED_IN','USER_UPDATED'].includes(event)) {
         void loadAccount(next);
       } else if (!next) {
+        accountLoadSequence.current += 1;
         setProfile(null); setProfileError(''); setProfileLoading(false);
         setSubmissions([]); setPurchases([]); setEnquiries([]); setDocuments([]); setSavedVehicles([]);
       }
