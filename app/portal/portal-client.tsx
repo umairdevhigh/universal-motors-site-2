@@ -23,6 +23,7 @@ export default function PortalClient() {
   const supabase = portalSupabase();
   const pathname = usePathname();
   const router = useRouter();
+  const normalizedPath = pathname?.replace(/\/+$/, '') || '/';
   const [authReady,setAuthReady] = useState(false);
   const [session,setSession] = useState<Session|null>(null);
   const [profile,setProfile] = useState<Profile|null>(null);
@@ -92,9 +93,9 @@ export default function PortalClient() {
 
   useEffect(() => {
     if (!authReady || !supabase || resetMode) return;
-    if (session && pathname === '/login/') router.replace('/my-account/');
-    else if (!session && pathname === '/my-account/') router.replace('/login/');
-  },[authReady,supabase,session,pathname,router,resetMode]);
+    if (session && normalizedPath === '/login') router.replace('/my-account/');
+    else if (!session && normalizedPath === '/my-account') router.replace('/login/');
+  },[authReady,supabase,session,normalizedPath,router,resetMode]);
 
   const completion = useMemo(() => {
     if (!profile) return 0;
@@ -277,7 +278,7 @@ export default function PortalClient() {
 
   if (resetMode) return <main className="min-h-[75vh] bg-[#F5FCFF] px-4 py-16"><form onSubmit={saveNewPassword} className="mx-auto max-w-md space-y-4 rounded-2xl border bg-white p-7 shadow-sm"><p className="text-sm font-bold uppercase tracking-widest text-[#17A650]">Universal Motors</p><h1 className="text-2xl font-extrabold text-[#25254E]">Set a new password</h1><label className={labelClass}>New password</label><input required minLength={8} type="password" autoComplete="new-password" className={inputClass} value={recoveryPassword} onChange={e=>setRecoveryPassword(e.target.value)}/><button disabled={busy} className="w-full rounded-lg bg-[#FAB619] p-3 font-bold text-[#25254E]">{busy?'Saving…':'Update password'}</button>{message&&<p role="status" className="text-sm text-slate-600">{message}</p>}</form></main>;
 
-  if (pathname === '/my-account/' && !authReady) return <main className="portal-loading"><div className="portal-loading-card"><span className="portal-loading-mark">M</span><p>Loading your secure account…</p></div></main>;
+  if (!authReady) return <main className="portal-loading" aria-live="polite"><div className="portal-loading-card"><span className="portal-loading-mark">M</span><p>Checking your secure account…</p></div></main>;
 
   if (session && !profile) return (
     <main className="min-h-[70vh] bg-[#F5FCFF] px-4 py-16">
