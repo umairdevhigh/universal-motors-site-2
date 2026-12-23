@@ -42,6 +42,23 @@ export async function middleware(req: NextRequest) {
     return res;
   }
 
+  // Portal administration shares the Owner Console's signed admin session.
+  if (url.pathname === '/portal/admin' || url.pathname.startsWith('/portal/admin/')) {
+    const authed = !!(await verifyToken(req.cookies.get(ADMIN_COOKIE)?.value));
+    if (!authed) {
+      const target = new URL('/admin/login/', req.url);
+      target.searchParams.set('next', url.pathname + url.search);
+      const res = NextResponse.redirect(target, 303);
+      res.headers.set('x-robots-tag', 'noindex, nofollow, noarchive');
+      res.headers.set('cache-control', 'no-store');
+      return res;
+    }
+    const res = NextResponse.next();
+    res.headers.set('x-robots-tag', 'noindex, nofollow, noarchive');
+    res.headers.set('cache-control', 'no-store');
+    return res;
+  }
+
   if (PASS.test(url.pathname)) return NextResponse.next();
 
   // Legacy URLs first (they contain uppercase and query strings by design)
