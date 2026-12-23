@@ -341,21 +341,19 @@ export default function PortalClient() {
 
   const set = (key:keyof Profile,value:string) => setForm(old=>({...old,[key]:value}));
   return <main className="portal-dashboard min-h-screen bg-[#F3F6FB] px-4 py-6 md:px-6 md:py-9" data-active={activeSection}><div className="mx-auto max-w-[1440px]">
-    <header className="relative mb-7 overflow-hidden rounded-[28px] bg-[#25254E] px-6 py-7 text-white shadow-xl md:px-9 md:py-9">
-      <div className="pointer-events-none absolute -right-12 -top-24 h-72 w-72 rounded-full border-[38px] border-white/5"/>
-      <div className="relative flex flex-wrap items-center justify-between gap-5">
-        <div className="flex items-center gap-4">
-          <div className="grid h-14 w-14 place-items-center rounded-2xl bg-[#FAB619] text-2xl font-black text-[#25254E]">{(profile.full_name||profile.username||'U').slice(0,1).toUpperCase()}</div>
-          <div><p className="text-xs font-bold uppercase tracking-[.22em] text-[#FAB619]">Universal Motors · Account portal</p><h1 className="mt-1 text-2xl font-extrabold text-white md:text-3xl">{profile.role==='dealer' ? 'Dealer workspace' : 'Customer dashboard'}</h1><p className="mt-1 text-sm text-white/70">Welcome back, {profile.full_name||profile.username} <span className="text-white/50">· @{profile.username}</span></p></div>
-        </div>
-        <div className="flex items-center gap-3"><span className="rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-bold text-white">{profile.role==='dealer' ? 'Dealer account' : 'Customer account'}</span><button onClick={logout} className="rounded-xl border border-white/30 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-white hover:text-[#25254E]">Log out</button></div>
-      </div>
-      <div className="relative mt-7 grid gap-3 sm:grid-cols-3">
-        <div className="rounded-2xl border border-white/10 bg-white/10 p-4"><p className="text-xs font-semibold uppercase tracking-wider text-white/60">Enquiries</p><p className="mt-1 text-2xl font-extrabold text-white">{enquiries.length}</p></div>
-        <div className="rounded-2xl border border-white/10 bg-white/10 p-4"><p className="text-xs font-semibold uppercase tracking-wider text-white/60">Purchases</p><p className="mt-1 text-2xl font-extrabold text-white">{purchases.length}</p></div>
-        {profile.role==='dealer' && <div className="rounded-2xl border border-white/10 bg-white/10 p-4"><p className="text-xs font-semibold uppercase tracking-wider text-white/60">Stock submissions</p><p className="mt-1 text-2xl font-extrabold text-white">{submissions.length}</p></div>}
-      </div>
+    <header className="portal-topbar">
+      <a href="/" className="portal-brand"><img src="/logo.png" alt="" /><span><strong>UNIVERSAL MOTORS</strong><small>DEALER & CUSTOMER PORTAL</small></span></a>
+      <div className="portal-topbar-user"><span className="portal-online"><i/> Account active</span><span className="portal-topbar-name">{profile.full_name||profile.username}</span><button onClick={logout} className="portal-logout">Log out <span>↗</span></button></div>
     </header>
+    <section className="portal-welcome">
+      <div className="portal-welcome-copy"><span className="portal-eyebrow">YOUR UNIVERSAL MOTORS ACCOUNT</span><h1>{profile.role==='dealer' ? 'Welcome to your dealer workspace' : 'Welcome to your account'}</h1><p>Good to have you back, {profile.full_name||profile.username}. Manage your {profile.role==='dealer'?'dealership, stock submissions and business documents':'saved vehicles, enquiries and purchases'} from one place.</p><span className="portal-username">@{profile.username} <b>·</b> {profile.role==='dealer'?'Verified workspace access':'Customer account'}</span></div>
+      <div className="portal-welcome-art"><span className="portal-art-ring"/><span className="portal-art-mark">M</span><small>MOVE WITH CONFIDENCE</small></div>
+    </section>
+    <section className="portal-stat-grid" aria-label="Account summary">
+      <article className="portal-stat-card"><span className="portal-stat-icon">✉</span><div><small>TOTAL ENQUIRIES</small><strong>{enquiries.length}</strong><span>Vehicle conversations</span></div></article>
+      <article className="portal-stat-card"><span className="portal-stat-icon">▤</span><div><small>ACTIVE PURCHASES</small><strong>{purchases.length}</strong><span>Orders & shipping</span></div></article>
+      {profile.role==='dealer' && <article className="portal-stat-card"><span className="portal-stat-icon">▣</span><div><small>STOCK SUBMISSIONS</small><strong>{submissions.length}</strong><span>Dealer listings</span></div></article>}
+    </section>
     <div className="portal-layout">
       <nav className="portal-sidebar" aria-label="Account navigation">
         <p className="portal-sidebar-label">YOUR WORKSPACE</p>
