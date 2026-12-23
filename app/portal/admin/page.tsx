@@ -1,5 +1,5 @@
-import type { Metadata } from 'next';
-import PortalAdmin from './portal-admin';
-export const metadata: Metadata = { title: 'Portal Administration | Universal Motors', robots: { index:false, follow:false } };
-export const dynamic = 'force-dynamic';
-export default function PortalAdminPage(){ return <PortalAdmin/>; }
+import { redirect } from 'next/navigation';
+
+export default function LegacyPortalAdminPage() {
+  redirect('/admin/portal/');
+}
