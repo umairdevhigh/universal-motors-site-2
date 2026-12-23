@@ -21,6 +21,7 @@ export default function Page() {
         <img src="/logo.png" alt="Universal Motors" className="adm__logo adm__logo--sm" />
         <h1>SEO dashboard</h1>
         <a className="btn btn--ghost btn--sm" href="/admin/">Admin dashboard</a>
+        <a className="btn btn--ghost btn--sm" href="/admin/portal/">Portal administration</a>
         <a className="btn btn--ghost btn--sm" href="/" target="_blank" rel="noreferrer">View site</a>
         <form method="post" action="/api/admin/logout"><button className="btn btn--primary btn--sm" type="submit">Log out</button></form>
       </header>
