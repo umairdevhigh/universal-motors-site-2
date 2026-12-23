@@ -1762,3 +1762,32 @@ strong, b { font-weight: 600; }
 .portal-page-heading p{margin:0;color:#8993a5;font-size:11px;line-height:1.6}
 .portal-heading-date{padding:8px 11px;border:1px solid #e7eaf1;border-radius:8px;background:#fff;color:#7c879b;font-size:9px;font-weight:900;letter-spacing:.1em}
 @media(max-width:620px){.portal-page-heading h2{font-size:20px}.portal-heading-date{display:none}}
+
+
+/* Layout correction: keep the account shell centred and fill the viewport */
+.portal-dashboard{width:100%;min-height:100vh;padding-left:clamp(16px,3vw,48px)!important;padding-right:clamp(16px,3vw,48px)!important}
+.portal-dashboard>.mx-auto{width:100%!important;max-width:1500px!important;margin-left:auto!important;margin-right:auto!important}
+.portal-topbar,.portal-welcome,.portal-stat-grid{width:100%;box-sizing:border-box}
+.portal-layout{display:grid!important;width:100%!important;grid-template-columns:minmax(225px,260px) minmax(0,1fr)!important;align-items:start!important;gap:24px!important}
+.portal-sidebar{width:100%;min-width:0;box-sizing:border-box}
+.portal-content{display:block!important;width:100%!important;min-width:0!important;max-width:none!important}
+.portal-page-heading{width:100%;box-sizing:border-box}
+.portal-dashboard .portal-content>section{box-sizing:border-box}
+.portal-dashboard[data-active="overview"] .portal-content>.grid{display:block!important;width:100%!important}
+.portal-dashboard[data-active="overview"] .portal-content>.grid>section:last-child{display:grid!important;width:100%!important;grid-template-columns:minmax(0,1fr)!important}
+.portal-dashboard[data-active="overview"] [data-portal-section="overview"]{width:100%!important;max-width:none!important}
+.portal-dashboard[data-active="overview"] [data-portal-section="overview"] .grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:13px!important}
+.portal-dashboard[data-active="overview"] [data-portal-section="overview"] .grid>div{grid-column:auto!important;min-width:0!important}
+.portal-dashboard[data-active="overview"] .portal-content>section.mb-6{width:100%!important}
+.portal-dashboard .portal-content [data-portal-section="profile"],
+.portal-dashboard .portal-content [data-portal-section="documents"],
+.portal-dashboard .portal-content [data-portal-section="stock"]{width:100%!important;max-width:none!important}
+@media(max-width:960px){
+ .portal-layout{grid-template-columns:1fr!important;gap:16px!important}
+ .portal-sidebar{position:static!important;width:100%!important}
+ .portal-content{width:100%!important}
+}
+@media(max-width:620px){
+ .portal-dashboard{padding-left:12px!important;padding-right:12px!important}
+ .portal-dashboard[data-active="overview"] [data-portal-section="overview"] .grid{grid-template-columns:1fr!important}
+}
