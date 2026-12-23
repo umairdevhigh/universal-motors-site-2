@@ -128,7 +128,7 @@ export default function PortalClient() {
       supabase.from('customer_saved_vehicles').select('*').eq('customer_id',current.user.id).order('created_at',{ascending:false})
     ]);
     let enquirySyncError='';
-    if (!e.error && profile.role === 'customer' && e.data?.length) {
+    if (!e.error && profile?.role === 'customer' && e.data?.length) {
       const syncResults=await Promise.all(e.data.map(async (item:any) => {
         try {
           const response=await fetch('/api/portal/enquiry-sync',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+current.access_token},body:JSON.stringify({enquiryId:item.id})});
