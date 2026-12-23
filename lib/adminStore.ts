@@ -72,11 +72,11 @@ async function writePath(pathname: string, lead: EnquiryLead, overwrite: boolean
   });
 }
 
-export async function saveEnquiry(input: Omit<EnquiryLead, 'id' | 'status' | 'statusUpdatedAt'>) {
-  const id = crypto.randomUUID();
+export async function saveEnquiry(input: Omit<EnquiryLead, 'id' | 'status' | 'statusUpdatedAt'>, existingId?: string) {
+  const id = existingId || crypto.randomUUID();
   const lead: EnquiryLead = { ...input, id, status: 'new' };
-  const pathname = PREFIX + Date.now() + '-' + id + '.json';
-  await writePath(pathname, lead, false);
+  const pathname = existingId ? PREFIX + 'portal-' + id + '.json' : PREFIX + Date.now() + '-' + id + '.json';
+  await writePath(pathname, lead, !!existingId);
   return lead;
 }
 
@@ -105,7 +105,7 @@ export async function readEnquiries(): Promise<(EnquiryLead & { pathname: string
 }
 
 export async function updateEnquiryStatus(pathname: string, status: LeadStatus) {
-  if (!/^admin\/leads\/[0-9]+-[a-f0-9-]+\.json$/i.test(pathname)) {
+  if (!/^admin\/leads\/(?:[0-9]+-|portal-)[a-f0-9-]+\.json$/i.test(pathname)) {
     throw new Error('Invalid lead reference.');
   }
   const lead = await readPath(pathname);
