@@ -27,6 +27,7 @@ export default function PortalClient() {
   const [session,setSession] = useState<Session|null>(null);
   const [profile,setProfile] = useState<Profile|null>(null);
   const [profileError,setProfileError] = useState('');
+  const [profileLoading,setProfileLoading] = useState(false);
   const [mode,setMode] = useState<'login'|'signup'>('login');
   const [role,setRole] = useState<'customer'|'dealer'>('customer');
   const [username,setUsername] = useState('');
@@ -50,42 +51,52 @@ export default function PortalClient() {
 
   const loadAccount = useCallback(async (current: Session) => {
     if (!supabase) return;
+    setProfileLoading(true);
     setProfileError('');
     const {data,error} = await supabase.from('profiles').select('*').eq('id',current.user.id).maybeSingle();
     if (error) {
       const detail = `Profile query failed (${error.code || 'unknown'}): ${error.message}${error.hint ? ` Hint: ${error.hint}` : ''}`;
       setProfileError(detail);
       setMessage(detail);
+      setProfileLoading(false);
       return;
     }
     if (!data) {
       const detail = 'No profiles row exists for this authenticated user. The auth-user profile trigger may not be installed or may have failed.';
       setProfileError(detail);
       setMessage(detail);
+      setProfileLoading(false);
       return;
     }
     setProfile(data as Profile);
     setForm(data as Profile);
     const [s,p,e,d,v] = await Promise.all([
-      supabase.from('dealer_submissions').select('*').order('created_at',{ascending:false}),
-      supabase.from('purchases').select('*,shipping_events(*)').order('created_at',{ascending:false}),
-      supabase.from('customer_enquiries').select('*').order('created_at',{ascending:false}),
-      supabase.from('portal_documents').select('*').order('created_at',{ascending:false}),
-      supabase.from('customer_saved_vehicles').select('*').order('created_at',{ascending:false})
+      supabase.from('dealer_submissions').select('*').eq('dealer_id',current.user.id).order('created_at',{ascending:false}),
+      supabase.from('purchases').select('*,shipping_events(*)').eq('customer_id',current.user.id).order('created_at',{ascending:false}),
+      supabase.from('customer_enquiries').select('*').eq('customer_id',current.user.id).order('created_at',{ascending:false}),
+      supabase.from('portal_documents').select('*').eq('owner_id',current.user.id).order('created_at',{ascending:false}),
+      supabase.from('customer_saved_vehicles').select('*').eq('customer_id',current.user.id).order('created_at',{ascending:false})
     ]);
     setSubmissions(s.data || []); setPurchases(p.data || []); setEnquiries(e.data || []); setDocuments(d.data || []); setSavedVehicles(v.data || []);
+    const failed = [s,p,e,d,v].find(result => result.error);
+    if (failed?.error) setMessage('Some account information could not be loaded: '+failed.error.message);
+    setProfileLoading(false);
   },[supabase]);
 
   useEffect(() => {
     if (!supabase) return;
     let active = true;
-    supabase.auth.getSession().then(({data}) => { if (!active) return; if (data.session) { setSession(data.session); void loadAccount(data.session); } setAuthReady(true); });
     const {data:{subscription}} = supabase.auth.onAuthStateChange((event,next) => {
-      if (event === 'PASSWORD_RECOVERY') setResetMode(true);
       if (!active) return;
+      if (event === 'PASSWORD_RECOVERY') setResetMode(true);
       setAuthReady(true);
       setSession(next);
-      if (next) void loadAccount(next); else { setProfile(null); setProfileError(''); setSubmissions([]); setPurchases([]); setEnquiries([]); setDocuments([]); setSavedVehicles([]); }
+      if (next && ['INITIAL_SESSION','SIGNED_IN','USER_UPDATED'].includes(event)) {
+        void loadAccount(next);
+      } else if (!next) {
+        setProfile(null); setProfileError(''); setProfileLoading(false);
+        setSubmissions([]); setPurchases([]); setEnquiries([]); setDocuments([]); setSavedVehicles([]);
+      }
     });
     return () => { active=false; subscription.unsubscribe(); };
   },[supabase,loadAccount]);
@@ -278,6 +289,8 @@ export default function PortalClient() {
   if (resetMode) return <main className="min-h-[75vh] bg-[#F5FCFF] px-4 py-16"><form onSubmit={saveNewPassword} className="mx-auto max-w-md space-y-4 rounded-2xl border bg-white p-7 shadow-sm"><p className="text-sm font-bold uppercase tracking-widest text-[#17A650]">Universal Motors</p><h1 className="text-2xl font-extrabold text-[#25254E]">Set a new password</h1><label className={labelClass}>New password</label><input required minLength={8} type="password" autoComplete="new-password" className={inputClass} value={recoveryPassword} onChange={e=>setRecoveryPassword(e.target.value)}/><button disabled={busy} className="w-full rounded-lg bg-[#FAB619] p-3 font-bold text-[#25254E]">{busy?'Saving…':'Update password'}</button>{message&&<p role="status" className="text-sm text-slate-600">{message}</p>}</form></main>;
 
   if (pathname === '/my-account/' && !authReady) return <main className="portal-loading"><div className="portal-loading-card"><span className="portal-loading-mark">M</span><p>Loading your secure account…</p></div></main>;
+
+  if (session && !profile && profileLoading) return <main className="portal-loading" aria-live="polite"><div className="portal-loading-card"><span className="portal-loading-mark">M</span><p>Loading your account workspace…</p></div></main>;
 
   if (session && !profile) return (
     <main className="min-h-[70vh] bg-[#F5FCFF] px-4 py-16">
