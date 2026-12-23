@@ -25,19 +25,20 @@ function subscribe(cb: () => void) {
   snapshot = read(); cb();
   return () => { listeners.delete(cb); window.removeEventListener('storage', onStorage); };
 }
-async function syncPortalSaved(item: SavedItem, remove = false) {
+async function syncPortalSaved(item: SavedItem, remove = false): Promise<{ authenticated: boolean; error?: string }> {
   const db = portalSupabase();
-  if (!db) return;
-  const { data: { user } } = await db.auth.getUser();
-  if (!user) return;
-  if (remove) {
-    await db.from('customer_saved_vehicles').delete().eq('customer_id', user.id).eq('stock_id', item.id);
-  } else {
-    await db.from('customer_saved_vehicles').upsert({
-      customer_id: user.id, stock_id: item.id, vehicle_title: item.name,
-      vehicle_url: item.url || ''
-    }, { onConflict: 'customer_id,stock_id' });
-  }
+  if (!db) return { authenticated: false };
+  const { data: { user }, error: authError } = await db.auth.getUser();
+  if (authError) return { authenticated: false, error: authError.message };
+  if (!user) return { authenticated: false };
+  const result = remove
+    ? await db.from('customer_saved_vehicles').delete().eq('customer_id', user.id).eq('stock_id', item.id)
+    : await db.from('customer_saved_vehicles').upsert({
+        customer_id: user.id, stock_id: item.id, vehicle_title: item.name,
+        vehicle_url: item.url || ''
+      }, { onConflict: 'customer_id,stock_id' });
+  if (result.error) return { authenticated: true, error: result.error.message };
+  return { authenticated: true };
 }
 function useSaved(): SavedItem[] {
   const raw = useSyncExternalStore(subscribe, () => snapshot, () => '[]');
@@ -47,11 +48,32 @@ function useSaved(): SavedItem[] {
 export function SaveButton({ item, t, className = '' }: { item: SavedItem; t: Extra['card']; className?: string }) {
   const saved = useSaved();
   const on = saved.some((s) => s.id === item.id);
+  const [saving, setSaving] = useState(false);
+  async function toggle(e: React.MouseEvent<HTMLButtonElement>) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (saving) return;
+    setSaving(true);
+    try {
+      const result = await syncPortalSaved(item, on);
+      if (result.error) {
+        window.dispatchEvent(new CustomEvent('um:saved-sync-error', { detail: result.error }));
+        return;
+      }
+      write(on ? saved.filter((s) => s.id !== item.id) : [...saved, item]);
+      if (!on) track('save_vehicle', { vehicle_stock_id: item.id });
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : 'Could not save this vehicle.';
+      window.dispatchEvent(new CustomEvent('um:saved-sync-error', { detail }));
+    } finally {
+      setSaving(false);
+    }
+  }
   return (
-    <button type="button" className={`save ${on ? 'is-on' : ''} ${className}`} aria-pressed={on} aria-label={`${on ? t.saved : t.save}: ${item.name}`}
-      onClick={(e) => { e.preventDefault(); e.stopPropagation(); write(on ? saved.filter((s) => s.id !== item.id) : [...saved, item]); void syncPortalSaved(item,on); if (!on) track('save_vehicle', { vehicle_stock_id: item.id }); }}>
+    <button type="button" className={`save ${on ? 'is-on' : ''} ${className}`} aria-pressed={on} aria-busy={saving} disabled={saving} aria-label={`${on ? t.saved : t.save}: ${item.name}`}
+      onClick={toggle}>
       <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 21s-7-4.6-9.3-9A5.3 5.3 0 0 1 12 6a5.3 5.3 0 0 1 9.3 6c-2.3 4.4-9.3 9-9.3 9z" fill={on ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg>
-      <span className="sr">{on ? t.saved : t.save}</span>
+      <span className="sr">{saving ? 'Saving…' : on ? t.saved : t.save}</span>
     </button>
   );
 }
