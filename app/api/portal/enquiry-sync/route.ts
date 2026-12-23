@@ -26,7 +26,7 @@ export async function POST(req: Request) {
 
   const { data: profile, error: profileError } = await supabase
     .from('profiles')
-    .select('id,role,full_name,email,phone,country')
+    .select('id,role,username,full_name,email,phone,country')
     .eq('id', userData.user.id)
     .single();
   if (profileError || !profile || profile.role !== 'customer') {
@@ -53,6 +53,8 @@ export async function POST(req: Request) {
       message: enquiry.message || '',
       lang: 'en',
       source: 'Customer portal',
+      customerId: profile.id,
+      customerUsername: profile.username,
       receivedAt: enquiry.created_at
     }, enquiry.id);
     return NextResponse.json({ ok: true, lead }, { headers: { 'cache-control': 'no-store' } });
