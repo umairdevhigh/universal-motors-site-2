@@ -14,7 +14,7 @@ export async function POST(req: Request) {
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) return NextResponse.json({ ok: false, error: 'portal_backend_unavailable' }, { status: 503 });
 
-  const supabase = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+  const supabase = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false }, global: { headers: { Authorization: 'Bearer ' + accessToken } } });
   const { data: userData, error: authError } = await supabase.auth.getUser(accessToken);
   if (authError || !userData.user) return NextResponse.json({ ok: false, error: 'unauthorized' }, { status: 401 });
 
