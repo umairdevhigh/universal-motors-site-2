@@ -88,26 +88,33 @@ export default function PortalClient() {
     setProfile(data as Profile);
     setForm(data as Profile);
 
-    // Migrate browser-saved favourites into the signed-in customer's account.
-    // This recovers vehicles saved before database-sync errors were surfaced.
+    // Import legacy browser favourites once per account. Re-running this on
+    // every dashboard refresh would re-create a vehicle immediately after the
+    // customer removes it from their account.
     let savedMigrationError = '';
+    const migrationKey = `um_saved_migrated_${current.user.id}`;
     try {
-      const rawSaved = localStorage.getItem('um_saved') || '[]';
-      const localItems = JSON.parse(rawSaved);
-      if (Array.isArray(localItems) && localItems.length) {
-        const rows = localItems
-          .filter((item: any) => item && item.id && item.name)
-          .map((item: any) => ({
-            customer_id: current.user.id,
-            stock_id: String(item.id),
-            vehicle_title: String(item.name),
-            vehicle_url: String(item.url || '')
-          }));
+      if (localStorage.getItem(migrationKey) !== '1') {
+        const rawSaved = localStorage.getItem('um_saved') || '[]';
+        const localItems = JSON.parse(rawSaved);
+        const rows = Array.isArray(localItems)
+          ? localItems
+              .filter((item: any) => item && item.id && item.name)
+              .map((item: any) => ({
+                customer_id: current.user.id,
+                stock_id: String(item.id),
+                vehicle_title: String(item.name),
+                vehicle_url: String(item.url || '')
+              }))
+          : [];
         if (rows.length) {
           const { error: migrationError } = await supabase
             .from('customer_saved_vehicles')
             .upsert(rows, { onConflict: 'customer_id,stock_id' });
           if (migrationError) savedMigrationError = migrationError.message;
+          else localStorage.setItem(migrationKey, '1');
+        } else {
+          localStorage.setItem(migrationKey, '1');
         }
       }
     } catch (migrationError) {
@@ -274,8 +281,41 @@ export default function PortalClient() {
   }
 
   async function removeSavedVehicle(id:string) {
-    if(!supabase)return;setBusy(true);const {error}=await supabase.from('customer_saved_vehicles').delete().eq('id',id);
-    setMessage(error?.message||'Vehicle removed from saved list.');if(session)await loadAccount(session);setBusy(false);
+    if (!supabase || !profile || busy) return;
+    const target = savedVehicles.find((vehicle) => vehicle.id === id);
+    if (!target) { setMessage('This saved vehicle is no longer in the current list. Refresh your account and try again.'); return; }
+    setBusy(true);
+    setMessage('');
+    const { data, error } = await supabase
+      .from('customer_saved_vehicles')
+      .delete()
+      .eq('id', id)
+      .eq('customer_id', profile.id)
+      .select('id');
+    if (error) {
+      setMessage('Vehicle could not be removed: ' + error.message);
+      setBusy(false);
+      return;
+    }
+    if (!data?.length) {
+      setMessage('No saved vehicle was deleted. Refresh the page and check your account permissions.');
+      setBusy(false);
+      return;
+    }
+    // Keep the legacy browser favourites in sync so the one-time import or
+    // Saved Vehicles panel cannot bring this deleted vehicle back.
+    try {
+      const raw = localStorage.getItem('um_saved') || '[]';
+      const items = JSON.parse(raw);
+      if (Array.isArray(items)) {
+        const remaining = items.filter((item: any) => String(item?.id) !== String(target.stock_id));
+        localStorage.setItem('um_saved', JSON.stringify(remaining));
+        window.dispatchEvent(new StorageEvent('storage', { key: 'um_saved', newValue: JSON.stringify(remaining) }));
+      }
+    } catch { /* The database deletion remains authoritative. */ }
+    setSavedVehicles((current) => current.filter((vehicle) => vehicle.id !== id));
+    setMessage('Vehicle removed from your saved list.');
+    setBusy(false);
   }
 
   async function createEnquiry(e:React.FormEvent) {
