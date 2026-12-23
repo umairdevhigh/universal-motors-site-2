@@ -87,6 +87,32 @@ export default function PortalClient() {
     // account collections with empty arrays when an individual query fails.
     setProfile(data as Profile);
     setForm(data as Profile);
+
+    // Migrate browser-saved favourites into the signed-in customer's account.
+    // This recovers vehicles saved before database-sync errors were surfaced.
+    let savedMigrationError = '';
+    try {
+      const rawSaved = localStorage.getItem('um_saved') || '[]';
+      const localItems = JSON.parse(rawSaved);
+      if (Array.isArray(localItems) && localItems.length) {
+        const rows = localItems
+          .filter((item: any) => item && item.id && item.name)
+          .map((item: any) => ({
+            customer_id: current.user.id,
+            stock_id: String(item.id),
+            vehicle_title: String(item.name),
+            vehicle_url: String(item.url || '')
+          }));
+        if (rows.length) {
+          const { error: migrationError } = await supabase
+            .from('customer_saved_vehicles')
+            .upsert(rows, { onConflict: 'customer_id,stock_id' });
+          if (migrationError) savedMigrationError = migrationError.message;
+        }
+      }
+    } catch (migrationError) {
+      savedMigrationError = migrationError instanceof Error ? migrationError.message : 'Could not read browser-saved vehicles.';
+    }
     const [s,p,e,d,v] = await Promise.all([
       supabase.from('dealer_submissions').select('*').eq('dealer_id',current.user.id).order('created_at',{ascending:false}),
       supabase.from('purchases').select('*,shipping_events(*)').eq('customer_id',current.user.id).order('created_at',{ascending:false}),
@@ -96,7 +122,7 @@ export default function PortalClient() {
     ]);
     if (requestId !== accountLoadSequence.current) return;
 
-    const failures: string[] = [];
+    const failures: string[] = savedMigrationError ? [`saved vehicle sync: ${savedMigrationError}`] : [];
     if (!s.error) setSubmissions(s.data || []); else failures.push(`submissions: ${s.error.message}`);
     if (!p.error) setPurchases(p.data || []); else failures.push(`purchases: ${p.error.message}`);
     if (!e.error) setEnquiries(e.data || []); else failures.push(`enquiries: ${e.error.message}`);
