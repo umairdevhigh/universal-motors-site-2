@@ -9,7 +9,8 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
   const on = adminConfigured();
   return (
     <main className="adm adm--login">
-      <form className="adm__card" method="post" action="/api/admin/login">\n        {q.next && <input type="hidden" name="next" value={q.next} /> }
+      <form className="adm__card" method="post" action="/api/admin/login">
+        {q.next && <input type="hidden" name="next" value={q.next} /> }
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/logo.png" alt="Universal Motors" className="adm__logo" />
         <p className="adm__eyebrow">OWNER ACCESS</p>
