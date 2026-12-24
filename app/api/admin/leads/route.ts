@@ -45,8 +45,8 @@ export async function GET() {
       const previous = storedByPath.get(pathname);
       const profile = profileById.get(row.customer_id);
       const message = row.message || previous?.message || '';
-      const destination = message.match(/(?:^|\\n)Destination:\\s*([^\\n]+)/i)?.[1]?.trim();
-      const port = message.match(/(?:^|\\n)Port:\\s*([^\\n]+)/i)?.[1]?.trim();
+      const destination = message.match(/Destination:\\s*([^\\r\\n]+)/i)?.[1]?.trim();
+      const port = message.match(/Port:\\s*([^\\r\\n]+)/i)?.[1]?.trim();
       const status = normalize(String(row.status || 'new'));
       const lead = await saveEnquiry({
         name: profile?.full_name || profile?.username || previous?.name || 'Customer',
