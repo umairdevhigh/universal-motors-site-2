@@ -2194,3 +2194,10 @@ strong, b { font-weight: 600; }
 .um-admin-button-back{display:inline-flex;align-items:center;gap:8px;border:1px solid #dfe3ee!important;background:#fff!important;color:#25254e!important;text-decoration:none!important}
 .um-admin-button-back span{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:#f1f2f8;color:#25254e;font-size:15px;transition:transform .18s ease}
 .um-admin-button-back:hover span{transform:translateX(-3px)}
+
+
+/* Portal Administration logo sizing — scoped overrides for the site's global img rule */
+.um-admin-brand>img{display:block!important;flex:0 0 132px!important;width:132px!important;max-width:132px!important;height:42px!important;max-height:42px!important;object-fit:contain!important;padding:0!important;margin:0!important;background:transparent!important;border:0!important;border-radius:0!important}
+.um-admin-overview-emblem{width:138px;height:78px;transform:none}
+.um-admin-overview-emblem img{display:block!important;width:112px!important;max-width:112px!important;height:52px!important;max-height:52px!important;object-fit:contain!important;padding:0!important;margin:0!important;background:transparent!important;border:0!important;border-radius:0!important}
+@media(max-width:640px){.um-admin-brand>img{flex-basis:104px!important;width:104px!important;max-width:104px!important;height:36px!important;max-height:36px!important}.um-admin-overview-emblem{width:124px;height:70px}.um-admin-overview-emblem img{width:96px!important;max-width:96px!important;height:44px!important;max-height:44px!important}}
