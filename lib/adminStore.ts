@@ -74,11 +74,11 @@ async function writePath(pathname: string, lead: EnquiryLead, overwrite: boolean
   });
 }
 
-export async function saveEnquiry(input: Omit<EnquiryLead, 'id' | 'status' | 'statusUpdatedAt'>, existingId?: string) {
+export async function saveEnquiry(input: Omit<EnquiryLead, 'id' | 'status' | 'statusUpdatedAt'>, existingId?: string, statusOverride?: LeadStatus) {
   const id = existingId || crypto.randomUUID();
   const pathname = existingId ? PREFIX + 'portal-' + id + '.json' : PREFIX + Date.now() + '-' + id + '.json';
   const existing = existingId ? await readPath(pathname) : null;
-  const lead: EnquiryLead = { ...input, id, status: existing?.status || 'new', statusUpdatedAt: existing?.statusUpdatedAt };
+  const lead: EnquiryLead = { ...input, id, status: statusOverride || existing?.status || 'new', statusUpdatedAt: statusOverride ? new Date().toISOString() : existing?.statusUpdatedAt };
   await writePath(pathname, lead, !!existingId);
   return lead;
 }
