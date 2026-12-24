@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { ADMIN_COOKIE, verifyToken } from '@/lib/adminAuth';
-import { LEAD_STATUSES, readEnquiries, updateEnquiryStatus, type LeadStatus } from '@/lib/adminStore';
+import { LEAD_STATUSES, readEnquiries, saveEnquiry, updateEnquiryStatus, type LeadStatus } from '@/lib/adminStore';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -50,8 +50,7 @@ export async function PATCH(req: Request) {
     // Supabase enquiry UUID in their deterministic pathname; no fuzzy matching
     // or table-wide SELECT is necessary.
     const leads = await readEnquiries();
-    const lead = leads.find((item) => item.pathname === pathname);
-    if (!lead) throw new Error('Lead not found.');
+    let lead = leads.find((item) => item.pathname === pathname);
 
     if (portalId) {
       const { createClient } = await import('@supabase/supabase-js');
@@ -59,6 +58,41 @@ export async function PATCH(req: Request) {
       const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
       if (!url || !serviceKey) throw new Error('Supabase server credentials are not configured; status sync was not completed.');
       const supabase = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+      // Some historical Portal enquiries were never mirrored into private Blob.
+      // Rebuild the deterministic mirror from the authoritative Supabase row
+      // instead of failing with "Lead not found".
+      if (!lead) {
+        const { data: enquiry, error: enquiryReadError } = await supabase
+          .from('customer_enquiries')
+          .select('id,customer_id,stock_id,vehicle_title,message,created_at')
+          .eq('id', portalId)
+          .maybeSingle();
+        if (enquiryReadError) throw new Error('Could not load Portal enquiry: ' + enquiryReadError.message);
+        if (!enquiry) throw new Error('Portal enquiry not found.');
+        const { data: profile, error: profileReadError } = await supabase
+          .from('profiles')
+          .select('id,username,full_name,email,phone,country')
+          .eq('id', enquiry.customer_id)
+          .maybeSingle();
+        if (profileReadError) throw new Error('Could not load enquiry customer: ' + profileReadError.message);
+        const mirrored = await saveEnquiry({
+          name: profile?.full_name || profile?.username || profile?.email || 'Customer',
+          email: profile?.email || '',
+          phone: profile?.phone || '',
+          country: profile?.country || 'other',
+          port: '',
+          vehicle: enquiry.stock_id || '',
+          knownVehicle: enquiry.stock_id || null,
+          message: enquiry.message || '',
+          lang: 'en',
+          source: 'Customer portal',
+          customerId: enquiry.customer_id,
+          customerUsername: profile?.username || '',
+          receivedAt: enquiry.created_at
+        }, portalId);
+        lead = { ...mirrored, pathname };
+      }
+
       const portalUpdate = await supabase
         .from('customer_enquiries')
         .update({ status, updated_at: new Date().toISOString() })
