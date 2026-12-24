@@ -5,29 +5,42 @@ import {portalSupabase,usernameIdentity} from '@/lib/portalSupabase';
 const input='w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900';
 export default function PortalAdmin(){
  const db=portalSupabase(); const [session,setSession]=useState<Session|null>(null);
- const [role,setRole]=useState(''); const [users,setUsers]=useState<any[]>([]); const [accountSearch,setAccountSearch]=useState(''); const [activeAccount,setActiveAccount]=useState<any|null>(null); const [accountData,setAccountData]=useState<any|null>(null); const [accountLoading,setAccountLoading]=useState(false); const [listings,setListings]=useState<any[]>([]); const [purchases,setPurchases]=useState<any[]>([]); const [docs,setDocs]=useState<any[]>([]); const [enquiries,setEnquiries]=useState<any[]>([]); const [audit,setAudit]=useState<any[]>([]); const [message,setMessage]=useState(''); const [enquiryQuery,setEnquiryQuery]=useState(''); const [enquiryFilter,setEnquiryFilter]=useState('all'); const [purchaseDraft,setPurchaseDraft]=useState({customer_id:'',vehicle_title:'',purchase_reference:'',stock_id:''}); const refreshRef=useRef<(s:Session)=>Promise<void>>(async()=>{});
- async function refresh(s:Session){
-  if(!db)return;
-  const {data:p,error:profileError}=await db.from('profiles').select('role').eq('id',s.user.id).single();
-  if(profileError){setMessage('Could not verify administrator access: '+profileError.message);setRole('');return;}
-  setRole(p?.role||'');
-  if(p?.role!=='admin')return;
-  const [u,l,o,d,e,a]=await Promise.all([
-   db.from('profiles').select('*').order('created_at',{ascending:false}),
-   db.from('dealer_submissions').select('*,dealer:profiles!dealer_submissions_dealer_id_fkey(username,full_name,dealer_business_name)').order('created_at',{ascending:false}),
-   db.from('purchases').select('*').order('created_at',{ascending:false}),
-   db.from('portal_documents').select('*').order('created_at',{ascending:false}),
-   db.from('customer_enquiries').select('*').order('created_at',{ascending:false}),
-   db.from('portal_audit_log').select('*').order('created_at',{ascending:false}).limit(30)
-  ]);
-  const failures:string[]=[];
-  if(!u.error)setUsers(u.data||[]);else failures.push('accounts: '+u.error.message);
-  if(!l.error)setListings(l.data||[]);else failures.push('dealer listings: '+l.error.message);
-  if(!o.error)setPurchases(o.data||[]);else failures.push('purchases: '+o.error.message);
-  if(!d.error)setDocs(d.data||[]);else failures.push('documents: '+d.error.message);
-  if(!e.error)setEnquiries(e.data||[]);else failures.push('enquiries: '+e.error.message);
-  if(!a.error)setAudit(a.data||[]);else failures.push('audit history: '+a.error.message);
-  if(failures.length)setMessage('Some admin data could not be refreshed. '+failures.join(' | '));
+ const [role,setRole]=useState(''); const [users,setUsers]=useState<any[]>([]); const [accountSearch,setAccountSearch]=useState(''); const [activeAccount,setActiveAccount]=useState<any|null>(null); const [accountData,setAccountData]=useState<any|null>(null); const [accountLoading,setAccountLoading]=useState(false); const [listings,setListings]=useState<any[]>([]); const [purchases,setPurchases]=useState<any[]>([]); const [docs,setDocs]=useState<any[]>([]); const [enquiries,setEnquiries]=useState<any[]>([]); const [audit,setAudit]=useState<any[]>([]); const [message,setMessage]=useState(''); const [refreshing,setRefreshing]=useState(false); const [enquiryQuery,setEnquiryQuery]=useState(''); const [enquiryFilter,setEnquiryFilter]=useState('all'); const [purchaseDraft,setPurchaseDraft]=useState({customer_id:'',vehicle_title:'',purchase_reference:'',stock_id:''}); const refreshRef=useRef<(s:Session,announce?:boolean)=>Promise<void>>(async()=>{});
+ async function refresh(s:Session,announce=false){
+  if(!db)throw new Error('Portal backend is not configured.');
+  try {
+   const {data:p,error:profileError}=await db.from('profiles').select('role').eq('id',s.user.id).single();
+   if(profileError)throw new Error('Could not verify administrator access: '+profileError.message);
+   setRole(p?.role||'');
+   if(p?.role!=='admin')throw new Error('This session no longer has administrator permissions.');
+   const [u,l,o,d,e,a]=await Promise.all([
+    db.from('profiles').select('*').order('created_at',{ascending:false}),
+    db.from('dealer_submissions').select('*,dealer:profiles!dealer_submissions_dealer_id_fkey(username,full_name,dealer_business_name)').order('created_at',{ascending:false}),
+    db.from('purchases').select('*').order('created_at',{ascending:false}),
+    db.from('portal_documents').select('*').order('created_at',{ascending:false}),
+    db.from('customer_enquiries').select('*').order('created_at',{ascending:false}),
+    db.from('portal_audit_log').select('*').order('created_at',{ascending:false}).limit(30)
+   ]);
+   const failures:string[]=[];
+   if(!u.error)setUsers(u.data||[]);else failures.push('accounts: '+u.error.message);
+   if(!l.error)setListings(l.data||[]);else failures.push('dealer listings: '+l.error.message);
+   if(!o.error)setPurchases(o.data||[]);else failures.push('purchases: '+o.error.message);
+   if(!d.error)setDocs(d.data||[]);else failures.push('documents: '+d.error.message);
+   if(!e.error)setEnquiries(e.data||[]);else failures.push('enquiries: '+e.error.message);
+   if(!a.error)setAudit(a.data||[]);else failures.push('audit history: '+a.error.message);
+   if(failures.length)setMessage('Some admin data could not be refreshed. '+failures.join(' | '));
+   else if(announce)setMessage('All Portal Administration data refreshed successfully.');
+  } catch(error) {
+   const detail=error instanceof Error?error.message:'An unexpected error occurred while refreshing data.';
+   setMessage(detail);
+   throw error;
+  }
+ }
+ async function refreshNow(){
+  if(!session||refreshing)return;
+  setRefreshing(true);setMessage('Refreshing accounts, listings, purchases, enquiries and documents…');
+  try{await refreshRef.current(session,true)}catch{/* The refresh function displays the actual error. */}
+  finally{setRefreshing(false)}
  }
  refreshRef.current=refresh;
  useEffect(()=>{if(!session){setActiveAccount(null);setAccountData(null);}},[session]);
@@ -80,7 +93,7 @@ export default function PortalAdmin(){
  if(!db)return <main className="p-10">Portal backend is not configured.</main>;
  if(!session)return <main className="min-h-screen bg-[#F5FCFF] p-8"><div className="mx-auto mt-24 max-w-lg rounded-2xl border bg-white p-8 text-center"><h1 className="text-xl font-bold text-[#25254E]">Connecting Owner Console</h1><p className="mt-2 text-sm text-slate-600">Verifying your existing administrator session and securely opening Portal Administration…</p>{message&&<p role="alert" className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{message}</p>}</div></main>;
  if(role!=='admin')return <main className="p-10"><h1 className="text-2xl font-bold">Access denied</h1><p>This account does not have administrator permissions.</p><button onClick={logout}>Log out</button></main>;
- return <main className="um-admin-shell"><div className="um-admin-wrap"><header className="admx-header um-admin-header"><div className="admx-brand"><img src="/logo.png" alt="Universal Motors" /><div><span>OWNER WORKSPACE</span><h1>Portal Administration</h1><p>Manage accounts, dealer submissions, purchases and customer enquiries</p></div></div><div className="admx-actions um-admin-actions"><a href="/admin/" className="admx-btn admx-btn--light" aria-label="Return to main admin dashboard">← Main Admin</a><a href="/admin/portal/" className="admx-btn admx-btn--light">Accounts directory</a><button onClick={()=>{if(session)void refreshRef.current(session)}} className="admx-btn admx-btn--light">↻ Refresh data</button><button onClick={logout} className="admx-btn admx-btn--dark">Log out</button></div></header>
+ return <main className="um-admin-shell"><div className="um-admin-wrap"><header className="admx-header um-admin-header"><div className="admx-brand"><img src="/logo.png" alt="Universal Motors" /><div><span>OWNER WORKSPACE</span><h1>Portal Administration</h1><p>Manage accounts, dealer submissions, purchases and customer enquiries</p></div></div><div className="admx-actions um-admin-actions"><a href="/admin/" className="admx-btn admx-btn--light" aria-label="Return to main admin dashboard">← Main Admin</a><a href="/admin/portal/" className="admx-btn admx-btn--light">Accounts directory</a><button type="button" onClick={refreshNow} disabled={refreshing} aria-live="polite" className="admx-btn admx-btn--light" style={{opacity:refreshing?0.65:1,cursor:refreshing?"wait":"pointer"}}>{refreshing?"Refreshing…":"↻ Refresh data"}</button><button onClick={logout} className="admx-btn admx-btn--dark">Log out</button></div></header>
  <section className="um-admin-overview"><div className="um-admin-overview-copy"><span className="um-admin-overview-kicker"><i/> OWNER WORKSPACE</span><h2>Marketplace operations, <em>under control.</em></h2><p>Monitor customer activity, manage dealer submissions and keep every transaction moving from one workspace.</p><div className="um-admin-overview-links"><a href="#dealer-review">Review inventory <span>↗</span></a><a href="#customer-enquiries">View enquiries <span>↗</span></a><a href="/admin/portal/">Manage accounts <span>↗</span></a></div></div><div className="um-admin-overview-art" aria-hidden="true"><div className="um-admin-orbit um-admin-orbit-one"/><div className="um-admin-orbit um-admin-orbit-two"/><div className="um-admin-overview-emblem"><img src="/logo.png" alt="Universal Motors Global Vehicle Marketplace" className="h-auto max-h-[64px] w-[118px] object-contain" /></div><div className="um-admin-art-chip um-admin-art-chip-top">GLOBAL REACH <b>↗</b></div><div className="um-admin-art-chip um-admin-art-chip-bottom"><i/> LIVE WORKSPACE</div></div></section>
  <nav className="um-admin-section-nav" aria-label="Admin workspace sections"><a href="#dealer-review">Inventory</a><a href="#purchase-create">New purchase</a><a href="#purchases-shipping">Shipping</a><a href="#customer-enquiries">Enquiries</a><a href="/admin/portal/">Accounts</a><a href="#document-vault">Documents</a></nav>
  <div className="um-admin-metrics">{[['Users',users.length],['Dealer listings',listings.length],['Purchases',purchases.length],['Enquiries',enquiries.length],['Documents',docs.length]].map(([t,n])=><div key={String(t)} className="um-admin-metric"><div className="um-admin-metric-top"><span>{t}</span><b>LIVE</b></div><strong className="block text-2xl text-[#25254E]">{n}</strong><small>Current records</small></div>)}</div>
