@@ -78,7 +78,7 @@ export async function saveEnquiry(input: Omit<EnquiryLead, 'id' | 'status' | 'st
   const id = existingId || crypto.randomUUID();
   const pathname = existingId ? PREFIX + 'portal-' + id + '.json' : PREFIX + Date.now() + '-' + id + '.json';
   const existing = existingId ? await readPath(pathname) : null;
-  const lead: EnquiryLead = { ...input, id, status: statusOverride || existing?.status || 'new', statusUpdatedAt: statusOverride ? new Date().toISOString() : existing?.statusUpdatedAt };
+  const lead: EnquiryLead = { ...input, id, status: statusOverride || existing?.status || 'new', statusUpdatedAt: statusOverride && existing?.status !== statusOverride ? new Date().toISOString() : existing?.statusUpdatedAt };
   await writePath(pathname, lead, !!existingId);
   return lead;
 }
