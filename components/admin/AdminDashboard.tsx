@@ -185,9 +185,10 @@ export default function AdminDashboard({ inventory, initialLeads, storageError }
       </div>
       <div className="admx-lead-kpis"><span><b>{leads.length}</b> Total</span><span><b>{leads.filter((l) => l.status === 'new').length}</b> New</span><span><b>{leads.filter((l) => l.status === 'contacted').length}</b> Contacted</span><span><b>{leads.filter((l) => l.status === 'converted').length}</b> Converted</span></div>
       <div className="admx-filters"><input value={leadSearch} onChange={(e) => setLeadSearch(e.target.value)} placeholder="Search name, email, phone, stock ID…" /><select value={leadStatus} onChange={(e) => setLeadStatus(e.target.value)}><option value="all">All statuses</option>{STATUS_OPTIONS.map((s) => <option key={s} value={s}>{statusLabel(s)}</option>)}</select></div>
-      {filteredLeads.length ? <div className="admx-table-wrap"><table className="admx-table"><thead><tr><th>Customer</th><th>Destination</th><th>Vehicle</th><th>Received</th><th>Lead status</th><th>Details</th></tr></thead><tbody>
+      {filteredLeads.length ? <div className="admx-table-wrap"><table className="admx-table"><thead><tr><th>Customer</th><th>Username</th><th>Destination</th><th>Vehicle</th><th>Received</th><th>Lead status</th><th>Details</th></tr></thead><tbody>
         {filteredLeads.map((lead) => <tr key={lead.id}>
-          <td><b>{lead.name}</b><small>{lead.email}</small><small>{lead.phone || 'No phone provided'}</small>{lead.customerUsername && <small>Username: <b>@{lead.customerUsername}</b></small>}</td>
+          <td><b>{lead.name}</b><small>{lead.email}</small><small>{lead.phone || 'No phone provided'}</small></td>
+          <td>{lead.customerUsername ? <b className="admx-username">@{lead.customerUsername}</b> : <span>—</span>}</td>
           <td>{lead.country}<small>{lead.port || 'Port not specified'}</small></td>
           <td><b>{lead.vehicle || 'General enquiry'}</b><small>{lead.lang ? lead.lang.toUpperCase() : 'EN'}</small></td>
           <td>{new Date(lead.receivedAt).toLocaleString()}</td>
