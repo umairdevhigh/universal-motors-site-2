@@ -14,11 +14,65 @@ async function isAdmin() {
 export async function GET() {
   if (!(await isAdmin())) return NextResponse.json({ ok: false }, { status: 401 });
   try {
-    const leads = await readEnquiries();
+    const storedLeads = await readEnquiries();
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if (!url || !serviceKey) throw new Error('Supabase server credentials are not configured.');
+    const { createClient } = await import('@supabase/supabase-js');
+    const supabase = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data: portalRows, error: portalError } = await supabase
+      .from('customer_enquiries')
+      .select('id,customer_id,stock_id,vehicle_title,message,status,created_at,updated_at')
+      .order('created_at', { ascending: false });
+    if (portalError) throw new Error('Could not load Portal enquiries: ' + portalError.message);
+
+    const customerIds = [...new Set((portalRows || []).map((row) => row.customer_id).filter(Boolean))];
+    const { data: profiles, error: profilesError } = customerIds.length
+      ? await supabase.from('profiles').select('id,username,full_name,email,phone,country').in('id', customerIds)
+      : { data: [], error: null };
+    if (profilesError) throw new Error('Could not load enquiry customer profiles: ' + profilesError.message);
+
+    const profileById = new Map((profiles || []).map((profile) => [profile.id, profile]));
+    const storedByPath = new Map(storedLeads.map((lead) => [lead.pathname, lead]));
+    const normalize = (value: string): LeadStatus => {
+      const legacy: Record<string, LeadStatus> = { submitted: 'new', reviewing: 'contacted', responded: 'contacted', closed: 'lost' };
+      const candidate = legacy[value] || value;
+      return LEAD_STATUSES.includes(candidate as LeadStatus) ? candidate as LeadStatus : 'new';
+    };
+
+    const portalLeads = await Promise.all((portalRows || []).map(async (row) => {
+      const pathname = 'admin/leads/portal-' + row.id + '.json';
+      const previous = storedByPath.get(pathname);
+      const profile = profileById.get(row.customer_id);
+      const message = row.message || previous?.message || '';
+      const destination = message.match(/(?:^|\\n)Destination:\\s*([^\\n]+)/i)?.[1]?.trim();
+      const port = message.match(/(?:^|\\n)Port:\\s*([^\\n]+)/i)?.[1]?.trim();
+      const status = normalize(String(row.status || 'new'));
+      const lead = await saveEnquiry({
+        name: profile?.full_name || profile?.username || previous?.name || 'Customer',
+        email: profile?.email || previous?.email || '',
+        phone: profile?.phone || previous?.phone || '',
+        country: destination || previous?.country || profile?.country || 'other',
+        port: port || previous?.port || '',
+        vehicle: row.stock_id || previous?.vehicle || '',
+        knownVehicle: row.stock_id || previous?.knownVehicle || null,
+        message,
+        lang: previous?.lang || 'en',
+        source: previous?.source || 'Customer portal',
+        customerId: row.customer_id,
+        customerUsername: profile?.username || previous?.customerUsername || '',
+        receivedAt: row.created_at || previous?.receivedAt || new Date().toISOString()
+      }, row.id, status);
+      return { ...lead, pathname };
+    }));
+    const portalPaths = new Set(portalLeads.map((lead) => lead.pathname));
+    const legacyLeads = storedLeads.filter((lead) => !portalPaths.has(lead.pathname));
+    const leads = [...portalLeads, ...legacyLeads].sort((a, b) => Date.parse(b.receivedAt) - Date.parse(a.receivedAt));
     return NextResponse.json({ ok: true, leads }, { headers: { 'cache-control': 'no-store' } });
   } catch (error) {
-    console.error('[admin] could not load leads:', error instanceof Error ? error.message : 'unknown error');
-    return NextResponse.json({ ok: false, error: 'storage_unavailable' }, { status: 503 });
+    const detail = error instanceof Error ? error.message : 'unknown error';
+    console.error('[admin] could not load authoritative enquiries:', detail);
+    return NextResponse.json({ ok: false, error: detail }, { status: 503, headers: { 'cache-control': 'no-store' } });
   }
 }
 
