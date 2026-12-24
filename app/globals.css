@@ -2201,3 +2201,19 @@ strong, b { font-weight: 600; }
 .um-admin-overview-emblem{width:138px;height:78px;transform:none}
 .um-admin-overview-emblem img{display:block!important;width:112px!important;max-width:112px!important;height:52px!important;max-height:52px!important;object-fit:contain!important;padding:0!important;margin:0!important;background:transparent!important;border:0!important;border-radius:0!important}
 @media(max-width:640px){.um-admin-brand>img{flex-basis:104px!important;width:104px!important;max-width:104px!important;height:36px!important;max-height:36px!important}.um-admin-overview-emblem{width:124px;height:70px}.um-admin-overview-emblem img{width:96px!important;max-width:96px!important;height:44px!important;max-height:44px!important}}
+
+/* Keep the Portal Administration header visually identical to the main Admin header. */
+.um-admin-shell{--admx-navy:#25254e;--admx-gold:#fab619;--admx-green:#17a650;--admx-ink:#17233b;--admx-muted:#718096;--admx-line:#e5eaf1}
+.um-admin-header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:8px 0 24px;border-bottom:1px solid var(--admx-line)}
+.um-admin-header .admx-brand{display:flex;align-items:center;gap:16px;min-width:0}
+.um-admin-header .admx-brand img{display:block!important;flex:0 0 64px!important;width:64px!important;height:64px!important;max-width:64px!important;max-height:64px!important;object-fit:contain!important;background:var(--admx-navy)!important;border:0!important;border-radius:14px!important;padding:8px!important;margin:0!important}
+.um-admin-header .admx-brand span{display:block;color:var(--admx-green);font-size:10px;letter-spacing:.16em;font-weight:800}
+.um-admin-header .admx-brand h1{margin:3px 0 2px;font-size:clamp(22px,3vw,30px);letter-spacing:-.04em;color:var(--admx-navy)}
+.um-admin-header .admx-brand p{margin:0;color:var(--admx-muted);font-size:13px}
+.um-admin-header .admx-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px}
+.um-admin-header .admx-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:8px 13px;border:1px solid transparent;border-radius:9px;font:700 12px var(--font);text-decoration:none;cursor:pointer;white-space:nowrap;transition:transform .15s ease,background .15s ease}
+.um-admin-header .admx-btn--light{color:var(--admx-navy);background:#fff;border-color:var(--admx-line)}
+.um-admin-header .admx-btn--dark{color:#fff;background:var(--admx-navy)}
+.um-admin-header .admx-btn:hover{transform:translateY(-1px)}
+@media(max-width:900px){.um-admin-header{align-items:flex-start;flex-direction:column}.um-admin-header .admx-actions{justify-content:flex-start}}
+@media(max-width:520px){.um-admin-header .admx-brand{align-items:flex-start;gap:12px}.um-admin-header .admx-brand img{flex-basis:56px!important;width:56px!important;height:56px!important;max-width:56px!important;max-height:56px!important}.um-admin-header .admx-actions{width:100%}.um-admin-header .admx-btn{flex:1 1 auto}}
