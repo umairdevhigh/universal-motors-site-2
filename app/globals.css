@@ -2217,3 +2217,15 @@ strong, b { font-weight: 600; }
 .um-admin-header .admx-btn:hover{transform:translateY(-1px)}
 @media(max-width:900px){.um-admin-header{align-items:flex-start;flex-direction:column}.um-admin-header .admx-actions{justify-content:flex-start}}
 @media(max-width:520px){.um-admin-header .admx-brand{align-items:flex-start;gap:12px}.um-admin-header .admx-brand img{flex-basis:56px!important;width:56px!important;height:56px!important;max-width:56px!important;max-height:56px!important}.um-admin-header .admx-actions{width:100%}.um-admin-header .admx-btn{flex:1 1 auto}}
+
+
+/* Purchase creation form: clear field separation and consistent responsive rhythm. */
+.um-admin-purchase-form{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 20px!important;align-items:end;width:100%;margin-top:4px}
+.um-admin-purchase-form .um-admin-purchase-field{display:grid;gap:8px;min-width:0;margin:0;color:#46536a;font-size:11px;font-weight:800}
+.um-admin-purchase-form .um-admin-purchase-field>span{display:flex;align-items:center;gap:8px;min-height:16px}
+.um-admin-purchase-form .um-admin-purchase-field>span b{color:#b45309;font-size:8px;font-weight:850;letter-spacing:.08em;text-transform:uppercase}
+.um-admin-purchase-form .um-admin-purchase-field>span small{color:#8b95a5;font-size:9px;font-weight:650}
+.um-admin-purchase-form .um-admin-input{display:block;width:100%;min-width:0;min-height:46px!important;box-sizing:border-box;padding:11px 13px!important;border-radius:9px!important;background:#fff!important;font-size:12px!important}
+.um-admin-purchase-form>button{grid-column:1/-1;justify-self:start;display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:44px;padding:11px 18px;border-radius:9px;font-size:11px;font-weight:850;transition:transform .16s ease,box-shadow .16s ease}
+.um-admin-purchase-form>button:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(37,37,78,.13)}
+@media(max-width:640px){.um-admin-purchase-form{grid-template-columns:minmax(0,1fr);gap:15px!important}.um-admin-purchase-form>button{grid-column:auto;width:100%}}
