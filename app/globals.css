@@ -2420,3 +2420,15 @@ strong, b { font-weight: 600; }
 .um-admin-vault-empty p{margin:0;color:#8994a6;font-size:10px}
 @media(max-width:640px){.um-admin-vault-item{grid-template-columns:32px minmax(0,1fr);gap:10px;padding:12px 0}.um-admin-vault-file-icon{width:31px;height:31px}.um-admin-vault-file-info>strong{white-space:normal;overflow-wrap:anywhere}.um-admin-vault-open{grid-column:2;justify-self:start;min-width:120px;margin-top:1px}.um-admin-vault-meta{gap:4px 8px}}
 @media(prefers-reduced-motion:reduce){.um-admin-vault-open{transition:none}}
+
+
+/* Audit ticker — concise human-readable admin activity, no raw payloads or record UUIDs. */
+.um-admin-audit-section{overflow:hidden}
+.um-admin-audit-section .um-admin-card-head{margin-bottom:10px}
+.um-admin-audit-ticker{display:grid;border-top:1px solid #edf0f5}
+.um-admin-audit-tick{display:grid;grid-template-columns:10px minmax(0,1fr) auto;align-items:center;gap:11px;min-height:48px;padding:10px 3px;border-bottom:1px solid #edf0f5}
+.um-admin-audit-tick:last-child{border-bottom:0}
+.um-admin-audit-tick-dot{width:7px;height:7px;border-radius:50%;background:#17a650;box-shadow:0 0 0 3px rgba(23,166,80,.09)}
+.um-admin-audit-tick p{margin:0;color:#344157;font-size:11px;font-weight:650;line-height:1.55}
+.um-admin-audit-tick time{color:#929bad;font-size:9px;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+@media(max-width:640px){.um-admin-audit-tick{grid-template-columns:9px minmax(0,1fr);gap:9px;padding:11px 1px}.um-admin-audit-tick time{grid-column:2;text-align:left}}
