@@ -2369,3 +2369,29 @@ strong, b { font-weight: 600; }
 @media(max-width:850px){.um-admin-enquiry-card{grid-template-columns:minmax(0,1fr) 180px;gap:15px;padding:15px}.um-admin-enquiry-actions{padding-left:14px}}
 @media(max-width:640px){.um-admin-enquiry-card{grid-template-columns:minmax(0,1fr);gap:14px;padding:14px}.um-admin-enquiry-actions{display:grid;grid-template-columns:minmax(0,1fr);padding:13px 0 0;border-top:1px solid #edf0f5;border-left:0}.um-admin-enquiry-card-top{gap:8px}.um-admin-enquiry-title-wrap h3{font-size:15px}.um-admin-enquiry-date{align-items:flex-start;flex-direction:column;gap:4px}}
 @media(prefers-reduced-motion:reduce){.um-admin-enquiry-card,.um-admin-enquiry-actions button{transition:none}}
+
+
+/* Security & audit activity — readable event timeline for administrator actions. */
+.um-admin-audit-section{overflow:hidden}
+.um-admin-audit-section .um-admin-card-head{margin-bottom:19px}
+.um-admin-audit-list{display:grid;gap:10px}
+.um-admin-audit-card{display:grid;grid-template-columns:36px minmax(0,1fr);gap:13px;padding:15px 16px;border:1px solid #e7ebf2;border-radius:11px;background:#fff;transition:border-color .16s ease,box-shadow .16s ease}
+.um-admin-audit-card:hover{border-color:#d8deea;box-shadow:0 6px 16px rgba(37,37,78,.055)}
+.um-admin-audit-marker{display:grid;place-items:center;width:34px;height:34px;border:1px solid #dce9e1;border-radius:10px;background:#f0f8f3;color:#16834b;font-size:17px;font-weight:850}
+.um-admin-audit-body{min-width:0}
+.um-admin-audit-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.um-admin-audit-kicker{display:block;margin:1px 0 4px;color:#17a650;font-size:8px;font-weight:900;letter-spacing:.13em}
+.um-admin-audit-top h3{margin:0;color:#25254e;font-size:13px;font-weight:900;letter-spacing:-.015em;text-transform:capitalize}
+.um-admin-audit-top time{flex:none;padding-top:2px;color:#8a95a7;font-size:9px;text-align:right}
+.um-admin-audit-meta{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-top:9px}
+.um-admin-audit-entity{display:inline-flex;align-items:center;min-height:22px;padding:4px 8px;border:1px solid #e2e7f0;border-radius:6px;background:#f6f8fb;color:#526078;font-size:9px;font-weight:800;text-transform:capitalize}
+.um-admin-audit-id{max-width:100%;overflow-wrap:anywhere;color:#929bad;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:9px}
+.um-admin-audit-details{margin-top:11px;padding:10px 12px;border:1px solid #edf0f5;border-radius:8px;background:#f9fafc}
+.um-admin-audit-details>span{display:block;margin-bottom:5px;color:#8994a6;font-size:8px;font-weight:900;letter-spacing:.1em}
+.um-admin-audit-details pre{margin:0;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;color:#526078;font:500 10px/1.65 ui-monospace,SFMono-Regular,Menlo,monospace}
+.um-admin-audit-empty{display:flex;align-items:center;gap:13px;padding:18px;border:1px dashed #dfe6ee;border-radius:10px;background:#fafbfd}
+.um-admin-audit-empty>span{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#effaf4;color:#16834b;font-size:17px;font-weight:900}
+.um-admin-audit-empty b{display:block;color:#344157;font-size:11px;font-weight:850}
+.um-admin-audit-empty p{margin:4px 0 0;color:#8994a6;font-size:10px}
+@media(max-width:640px){.um-admin-audit-card{grid-template-columns:30px minmax(0,1fr);gap:10px;padding:12px}.um-admin-audit-marker{width:29px;height:29px;border-radius:8px}.um-admin-audit-top{flex-direction:column;gap:5px}.um-admin-audit-top time{text-align:left}.um-admin-audit-meta{align-items:flex-start;flex-direction:column;gap:5px}}
+@media(prefers-reduced-motion:reduce){.um-admin-audit-card{transition:none}}
