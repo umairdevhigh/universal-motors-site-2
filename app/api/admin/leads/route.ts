@@ -36,6 +36,9 @@ export async function PATCH(req: Request) {
     : typeof body.pathname === 'string'
       ? body.pathname.match(/^admin\/leads\/portal-([a-f0-9-]{36})\.json$/i)?.[1]
       : undefined;
+  if (portalId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(portalId)) {
+    return NextResponse.json({ ok: false, error: 'Invalid Portal enquiry ID.' }, { status: 400 });
+  }
   const pathname = typeof body.pathname === 'string'
     ? body.pathname
     : portalId ? 'admin/leads/portal-' + portalId + '.json' : undefined;
@@ -59,8 +62,11 @@ export async function PATCH(req: Request) {
       const portalUpdate = await supabase
         .from('customer_enquiries')
         .update({ status, updated_at: new Date().toISOString() })
-        .eq('id', portalId);
+        .eq('id', portalId)
+        .select('id')
+        .maybeSingle();
       if (portalUpdate.error) throw new Error('Portal status update failed: ' + portalUpdate.error.message);
+      if (!portalUpdate.data?.id) throw new Error('Portal enquiry not found; no status was changed.');
       try {
         const updatedLead = await updateEnquiryStatus(pathname, status);
         return NextResponse.json({ ok: true, lead: updatedLead, portalEnquiryId: portalId, status }, { headers: { 'cache-control': 'no-store' } });
