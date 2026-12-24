@@ -34,7 +34,7 @@ export async function PATCH(req: Request) {
   const portalId = typeof body.portalEnquiryId === 'string'
     ? body.portalEnquiryId
     : typeof body.pathname === 'string'
-      ? body.pathname.match(/^admin\\/leads\\/portal-([a-f0-9-]{36})\\.json$/i)?.[1]
+      ? body.pathname.match(/^admin\/leads\/portal-([a-f0-9-]{36})\.json$/i)?.[1]
       : undefined;
   const pathname = typeof body.pathname === 'string'
     ? body.pathname
