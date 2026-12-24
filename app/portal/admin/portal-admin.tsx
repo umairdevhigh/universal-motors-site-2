@@ -105,16 +105,102 @@ export default function PortalAdmin(){
  <div className="um-admin-directory-tools"><label className="um-admin-directory-search"><span aria-hidden="true">⌕</span><input aria-label="Search customer and dealer accounts" value={accountSearch} onChange={e=>setAccountSearch(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'){const match=users.find(u=>(u.role==='customer'||u.role==='dealer')&&u.username?.toLowerCase()===accountSearch.trim().replace(/^@/,'').toLowerCase());if(match)void executeAccount(match);else setMessage('No customer or dealer found for that username.');}}} placeholder="Search by username, name, email, phone or country…"/></label><button type="button" disabled={accountLoading||!accountSearch.trim()} onClick={()=>{const q=accountSearch.trim().replace(/^@/,'').toLowerCase();const match=users.find(u=>(u.role==='customer'||u.role==='dealer')&&[u.username,u.full_name,u.email,u.phone,u.country].some(v=>String(v||'').toLowerCase().includes(q)));if(match)void executeAccount(match);else setMessage('No customer or dealer found for that search.');}} className="um-admin-directory-execute">{accountLoading?<><span className="um-admin-spinner"/>Loading profile…</>:<>Execute profile <span aria-hidden="true">→</span></>}</button></div>
  <div className="um-admin-directory-summary"><span>ACCOUNT RECORDS</span><b>{users.filter(u=>(u.role==='customer'||u.role==='dealer')&&[u.username,u.full_name,u.dealer_business_name,u.email,u.phone,u.country].some(v=>String(v||'').toLowerCase().includes(accountSearch.toLowerCase().replace(/^@/,'')))).length} matching accounts</b><small>Private account data · Admin access only</small></div>
  <div className="um-admin-table-wrap um-admin-directory-table-wrap"><table className="um-admin-table um-admin-directory-table"><thead><tr><th>Username</th><th>Name / Business</th><th>Contact details</th><th>Country</th><th>Account type</th><th><span className="sr-only">Action</span></th></tr></thead><tbody>{users.filter(u=>(u.role==='customer'||u.role==='dealer')&&[u.username,u.full_name,u.dealer_business_name,u.email,u.phone,u.country].some(v=>String(v||'').toLowerCase().includes(accountSearch.toLowerCase().replace(/^@/,'')))).map(u=><tr key={u.id}><td><span className="um-admin-account-username">@{u.username}</span><small className="um-admin-account-sub">Account username</small></td><td><strong className="um-admin-account-name">{u.full_name||u.dealer_business_name||'Name not provided'}</strong>{u.role==='dealer'&&u.dealer_business_name&&<small className="um-admin-account-sub">{u.dealer_business_name}</small>}</td><td><span className="um-admin-account-email">{u.email||'Email not provided'}</span><small className="um-admin-account-sub">{u.phone||'No phone number'}</small></td><td><span className="um-admin-account-country">{u.country||'Not provided'}</span></td><td><span className={'um-admin-role-pill '+(u.role==='dealer'?'is-dealer':'is-customer')}>{u.role==='dealer'?'Dealer':'Customer'}</span>{u.role==='dealer'&&<small className="um-admin-account-status">{String(u.dealer_verification_status||'not_submitted').replaceAll('_',' ')}</small>}</td><td><button type="button" onClick={()=>void executeAccount(u)} className="um-admin-directory-row-action">Open profile <span aria-hidden="true">↗</span></button></td></tr>)}</tbody></table>{users.filter(u=>(u.role==='customer'||u.role==='dealer')&&[u.username,u.full_name,u.dealer_business_name,u.email,u.phone,u.country].some(v=>String(v||'').toLowerCase().includes(accountSearch.toLowerCase().replace(/^@/,'')))).length===0&&<p className="um-admin-empty-state">No accounts match this search. Try another username, name or contact detail.</p>}</div>
- {activeAccount&&accountData&&<section className="um-admin-profile-panel" aria-label="Temporary account profile">
- <div className="um-admin-profile-heading"><div className="um-admin-profile-identity"><span className="um-admin-profile-avatar">{String(activeAccount.full_name||activeAccount.dealer_business_name||activeAccount.username||'U').trim().charAt(0).toUpperCase()}</span><div><span className="um-admin-profile-eyebrow"><i/> TEMPORARY ADMIN PROFILE · ACTIVE SESSION ONLY</span><h3>{activeAccount.full_name||activeAccount.dealer_business_name||activeAccount.username}</h3><p>@{activeAccount.username} <span>·</span> <b>{activeAccount.role}</b></p></div></div><button type="button" onClick={closeAccount} className="um-admin-profile-close" aria-label="Close temporary account profile"><span aria-hidden="true">×</span> Close profile</button></div>
- <div className="um-admin-profile-section-title"><div><span>01 / ACCOUNT INFORMATION</span><h4>Profile details</h4></div><small>Private account data</small></div>
- <div className="um-admin-profile-details">{[['Email',activeAccount.email],['Phone',activeAccount.phone],['WhatsApp',activeAccount.whatsapp],['Country',activeAccount.country],['City',activeAccount.city],['Address',activeAccount.address],['Preferred contact',activeAccount.preferred_contact],['Joined',new Date(activeAccount.created_at).toLocaleString()],...(activeAccount.role==='dealer'?[['Business',activeAccount.dealer_business_name],['Owner',activeAccount.dealer_owner_name],['Website',activeAccount.dealer_website],['Registration',activeAccount.dealer_registration_number],['Verification',activeAccount.dealer_verification_status]]:[])].map(([k,v])=><div className="um-admin-profile-detail" key={k}><small>{k}</small><b>{v||'Not provided'}</b></div>)}</div>
- {activeAccount.role==='customer'?<><div className="um-admin-profile-section-title"><div><span>02 / CUSTOMER ACTIVITY</span><h4>Account activity</h4></div></div><div className="um-admin-profile-stats">{[['Saved vehicles',accountData.saved.length],['Enquiries',accountData.enquiries.length],['Completed enquiries',accountData.enquiries.filter((x:any)=>x.status==='closed').length],['Purchases',accountData.purchases.length]].map(([k,v])=><div className="um-admin-profile-stat" key={String(k)}><b>{v}</b><span>{k}</span></div>)}</div>
- <div className="um-admin-profile-content-grid"><article className="um-admin-profile-content-card"><h4>Saved vehicles <span>{accountData.saved.length}</span></h4>{accountData.saved.length?accountData.saved.map((x:any)=><div key={x.id} className="um-admin-profile-list-item"><b>{x.vehicle_title}</b><p>{x.stock_id||'No stock ID'} · {new Date(x.created_at).toLocaleString()}</p>{x.vehicle_url&&<a href={x.vehicle_url} target="_blank" rel="noreferrer">Open listing ↗</a>}</div>):<p className="um-admin-profile-empty">No saved vehicles.</p>}</article>
- <article className="um-admin-profile-content-card"><h4>Enquiries <span>{accountData.enquiries.length}</span></h4>{accountData.enquiries.length?accountData.enquiries.map((x:any)=><div key={x.id} className="um-admin-profile-list-item"><div className="um-admin-profile-item-heading"><b>{x.vehicle_title}</b><span>{x.status}</span></div><p>{x.message}</p><small>{x.stock_id||'General enquiry'} · {new Date(x.created_at).toLocaleString()}</small></div>):<p className="um-admin-profile-empty">No enquiries.</p>}</article>
- <article className="um-admin-profile-content-card um-admin-profile-card-wide"><h4>Purchases & shipping <span>{accountData.purchases.length}</span></h4>{accountData.purchases.length?accountData.purchases.map((x:any)=><div key={x.id} className="um-admin-profile-list-item"><b>{x.vehicle_title}</b><p>{x.purchase_reference} · {x.purchase_status} · {x.shipping_status}</p><small>{x.stock_id||'—'} · {x.shipping_notes||'No shipping notes'}</small>{(x.shipping_events||[]).map((ev:any)=><small key={ev.id} className="um-admin-profile-event">{ev.status} · {ev.details} · {new Date(ev.occurred_at).toLocaleString()}</small>)}</div>):<p className="um-admin-profile-empty">No purchases.</p>}</article></div></>:<article className="um-admin-profile-content-card um-admin-profile-dealer-card"><div className="um-admin-profile-section-title"><div><span>02 / DEALER ACTIVITY</span><h4>Dealer submissions</h4></div><small>{accountData.submissions.length} records</small></div>{accountData.submissions.length?accountData.submissions.map((x:any)=><div key={x.id} className="um-admin-profile-list-item"><div className="um-admin-profile-item-heading"><b>{x.title}</b><span>{x.status}</span></div><p>{x.vehicle_type} · {x.stock_id||'No stock ID'} · {new Date(x.created_at).toLocaleString()}</p><pre>{JSON.stringify(x.listing_data,null,2)}</pre></div>):<p className="um-admin-profile-empty">No stock submissions.</p>}</article>}
- <article className="um-admin-profile-content-card um-admin-profile-documents"><h4>Private documents <span>{accountData.documents.length}</span></h4>{accountData.documents.length?accountData.documents.map((x:any)=><div key={x.id} className="um-admin-profile-document"><div><b>{x.original_filename}</b><small>{x.document_type} · {new Date(x.created_at).toLocaleString()}</small></div><button type="button" onClick={()=>void openDocument(x.storage_path)}>Open securely ↗</button></div>):<p className="um-admin-profile-empty">No uploaded documents.</p>}</article>
- </section>}
+ {activeAccount && accountData ? (
+  <section className="um-admin-profile-panel" aria-label="Temporary account profile">
+   <div className="um-admin-profile-heading">
+    <div className="um-admin-profile-identity">
+     <span className="um-admin-profile-avatar">{String(activeAccount.full_name || activeAccount.dealer_business_name || activeAccount.username || 'U').trim().charAt(0).toUpperCase()}</span>
+     <div>
+      <span className="um-admin-profile-eyebrow"><i /> TEMPORARY ADMIN PROFILE · ACTIVE SESSION ONLY</span>
+      <h3>{activeAccount.full_name || activeAccount.dealer_business_name || activeAccount.username}</h3>
+      <p>@{activeAccount.username} <span>·</span> <b>{activeAccount.role}</b></p>
+     </div>
+    </div>
+    <button type="button" onClick={closeAccount} className="um-admin-profile-close" aria-label="Close temporary account profile"><span aria-hidden="true">×</span> Close profile</button>
+   </div>
+   <div className="um-admin-profile-section-title"><div><span>01 / ACCOUNT INFORMATION</span><h4>Profile details</h4></div><small>Private account data</small></div>
+   <div className="um-admin-profile-details">
+    {[
+     ['Email', activeAccount.email], ['Phone', activeAccount.phone], ['WhatsApp', activeAccount.whatsapp],
+     ['Country', activeAccount.country], ['City', activeAccount.city], ['Address', activeAccount.address],
+     ['Preferred contact', activeAccount.preferred_contact], ['Joined', activeAccount.created_at ? new Date(activeAccount.created_at).toLocaleString() : 'Not provided'],
+     ...(activeAccount.role === 'dealer' ? [
+      ['Business', activeAccount.dealer_business_name], ['Owner', activeAccount.dealer_owner_name],
+      ['Website', activeAccount.dealer_website], ['Registration', activeAccount.dealer_registration_number],
+      ['Verification', activeAccount.dealer_verification_status]
+     ] : [])
+    ].map(([label, value]) => (
+     <div className="um-admin-profile-detail" key={String(label)}>
+      <small>{label}</small><b>{value || 'Not provided'}</b>
+     </div>
+    ))}
+   </div>
+   {activeAccount.role === 'customer' && (
+    <>
+     <div className="um-admin-profile-section-title"><div><span>02 / CUSTOMER ACTIVITY</span><h4>Account activity</h4></div></div>
+     <div className="um-admin-profile-stats">
+      {[
+       ['Saved vehicles', accountData.saved.length],
+       ['Enquiries', accountData.enquiries.length],
+       ['Completed enquiries', accountData.enquiries.filter((item: any) => item.status === 'closed').length],
+       ['Purchases', accountData.purchases.length]
+      ].map(([label, value]) => <div className="um-admin-profile-stat" key={String(label)}><b>{value}</b><span>{label}</span></div>)}
+     </div>
+     <div className="um-admin-profile-content-grid">
+      <article className="um-admin-profile-content-card">
+       <h4>Saved vehicles <span>{accountData.saved.length}</span></h4>
+       {accountData.saved.length ? accountData.saved.map((item: any) => (
+        <div key={item.id} className="um-admin-profile-list-item">
+         <b>{item.vehicle_title}</b><p>{item.stock_id || 'No stock ID'} · {new Date(item.created_at).toLocaleString()}</p>
+         {item.vehicle_url && <a href={item.vehicle_url} target="_blank" rel="noreferrer">Open listing ↗</a>}
+        </div>
+       )) : <p className="um-admin-profile-empty">No saved vehicles.</p>}
+      </article>
+      <article className="um-admin-profile-content-card">
+       <h4>Enquiries <span>{accountData.enquiries.length}</span></h4>
+       {accountData.enquiries.length ? accountData.enquiries.map((item: any) => (
+        <div key={item.id} className="um-admin-profile-list-item">
+         <div className="um-admin-profile-item-heading"><b>{item.vehicle_title}</b><span>{item.status}</span></div>
+         <p>{item.message}</p><small>{item.stock_id || 'General enquiry'} · {new Date(item.created_at).toLocaleString()}</small>
+        </div>
+       )) : <p className="um-admin-profile-empty">No enquiries.</p>}
+      </article>
+      <article className="um-admin-profile-content-card um-admin-profile-card-wide">
+       <h4>Purchases & shipping <span>{accountData.purchases.length}</span></h4>
+       {accountData.purchases.length ? accountData.purchases.map((item: any) => (
+        <div key={item.id} className="um-admin-profile-list-item">
+         <b>{item.vehicle_title}</b><p>{item.purchase_reference} · {item.purchase_status} · {item.shipping_status}</p>
+         <small>{item.stock_id || '—'} · {item.shipping_notes || 'No shipping notes'}</small>
+         {(item.shipping_events || []).map((event: any) => <small key={event.id} className="um-admin-profile-event">{event.status} · {event.details} · {new Date(event.occurred_at).toLocaleString()}</small>)}
+        </div>
+       )) : <p className="um-admin-profile-empty">No purchases.</p>}
+      </article>
+     </div>
+    </>
+   )}
+   {activeAccount.role === 'dealer' && (
+    <article className="um-admin-profile-content-card um-admin-profile-dealer-card">
+     <div className="um-admin-profile-section-title"><div><span>02 / DEALER ACTIVITY</span><h4>Dealer submissions</h4></div><small>{accountData.submissions.length} records</small></div>
+     {accountData.submissions.length ? accountData.submissions.map((item: any) => (
+      <div key={item.id} className="um-admin-profile-list-item">
+       <div className="um-admin-profile-item-heading"><b>{item.title}</b><span>{item.status}</span></div>
+       <p>{item.vehicle_type} · {item.stock_id || 'No stock ID'} · {new Date(item.created_at).toLocaleString()}</p>
+       <pre>{JSON.stringify(item.listing_data, null, 2)}</pre>
+      </div>
+     )) : <p className="um-admin-profile-empty">No stock submissions.</p>}
+    </article>
+   )}
+   <article className="um-admin-profile-content-card um-admin-profile-documents">
+    <h4>Private documents <span>{accountData.documents.length}</span></h4>
+    {accountData.documents.length ? accountData.documents.map((item: any) => (
+     <div key={item.id} className="um-admin-profile-document">
+      <div><b>{item.original_filename}</b><small>{item.document_type} · {new Date(item.created_at).toLocaleString()}</small></div>
+      <button type="button" onClick={() => void openDocument(item.storage_path)}>Open securely ↗</button>
+     </div>
+    )) : <p className="um-admin-profile-empty">No uploaded documents.</p>}
+   </article>
+  </section>
+ ) : null}
  <section className="um-admin-card um-admin-wide"><div className="um-admin-card-head"><div><span className="um-admin-section-note">SECURITY & AUDIT</span><h2>Recent admin activity</h2><p>A record of administrator changes and actions.</p></div><span className="um-admin-count">{audit.length}</span></div>{audit.length===0?<p className="text-sm text-slate-500">No recorded admin actions yet.</p>:<div className="space-y-3">{audit.map(a=><div key={a.id} className="um-admin-audit"><strong>{a.action.replaceAll('_',' ')}</strong><p className="text-xs text-slate-500">{a.entity_type} · {a.entity_id} · {new Date(a.created_at).toLocaleString()}</p><pre className="mt-1 whitespace-pre-wrap break-words text-xs text-slate-600">{JSON.stringify(a.details)}</pre></div>)}</div>}</section>
  <section id="document-vault" className="um-admin-card um-admin-wide"><div className="um-admin-card-head"><div><span className="um-admin-section-note">SECURE FILE VAULT</span><h2>Private customer / dealer documents</h2><p>Private files are opened through temporary five-minute signed links.</p></div><span className="um-admin-count">{docs.length}</span></div>{docs.length===0?<p className="text-sm text-slate-500">No uploaded documents.</p>:docs.map(d=><div key={d.id} className="border-t py-3 text-sm"><strong>{d.original_filename}</strong><p className="text-xs text-slate-500">{d.document_type} · owner {d.owner_id} · {new Date(d.created_at).toLocaleString()}</p><button onClick={()=>openDocument(d.storage_path)} className="mt-2 rounded-lg border px-3 py-1 text-xs font-bold">Open securely (5 min)</button></div>)}</section>
  {message&&<p role="status" className="um-admin-feedback"><span aria-hidden="true">●</span>{message}</p>}</div></main>;
