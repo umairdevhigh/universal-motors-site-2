@@ -29,48 +29,50 @@ export async function PATCH(req: Request) {
   if (typeof body.status !== 'string' || !LEAD_STATUSES.includes(body.status as LeadStatus)) {
     return NextResponse.json({ ok: false, error: 'invalid_update' }, { status: 422 });
   }
+
   const status = body.status as LeadStatus;
+  const portalId = typeof body.portalEnquiryId === 'string'
+    ? body.portalEnquiryId
+    : typeof body.pathname === 'string'
+      ? body.pathname.match(/^admin\\/leads\\/portal-([a-f0-9-]{36})\\.json$/i)?.[1]
+      : undefined;
+  const pathname = typeof body.pathname === 'string'
+    ? body.pathname
+    : portalId ? 'admin/leads/portal-' + portalId + '.json' : undefined;
+
+  if (!pathname) return NextResponse.json({ ok: false, error: 'A valid enquiry reference is required.' }, { status: 400 });
+
   try {
-    const { createClient } = await import('@supabase/supabase-js');
-    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-    if (!url || !serviceKey) throw new Error('Supabase server credentials are not configured; status sync was not completed.');
-    const supabase = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
-    const portalRows = await supabase.from('customer_enquiries').select('id,customer_id,stock_id,message,created_at');
-    if (portalRows.error) throw new Error('Could not load matching Portal enquiry: ' + portalRows.error.message);
+    // Read the exact Blob record first. Portal-originated records use the
+    // Supabase enquiry UUID in their deterministic pathname; no fuzzy matching
+    // or table-wide SELECT is necessary.
     const leads = await readEnquiries();
-    let targetLead = typeof body.pathname === 'string' ? leads.find((item) => item.pathname === body.pathname) : undefined;
-    let targetPortal = typeof body.portalEnquiryId === 'string' ? (portalRows.data || []).find((item) => item.id === body.portalEnquiryId) : undefined;
-    if (typeof body.pathname === 'string' && !targetLead) throw new Error('Lead not found.');
-    if (typeof body.portalEnquiryId === 'string' && !targetPortal) throw new Error('Portal enquiry not found.');
-    const source = targetLead || (targetPortal && {
-      customerId: targetPortal.customer_id, vehicle: '', stockId: targetPortal.stock_id || '',
-      message: targetPortal.message || '', receivedAt: targetPortal.created_at
-    });
-    if (!source) throw new Error('A valid enquiry reference is required.');
-    const candidates = (portalRows.data || []).filter((item) =>
-      (!source.customerId || item.customer_id === source.customerId) &&
-      String(item.stock_id || '') === String(targetLead?.vehicle ? targetLead.vehicle === 'General enquiry' ? '' : targetLead.vehicle : targetPortal?.stock_id || '') &&
-      String(item.message || '').trim() === String(source.message || '').trim()
-    );
-    const matchedPortal = targetPortal || candidates.sort((x, y) =>
-      Math.abs(Date.parse(x.created_at) - Date.parse(source.receivedAt)) -
-      Math.abs(Date.parse(y.created_at) - Date.parse(source.receivedAt))
-    )[0];
-    if (!matchedPortal) throw new Error('The matching Portal enquiry could not be identified safely. No status was changed.');
-    const matchedLead = targetLead || leads.filter((item) =>
-      (!matchedPortal.customer_id || item.customerId === matchedPortal.customer_id) &&
-      String(item.message || '').trim() === String(matchedPortal.message || '').trim() &&
-      String(item.vehicle || '') === (matchedPortal.stock_id || 'General enquiry')
-    ).sort((x, y) =>
-      Math.abs(Date.parse(x.receivedAt) - Date.parse(matchedPortal.created_at)) -
-      Math.abs(Date.parse(y.receivedAt) - Date.parse(matchedPortal.created_at))
-    )[0];
-    if (!matchedLead) throw new Error('The matching Main Admin lead could not be identified safely. No status was changed.');
-    const updatedLead = await updateEnquiryStatus(matchedLead.pathname, status);
-    const portalUpdate = await supabase.from('customer_enquiries').update({ status, updated_at: new Date().toISOString() }).eq('id', matchedPortal.id);
-    if (portalUpdate.error) throw new Error('Main Admin status was saved, but Portal status sync failed: ' + portalUpdate.error.message);
-    return NextResponse.json({ ok: true, lead: updatedLead, portalEnquiryId: matchedPortal.id, status }, { headers: { 'cache-control': 'no-store' } });
+    const lead = leads.find((item) => item.pathname === pathname);
+    if (!lead) throw new Error('Lead not found.');
+
+    if (portalId) {
+      const { createClient } = await import('@supabase/supabase-js');
+      const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+      const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+      if (!url || !serviceKey) throw new Error('Supabase server credentials are not configured; status sync was not completed.');
+      const supabase = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+      const portalUpdate = await supabase
+        .from('customer_enquiries')
+        .update({ status, updated_at: new Date().toISOString() })
+        .eq('id', portalId);
+      if (portalUpdate.error) throw new Error('Portal status update failed: ' + portalUpdate.error.message);
+      try {
+        const updatedLead = await updateEnquiryStatus(pathname, status);
+        return NextResponse.json({ ok: true, lead: updatedLead, portalEnquiryId: portalId, status }, { headers: { 'cache-control': 'no-store' } });
+      } catch (blobError) {
+        // Best-effort compensation keeps both stores aligned if Blob writing fails.
+        await supabase.from('customer_enquiries').update({ status: lead.status, updated_at: new Date().toISOString() }).eq('id', portalId);
+        throw new Error('Portal update was rolled back because Main Admin storage failed: ' + (blobError instanceof Error ? blobError.message : 'storage error'));
+      }
+    }
+
+    const updatedLead = await updateEnquiryStatus(pathname, status);
+    return NextResponse.json({ ok: true, lead: updatedLead, status }, { headers: { 'cache-control': 'no-store' } });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'update_failed';
     return NextResponse.json({ ok: false, error: message }, { status: message.includes('not found') ? 404 : 400 });
