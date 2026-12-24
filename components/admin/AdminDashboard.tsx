@@ -133,7 +133,7 @@ export default function AdminDashboard({ inventory, initialLeads, storageError }
       <div className="admx-actions">
         <a className="admx-btn admx-btn--light" href="/" target="_blank" rel="noreferrer">View website ↗</a>
         <a className="admx-btn admx-btn--light" href="/admin/seo/">SEO dashboard</a>
-        <a className="admx-btn admx-btn--light" href="/admin/portal/#account-directory">Accounts directory</a>
+        <a className="admx-btn admx-btn--light" href="/admin/portal/">Accounts directory</a>
         <form method="post" action="/api/admin/logout"><button className="admx-btn admx-btn--dark" type="submit">Log out</button></form>
       </div>
     </header>
