@@ -2229,3 +2229,52 @@ strong, b { font-weight: 600; }
 .um-admin-purchase-form>button{grid-column:1/-1;justify-self:start;display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:44px;padding:11px 18px;border-radius:9px;font-size:11px;font-weight:850;transition:transform .16s ease,box-shadow .16s ease}
 .um-admin-purchase-form>button:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(37,37,78,.13)}
 @media(max-width:640px){.um-admin-purchase-form{grid-template-columns:minmax(0,1fr);gap:15px!important}.um-admin-purchase-form>button{grid-column:auto;width:100%}}
+
+
+/* Accounts directory — align its hierarchy, controls and data table with the main Admin workspace. */
+.um-admin-directory{overflow:hidden}
+.um-admin-directory .um-admin-card-head{align-items:flex-start;gap:18px;margin-bottom:22px}
+.um-admin-directory .um-admin-card-head>div{max-width:760px}
+.um-admin-directory .um-admin-card-head h2{margin:7px 0 8px;color:#25254e;font-size:clamp(20px,2vw,24px);font-weight:850;letter-spacing:-.045em;line-height:1.2}
+.um-admin-directory .um-admin-card-head p{max-width:690px;color:#68758b;font-size:12px;line-height:1.75}
+.um-admin-directory .um-admin-count{flex:none;padding:8px 12px;border:1px solid #e4e8f0;border-radius:9px;background:#f7f8fc;color:#25254e;font-size:11px;font-weight:850}
+.um-admin-directory-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;gap:14px;margin:0 0 18px;padding:15px;border:1px solid #e8ecf3;border-radius:12px;background:linear-gradient(135deg,#fafbfe,#f5f8fc)}
+.um-admin-directory-search{display:flex;align-items:center;gap:12px;min-width:0;min-height:48px;padding:0 14px;border:1px solid #dfe5ef;border-radius:9px;background:#fff;box-shadow:0 2px 5px rgba(37,37,78,.025);transition:border-color .16s,box-shadow .16s}
+.um-admin-directory-search:focus-within{border-color:#8585b2;box-shadow:0 0 0 3px rgba(37,37,78,.08)}
+.um-admin-directory-search>span{flex:none;color:#7d879a;font-size:23px;line-height:1}
+.um-admin-directory-search input{width:100%;min-width:0;height:46px;border:0;outline:0;background:transparent;color:#25254e;font:600 12px var(--font)}
+.um-admin-directory-search input::placeholder{color:#98a1b0;font-weight:500}
+.um-admin-directory-execute{display:inline-flex;align-items:center;justify-content:center;gap:14px;min-width:174px;min-height:48px;padding:11px 17px;border:1px solid #e2a30d;border-radius:9px;background:#fab619;color:#25254e;font:850 11px var(--font);box-shadow:0 5px 12px rgba(250,182,25,.16);cursor:pointer;transition:transform .16s,box-shadow .16s,filter .16s}
+.um-admin-directory-execute:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 9px 18px rgba(250,182,25,.24);filter:saturate(1.04)}
+.um-admin-directory-execute:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+.um-admin-directory-execute>span:last-child{font-size:16px}
+.um-admin-spinner{width:13px;height:13px;border:2px solid rgba(37,37,78,.25);border-top-color:#25254e;border-radius:50%;animation:um-admin-spin .7s linear infinite}
+@keyframes um-admin-spin{to{transform:rotate(360deg)}}
+.um-admin-directory-summary{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:0 2px;color:#718096;font-size:9px}
+.um-admin-directory-summary>span{color:#17a650;font-size:9px;font-weight:900;letter-spacing:.13em}
+.um-admin-directory-summary>b{color:#25254e;font-size:10px;font-weight:850}
+.um-admin-directory-summary>small{margin-left:auto;color:#929bad;font-size:9px}
+.um-admin-directory-table-wrap{overflow-x:auto;border:1px solid #e6eaf1;border-radius:12px;background:#fff;box-shadow:0 4px 14px rgba(37,37,78,.035)}
+.um-admin-directory-table{width:100%;min-width:780px;border-collapse:separate;border-spacing:0;font-size:12px}
+.um-admin-directory-table thead th{height:43px;padding:11px 15px;border-bottom:1px solid #e7ebf2;background:#f7f8fb;color:#778297;text-align:left;font-size:9px;font-weight:900;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap}
+.um-admin-directory-table thead th:first-child{padding-left:18px}
+.um-admin-directory-table tbody tr{background:#fff;transition:background .15s ease}
+.um-admin-directory-table tbody tr+tr td{border-top:1px solid #edf0f5}
+.um-admin-directory-table tbody tr:hover{background:#f9faff}
+.um-admin-directory-table tbody td{padding:15px 15px;vertical-align:middle;color:#334155;font-size:11px;line-height:1.55}
+.um-admin-directory-table tbody td:first-child{padding-left:18px}
+.um-admin-account-username{display:block;color:#25254e;font-size:12px;font-weight:900;white-space:nowrap}
+.um-admin-account-sub{display:block;margin-top:4px;color:#8a95a7;font-size:9px;font-weight:550;line-height:1.5}
+.um-admin-account-name{display:block;color:#27334a;font-size:11px;font-weight:800}
+.um-admin-account-email{display:block;max-width:240px;overflow-wrap:anywhere;color:#3e4b62;font-size:10px;font-weight:650}
+.um-admin-account-country{color:#58657a;font-size:10px}
+.um-admin-role-pill{display:inline-flex;align-items:center;min-height:23px;padding:4px 9px;border:1px solid #e1e6ef;border-radius:999px;font-size:9px;font-weight:850;line-height:1;text-transform:capitalize;white-space:nowrap}
+.um-admin-role-pill.is-customer{border-color:#dce8fb;background:#f0f6ff;color:#315c9b}
+.um-admin-role-pill.is-dealer{border-color:#d7eee2;background:#effaf4;color:#167447}
+.um-admin-account-status{display:block;margin-top:6px;color:#8b95a5;font-size:9px;font-weight:650;text-transform:capitalize}
+.um-admin-directory-row-action{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:34px;padding:7px 11px;border:1px solid #dfe4ee;border-radius:8px;background:#fff;color:#25254e;font:800 10px var(--font);white-space:nowrap;cursor:pointer;transition:all .16s ease}
+.um-admin-directory-row-action:hover{transform:translateY(-1px);border-color:#25254e;background:#25254e;color:#fff;box-shadow:0 5px 12px rgba(37,37,78,.13)}
+.um-admin-directory-row-action span{color:#d49a0b;font-size:13px}
+.um-admin-directory-row-action:hover span{color:#fab619}
+@media(max-width:720px){.um-admin-directory-tools{grid-template-columns:minmax(0,1fr);gap:10px;padding:12px}.um-admin-directory-execute{width:100%}.um-admin-directory-summary{flex-wrap:wrap;row-gap:5px}.um-admin-directory-summary>small{width:100%;margin-left:0}.um-admin-directory .um-admin-card-head{gap:10px}}
+@media(prefers-reduced-motion:reduce){.um-admin-spinner{animation:none}}
