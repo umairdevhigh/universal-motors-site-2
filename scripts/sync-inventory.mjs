@@ -27,7 +27,7 @@ for (const sitemapPath of ["/sitemap.xml", "/sitemap_index.xml", "/sitemap-index
 const sitemapRefs = [...new Set(sitemapDocuments.flatMap((doc) =>
   [...doc.text.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => {
     try { return new URL(m[1].trim(), doc.url).href; } catch { return ""; }
-  }).filter((url) => /sitemap/i.test(new URL(url).pathname) && !url.endsWith("/sitemap.xml") && !url.endsWith("/sitemap_index.xml") && !url.endsWith("/sitemap-index.xml"))
+  }).filter((url) => url && /sitemap/i.test(new URL(url).pathname) && !url.endsWith("/sitemap.xml") && !url.endsWith("/sitemap_index.xml") && !url.endsWith("/sitemap-index.xml"))
 ))];
 for (let i = 0; i < sitemapRefs.length; i += 4) {
   const batch = await Promise.allSettled(sitemapRefs.slice(i, i + 4).map(async (url) => {
@@ -271,12 +271,12 @@ let unique = [...new Map(records.map((r) => [r.stockId, r])).values()];
 // A transient upstream failure must not wipe vehicles from the last good snapshot.
 // Keep older records only when this run was demonstrably incomplete; fresh records win by stock ID.
 const previousSource = await readFile(new URL("../data/current-inventory.generated.ts", import.meta.url), "utf8").catch(() => "");
-const previousMatch = previousSource.match(/export const CURRENT_INVENTORY: Vehicle\\[\\] = ([\\s\\S]*);\\s*$/);
+const previousMatch = previousSource.match(/export const CURRENT_INVENTORY: Vehicle\[\] = ([\s\S]*);\s*$/);
 let previousRecords = [];
 if (previousMatch) {
   try { previousRecords = JSON.parse(previousMatch[1]); } catch { previousRecords = []; }
 }
-const sourceIncomplete = categoryFailures > 0 || failed.length > 0 || sitemapDocuments.length === 0;
+const sourceIncomplete = categoryFailures > 0 || failed.length > 0 || sitemapDocuments.length === 0 || sitemapLinks.length === 0;
 if (sourceIncomplete && previousRecords.length) {
   const currentIds = new Set(unique.map((item) => item.stockId));
   const retained = previousRecords.filter((item) => !currentIds.has(item.stockId));
