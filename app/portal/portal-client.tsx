@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import type { Session } from '@supabase/supabase-js';
 import { portalSupabase, usernameIdentity } from '@/lib/portalSupabase';
+import { VEHICLES } from '@/data/vehicles';
+import { BRANDS } from '@/data/taxonomy';
 
 type Profile = {
   id: string; role: 'customer'|'dealer'|'admin'; username: string; full_name: string; email: string;
@@ -18,6 +20,32 @@ const blank: Partial<Profile> = {
 const inputClass = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-[#FAB619] focus:ring-2 focus:ring-[#FAB619]/30';
 const labelClass = 'mb-1 block text-sm font-semibold text-slate-700';
 const cardClass = 'rounded-2xl border border-slate-200 bg-white p-5 shadow-sm';
+
+const STOCK_COUNTRY_OPTIONS = [
+  ['china','China'],['germany','Germany'],['japan','Japan'],['singapore','Singapore'],
+  ['south-korea','South Korea'],['thailand','Thailand'],['uae','United Arab Emirates'],
+  ['uk','United Kingdom'],['usa','United States']
+] as const;
+const LOADING_PORTS: Record<string,string[]> = {
+  china:['Shanghai','Ningbo','Shenzhen','Guangzhou','Qingdao','Tianjin','Xiamen'],
+  germany:['Bremerhaven','Hamburg'],
+  japan:['Yokohama','Nagoya','Osaka','Kobe','Kawasaki','Moji','Hakata'],
+  singapore:['Port of Singapore'],
+  'south-korea':['Busan','Incheon','Pyeongtaek-Dangjin','Ulsan'],
+  thailand:['Laem Chabang','Bangkok'],
+  uae:['Jebel Ali','Khalifa Port'],
+  uk:['Southampton','Felixstowe','London Gateway','Liverpool','Bristol'],
+  usa:['Los Angeles','Long Beach','New York / New Jersey','Houston','Savannah','Baltimore','Tacoma']
+};
+const cleanPlainText = (value:string) => value
+  .replace(/<[^>]*>/g,'')
+  .replace(/[<>]/g,'')
+  .replace(/[\u{1F000}-\u{1FAFF}\u{1F1E6}-\u{1F1FF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}\u{20E3}]/gu,'')
+  .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'')
+  .replace(/\r\n?/g,'\n')
+  .slice(0,12000);
+const displayMake = (make:string) => BRANDS[make]?.name || make.split('-').map(x=>x.charAt(0).toUpperCase()+x.slice(1)).join(' ');
+
 
 export default function PortalClient() {
   const supabase = portalSupabase();
@@ -49,6 +77,10 @@ export default function PortalClient() {
   const [busy,setBusy] = useState(false);
   const [activeSection,setActiveSection] = useState('overview');
   const [listing,setListing] = useState({title:'',vehicle_type:'cars',stock_id:'',description:'',make:'',model:'',year:'',mileage:'',price:'',country:'',port:'',specifications:''});
+  const descriptionRef = useRef<HTMLTextAreaElement|null>(null);
+  const makeOptions = useMemo(() => Array.from(new Set(VEHICLES.filter(v=>v.type===listing.vehicle_type).map(v=>v.brand))).sort(),[listing.vehicle_type]);
+  const modelOptions = useMemo(() => Array.from(new Map(VEHICLES.filter(v=>v.type===listing.vehicle_type&&v.brand===listing.make).map(v=>[v.model,v.modelName])).entries()).map(([value,label])=>({value,label})).sort((a,b)=>a.label.localeCompare(b.label)),[listing.vehicle_type,listing.make]);
+  const yearOptions = useMemo(() => Array.from({length:new Date().getFullYear()-1989},(_,i)=>String(new Date().getFullYear()-i)),[]);
   const accountLoadSequence = useRef(0);
 
   useEffect(() => {
@@ -383,15 +415,39 @@ export default function PortalClient() {
     setBusy(false);
   }
 
+  function applyDescriptionFormat(kind:'heading'|'bullet'|'number'|'divider') {
+    const element=descriptionRef.current;
+    const current=listing.specifications;
+    const start=element?.selectionStart ?? current.length;
+    const end=element?.selectionEnd ?? current.length;
+    const selected=current.slice(start,end) || (kind==='heading'?'SECTION TITLE':'Specification detail');
+    let replacement='';
+    if(kind==='heading') replacement=selected.toUpperCase();
+    if(kind==='bullet') replacement=selected.split('\n').map(line=>line.trim()?'• '+line.trim():'').join('\n');
+    if(kind==='number') replacement=selected.split('\n').map((line,index)=>line.trim()?(index+1)+'. '+line.trim():'').join('\n');
+    if(kind==='divider') replacement='\n------------------------------\n';
+    const next=cleanPlainText(current.slice(0,start)+replacement+current.slice(end));
+    setListing(previous=>({...previous,description:next,specifications:next}));
+    requestAnimationFrame(()=>{if(element){element.focus();const position=Math.min(start+replacement.length,next.length);element.setSelectionRange(position,position);}});
+  }
+
   async function submitListing(e:React.FormEvent) {
-    e.preventDefault(); if (!supabase || !profile) return; setBusy(true); setMessage('');
+    e.preventDefault(); if (!supabase || !profile || busy) return;
+    setBusy(true); setMessage('');
+    const description=cleanPlainText(listing.specifications).trim();
+    const payload={...listing,stock_id:null,description,specifications:description,
+      mileage:listing.mileage.replace(/[^\d,]/g,''),price:listing.price.replace(/[^\d,]/g,''),
+      submitted_fields_complete:!!(listing.title.trim()&&listing.make&&listing.model&&listing.year&&listing.mileage&&listing.price&&listing.country&&listing.port)};
     const {error} = await supabase.from('dealer_submissions').insert({
-      dealer_id:profile.id,title:listing.title,vehicle_type:listing.vehicle_type,status:'draft',
-      stock_id:listing.stock_id || null,
-      listing_data:{...listing, submitted_fields_complete:!!(listing.title && listing.make && listing.model && listing.year && listing.country)}
+      dealer_id:profile.id,title:listing.title.trim(),vehicle_type:listing.vehicle_type,status:'draft',
+      stock_id:null,listing_data:payload
     });
-    if (error) setMessage(error.message);
-    else {setMessage('Listing saved as a draft. Review it and submit it for admin approval from your submissions list.');await loadAccount(session!);}
+    if (error) setMessage('Draft could not be saved: '+error.message);
+    else {
+      setMessage('Listing draft saved. Its Stock ID will be assigned by Universal Motors administration.');
+      setListing({title:'',vehicle_type:'cars',stock_id:'',description:'',make:'',model:'',year:'',mileage:'',price:'',country:'',port:'',specifications:''});
+      if(session) await loadAccount(session);
+    }
     setBusy(false);
   }
 
@@ -556,7 +612,52 @@ export default function PortalClient() {
       <div className={cardClass}><h2 className="mb-3 text-lg font-bold text-[#25254E]">Send a vehicle enquiry</h2><form onSubmit={createEnquiry} className="grid gap-3"><input required className={inputClass} placeholder="Vehicle title" value={enquiryDraft.vehicle_title} onChange={e=>setEnquiryDraft({...enquiryDraft,vehicle_title:e.target.value})}/><input className={inputClass} placeholder="Stock ID (optional)" value={enquiryDraft.stock_id} onChange={e=>setEnquiryDraft({...enquiryDraft,stock_id:e.target.value})}/><textarea className={inputClass} rows={4} placeholder="Your question or requirements" value={enquiryDraft.message} onChange={e=>setEnquiryDraft({...enquiryDraft,message:e.target.value})}/><button disabled={busy} className="rounded-lg bg-[#FAB619] px-4 py-3 text-sm font-extrabold text-[#25254E]">Submit enquiry</button></form></div>
     </section></div>}
 {activeSection==='documents' && <div className="portal-view-single"><section className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><h2 className="mb-3 text-lg font-bold text-[#25254E]">Private documents</h2><p className="mb-3 text-sm text-slate-600">Upload verification or supporting documents. Files are stored in a private bucket and are not publicly accessible.</p><div className="flex flex-wrap items-center gap-3"><select id="portal-doc-type" className={inputClass}><option value="other">Other supporting document</option><option value="dealer_registration">Dealer registration</option><option value="ownership_proof">Proof of ownership</option><option value="authority_to_sell">Authority to sell</option><option value="inspection_report">Inspection report</option><option value="purchase_document">Purchase document</option></select><input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" disabled={busy} onChange={e=>{const f=e.target.files?.[0];if(f)void uploadDocument(f,(document.getElementById('portal-doc-type') as HTMLSelectElement).value);e.currentTarget.value='';}} className="text-sm"/></div>{documents.length>0&&<ul className="mt-4 space-y-2">{documents.map(d=><li key={d.id} className="flex flex-wrap items-center justify-between gap-2 border-t pt-2 text-sm"><div><strong>{d.original_filename}</strong><span className="ml-2 text-xs text-slate-500">{d.document_type.replaceAll('_',' ')}</span></div><button type="button" onClick={()=>openPrivateDocument(d.storage_path)} className="text-xs font-bold text-[#25254E] underline">Open securely</button></li>)}</ul>}</section></div>}
-{activeSection==='stock' && <div className="portal-view-single"><section className="portal-stock-view"><div className={cardClass}><h2 className="mb-4 text-xl font-bold text-[#25254E]">Submit vehicle / machinery stock</h2><form onSubmit={submitListing} className="grid gap-3 sm:grid-cols-2"><div className="sm:col-span-2"><label className={labelClass}>Listing title</label><input required className={inputClass} value={listing.title} onChange={e=>setListing({...listing,title:e.target.value})}/></div><div><label className={labelClass}>Vehicle type</label><select className={inputClass} value={listing.vehicle_type} onChange={e=>setListing({...listing,vehicle_type:e.target.value})}><option value="cars">Cars</option><option value="buses">Buses</option><option value="trucks">Trucks</option><option value="machinery">Machinery</option></select></div>{[['stock_id','Stock ID'],['make','Make'],['model','Model'],['year','Year'],['mileage','Mileage'],['price','Price'],['country','Stock country'],['port','Loading port']].map(([key,title])=><div key={key}><label className={labelClass}>{title}</label><input className={inputClass} value={(listing as any)[key]} onChange={e=>setListing({...listing,[key]:e.target.value})}/></div>)}<div className="sm:col-span-2"><label className={labelClass}>Description & specifications</label><textarea rows={4} className={inputClass} value={listing.specifications} onChange={e=>setListing({...listing,specifications:e.target.value})}/></div><button className="rounded-lg bg-[#FAB619] px-5 py-3 font-bold text-[#25254E] sm:col-span-2">Save listing draft</button></form><p className="mt-3 text-xs text-slate-500">Drafts are private. Admin approval is required before a listing can be published. Upload fields for ownership proof, authority to sell, inspection report and photos will be enabled when private storage is connected.</p></div><div className={cardClass}><h2 className="mb-4 text-xl font-bold text-[#25254E]">My stock submissions</h2>{submissions.length===0?<p className="text-sm text-slate-500">No stock submissions yet.</p>:submissions.map(s=><div key={s.id} className="border-t py-3"><div className="flex items-start justify-between gap-2"><strong>{s.title}</strong><span className="rounded-full bg-slate-100 px-2 py-1 text-xs font-bold">{s.status.replaceAll('_',' ')}</span></div>{s.admin_note&&<p className="mt-1 text-sm text-amber-700">Admin: {s.admin_note}</p>}<div className="mt-2 flex flex-wrap items-center gap-2"><select id={'doc-type-'+s.id} className={inputClass}><option value="ownership_proof">Ownership proof</option><option value="authority_to_sell">Authority to sell</option><option value="inspection_report">Inspection report</option><option value="vehicle_photo">Vehicle photo</option><option value="dealer_registration">Dealer registration</option></select><input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" disabled={busy} onChange={e=>{const f=e.target.files?.[0];if(f)void uploadDocument(f,(document.getElementById('doc-type-'+s.id) as HTMLSelectElement).value,s.id);e.currentTarget.value='';}} className="max-w-full text-xs"/></div>{['draft','changes_required'].includes(s.status)&&<button disabled={busy} onClick={()=>sendForReview(s.id)} className="mt-3 rounded-lg bg-[#25254E] px-3 py-2 text-xs font-bold text-white">Submit for review</button>}</div>)}</div></section></div>}
+{activeSection==='stock' && <div className="portal-view-single portal-stock-workspace">
+  <section className="portal-stock-view">
+    <div className="portal-stock-form-card">
+      <div className="portal-stock-form-heading">
+        <div><span className="portal-stock-kicker">DEALER INVENTORY</span><h2>Submit vehicle / machinery stock</h2><p>Complete the details below. Your draft stays private until you submit it for review.</p></div>
+        <span className="portal-stock-heading-icon" aria-hidden="true">＋</span>
+      </div>
+      <form onSubmit={submitListing} className="portal-stock-form">
+        <div className="portal-stock-field portal-stock-field-wide"><label htmlFor="dealer-listing-title">Listing title <span>Required</span></label><input id="dealer-listing-title" required maxLength={140} className={inputClass} placeholder="e.g. Toyota Hilux Revo 2022" value={listing.title} onChange={e=>setListing({...listing,title:e.target.value})}/><small>Use a clear title that identifies the vehicle or machinery.</small></div>
+        <div className="portal-stock-field"><label htmlFor="dealer-vehicle-type">Vehicle type</label><select id="dealer-vehicle-type" className={inputClass} value={listing.vehicle_type} onChange={e=>setListing({...listing,vehicle_type:e.target.value,make:'',model:''})}><option value="cars">Cars</option><option value="buses">Buses</option><option value="trucks">Trucks</option><option value="machinery">Machinery</option></select></div>
+        <div className="portal-stock-field"><label htmlFor="dealer-stock-id">Stock ID</label><input id="dealer-stock-id" className={inputClass+' portal-stock-id-readonly'} value="Assigned by Admin" readOnly aria-readonly="true"/><small>Universal Motors assigns the official Stock ID after review.</small></div>
+        <div className="portal-stock-field"><label htmlFor="dealer-make">Make</label><select id="dealer-make" className={inputClass} value={listing.make} onChange={e=>setListing({...listing,make:e.target.value,model:''})}><option value="">Select make</option>{makeOptions.map(make=><option key={make} value={make}>{displayMake(make)}</option>)}</select></div>
+        <div className="portal-stock-field"><label htmlFor="dealer-model">Model</label><select id="dealer-model" className={inputClass} value={listing.model} disabled={!listing.make} onChange={e=>setListing({...listing,model:e.target.value})}><option value="">{listing.make?'Select model':'Select a make first'}</option>{modelOptions.map(model=><option key={model.value} value={model.value}>{model.label}</option>)}</select></div>
+        <div className="portal-stock-field"><label htmlFor="dealer-year">Year</label><select id="dealer-year" className={inputClass} value={listing.year} onChange={e=>setListing({...listing,year:e.target.value})}><option value="">Select year</option>{yearOptions.map(year=><option key={year} value={year}>{year}</option>)}</select></div>
+        <div className="portal-stock-field"><label htmlFor="dealer-mileage">Mileage <span>KM</span></label><div className="portal-stock-input-unit"><input id="dealer-mileage" inputMode="numeric" autoComplete="off" className={inputClass} placeholder="e.g. 45,000" value={listing.mileage} onChange={e=>setListing({...listing,mileage:e.target.value.replace(/[^\d,]/g,'')})}/><span>km</span></div></div>
+        <div className="portal-stock-field"><label htmlFor="dealer-price">Price <span>USD</span></label><div className="portal-stock-input-unit"><span>$</span><input id="dealer-price" inputMode="numeric" autoComplete="off" className={inputClass} placeholder="e.g. 18,500" value={listing.price} onChange={e=>setListing({...listing,price:e.target.value.replace(/[^\d,]/g,'')})}/><span>USD</span></div></div>
+        <div className="portal-stock-field"><label htmlFor="dealer-country">Stock country</label><select id="dealer-country" className={inputClass} value={listing.country} onChange={e=>setListing({...listing,country:e.target.value,port:''})}><option value="">Select stock country</option>{STOCK_COUNTRY_OPTIONS.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></div>
+        <div className="portal-stock-field"><label htmlFor="dealer-port">Loading port</label><select id="dealer-port" className={inputClass} value={listing.port} disabled={!listing.country} onChange={e=>setListing({...listing,port:e.target.value})}><option value="">{listing.country?'Select loading port':'Select a stock country first'}</option>{(LOADING_PORTS[listing.country]||[]).map(port=><option key={port} value={port}>{port}</option>)}</select></div>
+        <div className="portal-stock-field portal-stock-field-wide">
+          <div className="portal-stock-description-heading"><label htmlFor="dealer-description">Description & specifications</label><span>Plain text only · Emojis and HTML are removed</span></div>
+          <div className="portal-stock-toolbar" role="group" aria-label="Plain text formatting tools">
+            <button type="button" onClick={()=>applyDescriptionFormat('heading')}>Heading</button><button type="button" onClick={()=>applyDescriptionFormat('bullet')}>• Bullets</button><button type="button" onClick={()=>applyDescriptionFormat('number')}>1. Numbered</button><button type="button" onClick={()=>applyDescriptionFormat('divider')}>— Divider</button>
+          </div>
+          <textarea ref={descriptionRef} id="dealer-description" rows={7} maxLength={12000} className={inputClass+' portal-stock-description'} placeholder="Add condition, features, engine details, trim, transmission, and other relevant information…" value={listing.specifications} onChange={e=>{const clean=cleanPlainText(e.target.value);setListing({...listing,description:clean,specifications:clean});}}/>
+          <div className="portal-stock-description-foot"><small>Formatting tools add simple text structure. HTML markup and emoji characters are not accepted.</small><span>{listing.specifications.length.toLocaleString()} / 12,000</span></div>
+        </div>
+        <div className="portal-stock-form-footer"><p><strong>Save privately first.</strong> You can review the details and submit the draft to Universal Motors administration when ready.</p><button type="submit" disabled={busy} className="portal-stock-save-button">{busy?'Saving draft…':'Save listing draft'} <span aria-hidden="true">→</span></button></div>
+      </form>
+    </div>
+    <div className="portal-stock-submissions-card">
+      <div className="portal-stock-submissions-heading"><div><span className="portal-stock-kicker">YOUR INVENTORY</span><h2>My stock submissions</h2><p>Track your saved drafts and review progress.</p></div><span className="portal-stock-submission-count">{submissions.length}</span></div>
+      {submissions.length===0?<div className="portal-stock-empty"><span aria-hidden="true">▣</span><strong>No stock submissions yet</strong><p>Your saved vehicle and machinery listings will appear here.</p></div>:<div className="portal-stock-submission-list">{submissions.map(s=>{
+        const data=s.listing_data||{};
+        const status=String(s.status||'draft').replaceAll('_',' ');
+        const stockId=s.stock_id||data.stock_id||'Assigned after review';
+        return <article key={s.id} className="portal-stock-submission">
+          <div className="portal-stock-submission-top"><div><span className="portal-stock-submission-type">{String(s.vehicle_type||'vehicle').replaceAll('_',' ')}</span><h3>{s.title||'Untitled listing'}</h3></div><span className={'portal-stock-status '+(s.status==='approved'?'is-approved':s.status==='rejected'?'is-rejected':s.status==='pending_review'?'is-pending':'is-draft')}>{status}</span></div>
+          <div className="portal-stock-submission-meta"><span><b>Stock ID</b>{stockId}</span><span><b>Vehicle</b>{[data.make&&displayMake(String(data.make)),data.model,data.year].filter(Boolean).join(' ')||'Details pending'}</span><span><b>Location</b>{[data.country,data.port].filter(Boolean).join(' · ')||'Not selected'}</span></div>
+          {s.admin_note&&<div className="portal-stock-admin-note"><b>Admin feedback</b><p>{s.admin_note}</p></div>}
+          <div className="portal-stock-document-tools"><label htmlFor={'doc-type-'+s.id}>Attach supporting document</label><div><select id={'doc-type-'+s.id} className={inputClass}><option value="ownership_proof">Ownership proof</option><option value="authority_to_sell">Authority to sell</option><option value="inspection_report">Inspection report</option><option value="vehicle_photo">Vehicle photo</option><option value="dealer_registration">Dealer registration</option></select><input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" disabled={busy} onChange={e=>{const file=e.target.files?.[0];if(file)void uploadDocument(file,(document.getElementById('doc-type-'+s.id) as HTMLSelectElement).value,s.id);e.currentTarget.value='';}}/></div></div>
+          {['draft','changes_required'].includes(s.status)&&<button disabled={busy} type="button" onClick={()=>sendForReview(s.id)} className="portal-stock-review-button">Submit for review <span aria-hidden="true">→</span></button>}
+        </article>;
+      })}</div>}
+    </div>
+  </section>
+ </div>}
 {message&&<p role="status" className="portal-feedback">{message}</p>}
 </div>
       
