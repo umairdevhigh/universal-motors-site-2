@@ -219,6 +219,7 @@ if (embeddedSamplePage) {
 }
 console.log("Inventory embedded stockCode markers found: " + embeddedMarkerCount + ".");
 let embeddedImported = 0;
+let embeddedParseFailures = 0;
 for (const sourceHtml of sourcePages) {
   for (const match of sourceHtml.matchAll(/stockCode/g)) {
   const index = match.index ?? -1;
@@ -233,7 +234,11 @@ for (const sourceHtml of sourcePages) {
   if (end <= start) continue;
   try {
     const raw = sourceHtml.slice(start, end);
-    const car = JSON.parse(JSON.parse('"' + raw + '"'));
+    let decoded = raw;
+    for (let pass = 0; pass < 3; pass++) {
+      try { decoded = JSON.parse('"' + decoded + '"'); } catch { break; }
+    }
+    const car = JSON.parse(decoded);
     const stockId = String(car.stockCode || '').trim();
     if (!/^(JP|AE|TH|SG|CN|KR|UK|US)D[CTM][0-9]{5}$/.test(stockId) || knownStockIds.has(stockId)) continue;
     const typeCode = stockId[3];
