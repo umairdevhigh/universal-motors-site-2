@@ -144,7 +144,7 @@ begin
   returning request_count, window_started_at into current_count, window_start;
 
   -- Opportunistic cleanup prevents abandoned IP buckets accumulating indefinitely.
-  if mod(abs(hashtext(p_key)), 100) = 0 then
+  if mod(abs(hashtext(p_key)::bigint), 100) = 0 then
     delete from public.api_rate_limits
     where window_started_at < now() - interval '1 day';
   end if;
