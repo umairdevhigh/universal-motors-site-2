@@ -4,6 +4,7 @@ import { createClient } from '@supabase/supabase-js';
 // fallback keeps local/preview development usable if the server-only key is absent.
 type Bucket = { count: number; resetAt: number };
 const buckets = new Map<string, Bucket>();
+let sharedClient: ReturnType<typeof createClient> | null = null;
 
 function localFallback(key: string, limit: number, windowMs: number): boolean {
   const now = Date.now();
@@ -27,8 +28,8 @@ export async function allowRequest(key: string, limit: number, windowMs: number)
     try {
       const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key));
       const hashedKey = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
-      const client = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
-      const { data, error } = await client.rpc('consume_api_rate_limit', {
+      sharedClient ||= createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+      const { data, error } = await sharedClient.rpc('consume_api_rate_limit', {
         p_key: hashedKey,
         p_limit: limit,
         p_window_seconds: Math.max(1, Math.ceil(windowMs / 1000))
@@ -43,6 +44,7 @@ export async function allowRequest(key: string, limit: number, windowMs: number)
 }
 
 export function requestIp(req: Request): string {
+  const realIp = req.headers.get('x-real-ip')?.trim();
   const forwarded = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
-  return forwarded || req.headers.get('x-real-ip') || 'unknown';
+  return realIp || forwarded || 'unknown';
 }
