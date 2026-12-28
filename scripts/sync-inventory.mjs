@@ -213,6 +213,13 @@ for (let i = 0; i < selectedHrefs.length; i += 10) {
 const embeddedStart = '{\\\"stockCode\\\":';
 const embeddedNext = '},{\\\"stockCode\\\":';
 const knownStockIds = new Set(records.map((r) => r.stockId));
+const embeddedMarkerCount = sourcePages.reduce((total, html) => total + (html.match(/stockCode/g) || []).length, 0);
+const embeddedSamplePage = sourcePages.find((html) => html.includes("stockCode"));
+if (embeddedSamplePage) {
+  const sampleIndex = embeddedSamplePage.indexOf("stockCode");
+  console.log("Inventory embedded source sample: " + embeddedSamplePage.slice(Math.max(0, sampleIndex - 100), sampleIndex + 220));
+}
+console.log("Inventory embedded stockCode markers found: " + embeddedMarkerCount + ".");
 let embeddedImported = 0;
 for (const sourceHtml of sourcePages) {
   for (const match of sourceHtml.matchAll(/stockCode/g)) {
