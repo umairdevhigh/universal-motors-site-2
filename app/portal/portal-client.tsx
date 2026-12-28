@@ -78,8 +78,8 @@ export default function PortalClient() {
   const [activeSection,setActiveSection] = useState('overview');
   const [listing,setListing] = useState({title:'',vehicle_type:'cars',stock_id:'',description:'',make:'',model:'',year:'',mileage:'',price:'',country:'',port:'',specifications:''});
   const descriptionRef = useRef<HTMLTextAreaElement|null>(null);
-  const makeOptions = useMemo(() => Array.from(new Set(VEHICLES.filter(v=>v.type===listing.vehicle_type).map(v=>v.brand))).sort(),[listing.vehicle_type]);
-  const modelOptions = useMemo(() => Array.from(new Map(VEHICLES.filter(v=>v.type===listing.vehicle_type&&v.brand===listing.make).map(v=>[v.model,v.modelName])).entries()).map(([value,label])=>({value,label})).sort((a,b)=>a.label.localeCompare(b.label)),[listing.vehicle_type,listing.make]);
+  const makeOptions = useMemo(() => Array.from(new Set(VEHICLES.map(v=>v.brand))).sort(),[]);
+  const modelOptions = useMemo(() => Array.from(new Map(VEHICLES.filter(v=>v.brand===listing.make).map(v=>[v.model,v.modelName])).entries()).map(([value,label])=>({value,label})).sort((a,b)=>a.label.localeCompare(b.label)),[listing.make]);
   const yearOptions = useMemo(() => Array.from({length:new Date().getFullYear()-1989},(_,i)=>String(new Date().getFullYear()-i)),[]);
   const accountLoadSequence = useRef(0);
 
