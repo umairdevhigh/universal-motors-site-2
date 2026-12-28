@@ -14,7 +14,7 @@ function escapeHtml(value: string) {
 }
 
 export async function POST(req: Request) {
-  if (!allowRequest(`enquiry:${requestIp(req)}`, 5, 10 * 60_000)) return NextResponse.json({ ok: false, error: 'rate_limited' }, { status: 429, headers: { 'retry-after': '600' } });
+  if (!(await allowRequest(`enquiry:${requestIp(req)}`, 5, 10 * 60_000))) return NextResponse.json({ ok: false, error: 'rate_limited' }, { status: 429, headers: { 'retry-after': '600' } });
   let b: Record<string, unknown>;
   let rawBody: string;
   try { rawBody = await req.text(); } catch { return NextResponse.json({ ok: false, error: 'bad_request' }, { status: 400 }); }
