@@ -210,8 +210,8 @@ for (let i = 0; i < selectedHrefs.length; i += 10) {
 // The homepage also embeds a larger JSON stock payload than the featured cards expose.
  // Import valid records from that payload as well; this currently surfaces additional dealer trucks
  // that have no visible "View Full Details" card link on the homepage.
-const embeddedStart = '{\\\"stockId\\\":';
-const embeddedNext = '},{\\\"stockId\\\":';
+const embeddedStart = '{\\\"stockCode\\\":';
+const embeddedNext = '},{\\\"stockCode\\\":';
 const knownStockIds = new Set(records.map((r) => r.stockId));
 let embeddedImported = 0;
 for (const sourceHtml of sourcePages) {
