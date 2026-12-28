@@ -19,7 +19,7 @@ export async function POST(req: Request) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   const service = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const password = process.env.ADMIN_PASSWORD;
+  const password = process.env.PORTAL_ADMIN_PASSWORD;
   if (!url || !anon || !service || !password || !adminConfigured()) {
     return NextResponse.json({ error: 'The secure admin bridge is not fully configured. Check the Supabase URL, anon key, legacy service_role JWT and ADMIN_PASSWORD in Vercel Production, then redeploy.' }, { status: 503, headers: { 'cache-control': 'no-store' } });
   }
