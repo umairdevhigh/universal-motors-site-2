@@ -139,8 +139,11 @@ const NEW_DEMO: Vehicle[] = [
 
 const FALLBACK_VEHICLES: Vehicle[] = [...LIVE, ...REPORT, ...DEMO, ...NEW_DEMO];
 // Demo fixtures remain available to QA code but are never counted or shown as public stock.
-// Prefer fresh, verified source inventory; retain only non-demo curated records as a build-time fallback.
-export const VEHICLES: Vehicle[] = [...new Map([...FALLBACK_VEHICLES.filter((x) => !x.demo), ...CURRENT_INVENTORY].map((x) => [x.stockId, { ...x, stockOwner: x.stockId === 'AEDC04713' ? 'dealers' as const : (x.stockOwner || 'uml') }])).values()];
+// Use the live verified feed whenever available; use curated non-demo records only as an outage fallback.
+const PUBLIC_INVENTORY: Vehicle[] = CURRENT_INVENTORY.length >= 10
+  ? CURRENT_INVENTORY
+  : FALLBACK_VEHICLES.filter((x) => !x.demo);
+export const VEHICLES: Vehicle[] = [...new Map(PUBLIC_INVENTORY.map((x) => [x.stockId, { ...x, stockOwner: x.stockId === 'AEDC04713' ? 'dealers' as const : (x.stockOwner || 'uml') }])).values()];
 
 export const byStockId = new Map(VEHICLES.map((x) => [x.stockId.toLowerCase(), x]));
 export const byLegacyId = new Map(VEHICLES.filter((x) => x.legacyId).map((x) => [x.legacyId!, x]));
