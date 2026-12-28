@@ -45,5 +45,5 @@ export async function verifyToken(token: string | undefined): Promise<string | n
   const payload = token.slice(0, i);
   if (!safeEqual(token.slice(i + 1), await hmac(payload))) return null;
   const [user, exp] = [payload.slice(0, payload.lastIndexOf('.')), Number(payload.slice(payload.lastIndexOf('.') + 1))];
-  return exp > Date.now() ? user : null;
+  return exp > Date.now() && safeEqual(user, adminUser()) ? user : null;
 }
