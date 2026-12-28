@@ -56,8 +56,15 @@ export async function POST(req: Request) {
     `<tr><th align="left" style="padding:8px 12px;color:#25254E;background:#f5f7fb">${escapeHtml(label)}</th><td style="padding:8px 12px;border-bottom:1px solid #e5e7eb">${escapeHtml(value)}</td></tr>`
   ).join('');
 
-  const [teamSent, customerSent] = await Promise.all([
-    sendTransactionalEmail({
+  const emailConfigured = Boolean(
+    process.env.BREVO_SMTP_LOGIN &&
+    process.env.BREVO_SMTP_KEY &&
+    process.env.BREVO_SMTP_FROM_EMAIL
+  );
+
+  if (emailConfigured) {
+    const [teamSent, customerSent] = await Promise.all([
+      sendTransactionalEmail({
       to: 'umair.cmtsolutions@gmail.com',
       subject: `New website enquiry — ${lead.name} (${lead.country})`,
       text: `A new enquiry was submitted on Universal Motors.\n\n${plainDetails}`,
@@ -70,8 +77,11 @@ export async function POST(req: Request) {
       html: `<div style="font-family:Arial,sans-serif;color:#25254E;line-height:1.6"><h2>Thank you for contacting Universal Motors</h2><p>Hello ${escapeHtml(lead.name)},</p><p>We have received your enquiry. Our team will review the details and get back to you.</p><p>Regards,<br/>Universal Motors Team</p></div>`
     })
   ]);
-  if (!teamSent) console.error('[enquiry] lead notification delivery failed; verify BREVO_SMTP_* settings');
-  if (!customerSent) console.error('[enquiry] customer acknowledgement delivery failed; verify BREVO_SMTP_* settings');
+    if (!teamSent) console.error('[enquiry] lead notification delivery failed');
+    if (!customerSent) console.error('[enquiry] customer acknowledgement delivery failed');
+  } else {
+    console.info('[enquiry] email notifications are disabled; enquiry storage remains active.');
+  }
 
   const hook = process.env.ENQUIRY_WEBHOOK_URL;
   if (hook) {
