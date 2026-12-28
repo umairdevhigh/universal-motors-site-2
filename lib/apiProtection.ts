@@ -25,5 +25,5 @@ export function requestIp(req: Request): string {
 
 export function hasOversizedBody(req: Request, maxBytes: number): boolean {
   const raw = req.headers.get('content-length');
-  return raw !== null && (!/^\\d+$/.test(raw) || Number(raw) > maxBytes);
+  return raw !== null && (!/^\d+$/.test(raw) || Number(raw) > maxBytes);
 }
