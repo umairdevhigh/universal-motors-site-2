@@ -78,7 +78,7 @@ export default function PortalClient() {
   const [activeSection,setActiveSection] = useState('overview');
   const [listing,setListing] = useState({title:'',vehicle_type:'cars',stock_id:'',description:'',make:'',model:'',year:'',mileage:'',price:'',country:'',port:'',specifications:'',images:[] as {path:string;name:string;previewUrl?:string}[],model_code:'',engine_size:'',engine_number:'',body_type:'',body_length:'',dimension:'',drivetrain:'',chassis_number:'',steering_type:'',fuel:'',doors:'',seats:'',colour:''});
   const descriptionRef = useRef<HTMLTextAreaElement|null>(null);
-  const makeOptions = useMemo(() => Array.from(new Set(VEHICLES.map(v=>v.brand))).sort(),[]);
+  const makeOptions = useMemo(() => Object.keys(BRANDS).sort((a,b)=>displayMake(a).localeCompare(displayMake(b))),[]);
   const modelOptions = useMemo(() => Array.from(new Map(VEHICLES.filter(v=>v.brand===listing.make && v.type===listing.vehicle_type).map(v=>[v.model,v.modelName])).entries()).map(([value,label])=>({value,label})).sort((a,b)=>a.label.localeCompare(b.label)),[listing.make,listing.vehicle_type]);
   const bodyTypeOptions = useMemo(() => Array.from(new Set(VEHICLES.filter(v=>v.brand===listing.make && v.model===listing.model && v.type===listing.vehicle_type).map(v=>v.body))).concat(BODY_TYPES.filter(body=>!VEHICLES.some(v=>v.brand===listing.make && v.model===listing.model && v.type===listing.vehicle_type && v.body===body))).sort(),[listing.make,listing.model,listing.vehicle_type]);
   const yearOptions = useMemo(() => Array.from({length:new Date().getFullYear()-1989},(_,i)=>String(new Date().getFullYear()-i)),[]);
