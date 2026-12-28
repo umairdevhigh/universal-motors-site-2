@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { VEHICLES } from '@/data/vehicles';
 import { COMPANY } from '@/lib/config';
 import { saveDirectChatTurn } from '@/lib/adminStore';
+import { allowRequest, hasOversizedBody, requestIp } from '@/lib/apiProtection';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -9,10 +10,13 @@ export const dynamic = 'force-dynamic';
 function clean(s: string) { return s.toLowerCase().replace(/[^a-z0-9\s-]/g,' ').replace(/\s+/g,' ').trim(); }
 
 export async function POST(req: NextRequest) {
+  if (hasOversizedBody(req, 4_000)) return NextResponse.json({ reply: 'Request is too large.' }, { status: 413 });
+  if (!allowRequest(`directchat:${requestIp(req)}`, 20, 60_000)) return NextResponse.json({ reply: 'Please wait a moment before sending another message.' }, { status: 429, headers: { 'retry-after': '60' } });
   try {
     const body = await req.json();
     const message = typeof body.message === 'string' ? body.message.slice(0,1000) : '';
     const conversationId = typeof body.conversationId === 'string' ? body.conversationId : '';
+    if (conversationId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(conversationId)) return NextResponse.json({ reply: 'Invalid conversation reference.' }, { status: 400 });
     if (!message.trim()) return NextResponse.json({reply:'Please enter a message.'},{status:400});
     const q = clean(message);
     const wantsHuman = /human|agent|person|sales team|speak to|call me|contact me|representative/.test(q);
