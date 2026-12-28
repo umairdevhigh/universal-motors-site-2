@@ -119,7 +119,12 @@ const discoveredDetailLinks = sourcePages.flatMap((sourceHtml) =>
     .filter(Boolean)
 );
 console.log("Universal Motors category sources fetched: " + categoryPages.length + "/" + allCategoryUrls.length + ".");
-const hrefs = [...new Set([...sitemapLinks, ...homepageLinks, ...discoveredDetailLinks, ...busDetailLinks])];
+const discoveredHrefs = [...new Set([...sitemapLinks, ...homepageLinks, ...discoveredDetailLinks, ...busDetailLinks])];
+const hrefs = [...discoveredHrefs].sort((a, b) => Number(b.split("/").pop()) - Number(a.split("/").pop()));
+// Keep build time bounded while prioritizing the newest published detail pages.
+const MAX_DETAIL_PAGES_PER_BUILD = 1600;
+const selectedHrefs = hrefs.slice(0, MAX_DETAIL_PAGES_PER_BUILD);
+console.log("Universal Motors detail pages: " + hrefs.length + " discovered; importing up to " + selectedHrefs.length + " newest pages this build.");
 if (hrefs.length < 10) {
   console.warn("Inventory sync skipped: too few published product URLs (" + hrefs.length + "). Keeping last generated snapshot.");
   process.exit(0);
@@ -192,12 +197,12 @@ async function fetchVehicle(path) {
 }
 const records = [];
 const failed = [];
-for (let i = 0; i < hrefs.length; i += 6) {
-  const batch = await Promise.allSettled(hrefs.slice(i, i + 6).map(fetchVehicle));
+for (let i = 0; i < selectedHrefs.length; i += 10) {
+  const batch = await Promise.allSettled(selectedHrefs.slice(i, i + 10).map(fetchVehicle));
   for (let j = 0; j < batch.length; j++) {
     const result = batch[j];
     if (result.status === "fulfilled") records.push(result.value);
-    else failed.push({ path: hrefs[i + j], reason: String(result.reason) });
+    else failed.push({ path: selectedHrefs[i + j], reason: String(result.reason) });
   }
 }
 // The homepage also embeds a larger JSON stock payload than the featured cards expose.
