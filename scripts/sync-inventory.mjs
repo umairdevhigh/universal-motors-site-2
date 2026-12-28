@@ -135,6 +135,7 @@ console.log("Universal Motors published sitemap: " + sitemapLinks.length + " pro
 const slug = (s) => String(s || "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const number = (v) => v == null || v === "" ? undefined : Number(v);
 const country = { Japan: "japan", "United Arab Emirates": "uae", Thailand: "thailand", China: "china", Singapore: "singapore", "South Korea": "south-korea", Germany: "germany", "United Kingdom": "uk", "United States": "usa" };
+const countryCode = { JP: "japan", AE: "uae", TH: "thailand", CN: "china", SG: "singapore", KR: "south-korea", DE: "germany", UK: "uk", US: "usa" };
 const bodyMap = { Bus: "bus", Sedan: "sedan", Hatchback: "hatchback", SUV: "suv", "Station Wagon": "station-wagon", "Mini Van": "mini-van", Van: "van", "Pick Up": "pick-up", Coupe: "coupe" };
 const fuelMap = { Petrol: "petrol", Diesel: "diesel", "Hybrid (Petrol)": "hybrid-petrol", "Hybrid (Diesel)": "hybrid-diesel", Electric: "electric", "Plug-in Hybrid": "plug-in-hybrid" };
 const colourMap = { White: "white", Black: "black", Silver: "silver", Gray: "gray", Grey: "gray", Blue: "blue", "Navy Blue": "blue", Red: "red", Green: "green", Yellow: "yellow", Pearl: "pearl", Beige: "beige", Brown: "brown" };
@@ -247,10 +248,10 @@ for (const sourceHtml of sourcePages) {
     const car = JSON.parse(decoded);
     if (!embeddedKeySample) embeddedKeySample = Object.keys(car).join(",");
     const stockId = String(car.stockCode || '').trim();
-    if (!/^(JP|AE|TH|SG|CN|KR|UK|US)D[CTM][0-9]{5}$/.test(stockId)) { embeddedInvalidIds++; continue; }
+    if (!/^[A-Z]{2}D[CTMB][0-9]{5}$/.test(stockId)) { embeddedInvalidIds++; continue; }
     if (knownStockIds.has(stockId)) { embeddedDuplicates++; continue; }
     const typeCode = stockId[3];
-    const type = typeCode === 'T' ? 'trucks' : typeCode === 'M' ? 'machinery' : 'cars';
+    const type = typeCode === 'B' ? 'buses' : typeCode === 'T' ? 'trucks' : typeCode === 'M' ? 'machinery' : 'cars';
     const location = car.locationName || 'Japan';
     const make = String(car.makeName || '').trim();
     const modelName = String(car.modelName || car.listingTitle || '').trim();
@@ -259,7 +260,7 @@ for (const sourceHtml of sourcePages) {
       stockId,
       stockOwner: /it'?s\s+a\s+dealer\s+stock/i.test(sourceHtml.slice(Math.max(0, start - 3000), Math.min(sourceHtml.length, end + 3000)).replace(/<[^>]*>/g, ' ')) ? 'dealers' : 'uml',
       type,
-      stockCountry: country[location] || 'japan',
+      stockCountry: country[location] || countryCode[stockId.slice(0, 2)] || 'japan',
       condition: String(car.conditionType).toLowerCase() === 'new' ? 'new' : 'used',
       brand: slug(make),
       model: slug(modelName),
