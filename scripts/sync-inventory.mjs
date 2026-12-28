@@ -210,8 +210,6 @@ for (let i = 0; i < selectedHrefs.length; i += 10) {
 // The homepage also embeds a larger JSON stock payload than the featured cards expose.
  // Import valid records from that payload as well; this currently surfaces additional dealer trucks
  // that have no visible "View Full Details" card link on the homepage.
-const embeddedStart = '{\\\"stockCode\\\":';
-const embeddedNext = '},{\\\"stockCode\\\":';
 const knownStockIds = new Set(records.map((r) => r.stockId));
 const embeddedMarkerCount = sourcePages.reduce((total, html) => total + (html.match(/stockCode/g) || []).length, 0);
 const embeddedSamplePage = sourcePages.find((html) => html.includes("stockCode"));
@@ -225,10 +223,12 @@ for (const sourceHtml of sourcePages) {
   for (const match of sourceHtml.matchAll(/stockCode/g)) {
   const index = match.index ?? -1;
   if (index < 0) continue;
-  const start = sourceHtml.lastIndexOf(embeddedStart, index);
+  // Source HTML serializes the payload with varying quote escaping. Locate object boundaries
+  // structurally rather than depending on one exact escaped spelling of the stockCode key.
+  const start = sourceHtml.lastIndexOf("{", index);
   if (start < 0) continue;
-  const next = sourceHtml.indexOf(embeddedNext, index);
-  const arrayEnd = sourceHtml.indexOf('}]', index);
+  const next = sourceHtml.indexOf("},{", index);
+  const arrayEnd = sourceHtml.indexOf("}]", index);
   const end = next >= 0 && (arrayEnd < 0 || next < arrayEnd) ? next + 1 : arrayEnd >= 0 ? arrayEnd + 1 : -1;
   if (end <= start) continue;
   try {
