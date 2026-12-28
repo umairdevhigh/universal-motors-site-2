@@ -1,9 +1,11 @@
-// Best-effort per-instance abuse controls for anonymous endpoints.
-// Vercel Firewall / a shared persistent limiter should supplement this across instances.
+import { createClient } from '@supabase/supabase-js';
+
+// Shared database-backed limiter is authoritative in Production. The in-memory
+// fallback keeps local/preview development usable if the server-only key is absent.
 type Bucket = { count: number; resetAt: number };
 const buckets = new Map<string, Bucket>();
 
-export function allowRequest(key: string, limit: number, windowMs: number): boolean {
+function localFallback(key: string, limit: number, windowMs: number): boolean {
   const now = Date.now();
   const current = buckets.get(key);
   if (!current || current.resetAt <= now) {
@@ -18,12 +20,29 @@ export function allowRequest(key: string, limit: number, windowMs: number): bool
   return true;
 }
 
+export async function allowRequest(key: string, limit: number, windowMs: number): Promise<boolean> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (url && serviceKey) {
+    try {
+      const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key));
+      const hashedKey = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+      const client = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+      const { data, error } = await client.rpc('consume_api_rate_limit', {
+        p_key: hashedKey,
+        p_limit: limit,
+        p_window_seconds: Math.max(1, Math.ceil(windowMs / 1000))
+      });
+      if (!error && typeof data === 'boolean') return data;
+      console.error('[api-protection] shared rate limiter unavailable; using per-instance fallback:', error?.message || 'invalid response');
+    } catch (error) {
+      console.error('[api-protection] shared rate limiter failed; using per-instance fallback:', error instanceof Error ? error.message : 'unknown error');
+    }
+  }
+  return localFallback(key, limit, windowMs);
+}
+
 export function requestIp(req: Request): string {
   const forwarded = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
   return forwarded || req.headers.get('x-real-ip') || 'unknown';
-}
-
-export function hasOversizedBody(req: Request, maxBytes: number): boolean {
-  const raw = req.headers.get('content-length');
-  return raw !== null && (!/^\d+$/.test(raw) || Number(raw) > maxBytes);
 }
