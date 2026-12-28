@@ -98,3 +98,59 @@ for each row execute procedure public.guard_portal_document_relationships();
 alter table public.profiles enable row level security;
 alter table public.dealer_submissions enable row level security;
 alter table public.portal_documents enable row level security;
+
+-- Shared, atomic rate limits for public API endpoints. Only the server service role can call this.
+create table if not exists public.api_rate_limits (
+  bucket_key text primary key,
+  window_started_at timestamptz not null,
+  request_count integer not null check (request_count > 0),
+  updated_at timestamptz not null default now()
+);
+alter table public.api_rate_limits enable row level security;
+revoke all on public.api_rate_limits from public, anon, authenticated;
+grant all on public.api_rate_limits to service_role;
+
+create or replace function public.consume_api_rate_limit(
+  p_key text,
+  p_limit integer,
+  p_window_seconds integer
+)
+returns boolean
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  current_count integer;
+  window_start timestamptz;
+begin
+  if p_key is null or length(p_key) <> 64 or p_limit < 1
+     or p_window_seconds < 1 or p_window_seconds > 86400 then
+    raise exception 'Invalid rate-limit parameters';
+  end if;
+
+  insert into public.api_rate_limits (bucket_key, window_started_at, request_count, updated_at)
+  values (p_key, now(), 1, now())
+  on conflict (bucket_key) do update
+    set request_count = case
+          when public.api_rate_limits.window_started_at <= now() - make_interval(secs => p_window_seconds) then 1
+          else public.api_rate_limits.request_count + 1
+        end,
+        window_started_at = case
+          when public.api_rate_limits.window_started_at <= now() - make_interval(secs => p_window_seconds) then now()
+          else public.api_rate_limits.window_started_at
+        end,
+        updated_at = now()
+  returning request_count, window_started_at into current_count, window_start;
+
+  -- Opportunistic cleanup prevents abandoned IP buckets accumulating indefinitely.
+  if mod(abs(hashtext(p_key)), 100) = 0 then
+    delete from public.api_rate_limits
+    where window_started_at < now() - interval '1 day';
+  end if;
+
+  return current_count <= p_limit;
+end;
+$$;
+revoke all on function public.consume_api_rate_limit(text, integer, integer) from public, anon, authenticated;
+grant execute on function public.consume_api_rate_limit(text, integer, integer) to service_role;
