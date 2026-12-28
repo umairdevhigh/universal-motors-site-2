@@ -2432,3 +2432,82 @@ strong, b { font-weight: 600; }
 .um-admin-audit-tick p{margin:0;color:#344157;font-size:11px;font-weight:650;line-height:1.55}
 .um-admin-audit-tick time{color:#929bad;font-size:9px;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
 @media(max-width:640px){.um-admin-audit-tick{grid-template-columns:9px minmax(0,1fr);gap:9px;padding:11px 1px}.um-admin-audit-tick time{grid-column:2;text-align:left}}
+
+
+/* Dealer stock workspace — aligned with the Universal Motors navy, gold and green system. */
+.portal-stock-workspace .portal-stock-view{display:grid!important;grid-template-columns:minmax(0,1.35fr) minmax(310px,.85fr)!important;gap:18px!important;align-items:start}
+.portal-stock-workspace .portal-stock-form-card,.portal-stock-workspace .portal-stock-submissions-card{min-width:0;padding:clamp(18px,2vw,26px)!important;border:1px solid #e3e8f0;border-radius:15px;background:#fff;box-shadow:0 7px 24px rgba(37,37,78,.045)}
+.portal-stock-form-heading,.portal-stock-submissions-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:22px;padding-bottom:17px;border-bottom:1px solid #edf0f5}
+.portal-stock-kicker{display:block;margin-bottom:7px;color:#16834b;font-size:8px;font-weight:900;letter-spacing:.15em}
+.portal-stock-form-heading h2,.portal-stock-submissions-heading h2{margin:0;color:#25254e;font-size:19px;font-weight:900;letter-spacing:-.035em;line-height:1.25}
+.portal-stock-form-heading p,.portal-stock-submissions-heading p{margin:6px 0 0;color:#7d899c;font-size:11px;line-height:1.6}
+.portal-stock-heading-icon{display:grid;flex:none;place-items:center;width:39px;height:39px;border:1px solid #f1dfb3;border-radius:11px;background:#fff9e9;color:#a87500;font-size:23px;font-weight:500}
+.portal-stock-form{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:17px 14px!important;align-items:start}
+.portal-stock-field{display:grid;gap:7px;min-width:0}
+.portal-stock-field-wide{grid-column:1/-1}
+.portal-stock-field>label,.portal-stock-description-heading>label{display:flex;align-items:center;gap:8px;margin:0!important;color:#344157!important;font-size:11px!important;font-weight:850!important}
+.portal-stock-field>label>span{display:inline-flex;align-items:center;padding:3px 6px;border-radius:5px;background:#f5f7fa;color:#8490a2;font-size:8px;font-weight:850;letter-spacing:.06em}
+.portal-stock-field>label>span:first-child{white-space:nowrap}
+.portal-stock-field>small{margin-top:-2px;color:#929bad;font-size:9px;line-height:1.5}
+.portal-stock-form .portal-stock-field input:not([type=file]),.portal-stock-form .portal-stock-field select{width:100%;min-width:0;min-height:43px;padding:10px 12px;border:1px solid #dfe5ee;border-radius:8px;background:#fbfcfe;color:#26334b;font-size:11px;box-shadow:none}
+.portal-stock-form .portal-stock-field select:disabled{background:#f3f5f8;color:#a0a8b5;cursor:not-allowed}
+.portal-stock-form .portal-stock-field input:focus,.portal-stock-form .portal-stock-field select:focus,.portal-stock-form .portal-stock-field textarea:focus{border-color:#d4a021;background:#fff;outline:0;box-shadow:0 0 0 3px rgba(250,182,25,.14)}
+.portal-stock-form .portal-stock-field .portal-stock-id-readonly{border-style:dashed;background:#f6f7fa;color:#69758a;font-weight:750;cursor:not-allowed}
+.portal-stock-input-unit{display:flex;align-items:center;min-width:0;min-height:43px;border:1px solid #dfe5ee;border-radius:8px;background:#fbfcfe}
+.portal-stock-input-unit:focus-within{border-color:#d4a021;background:#fff;box-shadow:0 0 0 3px rgba(250,182,25,.14)}
+.portal-stock-input-unit>span{flex:none;padding:0 10px;color:#7c8799;font-size:10px;font-weight:800}
+.portal-stock-input-unit input{flex:1!important;min-width:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+.portal-stock-description-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.portal-stock-description-heading>span{color:#929bad;font-size:9px;text-align:right}
+.portal-stock-toolbar{display:flex;flex-wrap:wrap;gap:6px;padding:8px;border:1px solid #e7ebf2;border-bottom:0;border-radius:9px 9px 0 0;background:#f7f9fc}
+.portal-stock-toolbar button{min-height:29px;padding:5px 9px;border:1px solid #e0e5ee;border-radius:6px;background:#fff;color:#435069;font-size:9px;font-weight:800;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.portal-stock-toolbar button:hover{border-color:#25254e;background:#25254e;color:#fff}
+.portal-stock-form .portal-stock-field .portal-stock-description{display:block;min-height:160px;margin:0;padding:12px 13px;border:1px solid #e0e5ee;border-radius:0 0 9px 9px;background:#fff;color:#344157;font-size:11px;line-height:1.7;resize:vertical;white-space:pre-wrap}
+.portal-stock-description-foot{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.portal-stock-description-foot small{color:#929bad;font-size:9px;line-height:1.5}
+.portal-stock-description-foot span{flex:none;color:#8b95a5;font-size:9px;font-variant-numeric:tabular-nums}
+.portal-stock-form-footer{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:3px;padding-top:17px;border-top:1px solid #edf0f5}
+.portal-stock-form-footer p{max-width:430px;margin:0;color:#8490a2;font-size:9px;line-height:1.65}
+.portal-stock-form-footer p strong{color:#4c5870}
+.portal-stock-save-button{display:inline-flex;flex:none;align-items:center;justify-content:center;gap:14px;min-height:43px;padding:11px 16px;border:1px solid #e5ad17;border-radius:8px;background:#fab619;color:#25254e;font-size:10px;font-weight:900;cursor:pointer;transition:transform .15s,box-shadow .15s,filter .15s}
+.portal-stock-save-button:hover{transform:translateY(-1px);box-shadow:0 6px 14px rgba(180,130,0,.16);filter:brightness(.98)}
+.portal-stock-save-button:disabled,.portal-stock-review-button:disabled{opacity:.55;cursor:wait;transform:none}
+.portal-stock-save-button span,.portal-stock-review-button span{font-size:15px}
+.portal-stock-submissions-heading{align-items:center;margin-bottom:12px}
+.portal-stock-submission-count{display:grid;flex:none;place-items:center;min-width:31px;height:31px;padding:0 8px;border:1px solid #e4e8f0;border-radius:8px;background:#f7f8fb;color:#25254e;font-size:11px;font-weight:900}
+.portal-stock-empty{display:grid;justify-items:center;gap:7px;padding:35px 15px;border:1px dashed #dfe5ee;border-radius:10px;background:#fafbfd;text-align:center}
+.portal-stock-empty>span{display:grid;place-items:center;width:39px;height:39px;margin-bottom:4px;border-radius:11px;background:#f0f3f8;color:#738097;font-size:20px}
+.portal-stock-empty strong{color:#344157;font-size:11px;font-weight:850}
+.portal-stock-empty p{max-width:240px;margin:0;color:#929bad;font-size:9px;line-height:1.6}
+.portal-stock-submission-list{display:grid}
+.portal-stock-submission{display:grid;gap:12px;padding:15px 0;border-top:1px solid #edf0f5}
+.portal-stock-submission:first-child{border-top:0}
+.portal-stock-submission-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.portal-stock-submission-type{display:block;margin-bottom:4px;color:#8994a6;font-size:8px;font-weight:850;letter-spacing:.1em;text-transform:uppercase}
+.portal-stock-submission-top h3{margin:0;color:#29364d;font-size:12px;font-weight:850;line-height:1.45}
+.portal-stock-status{display:inline-flex;flex:none;align-items:center;min-height:22px;padding:4px 8px;border:1px solid #e2e7ef;border-radius:99px;background:#f6f7fa;color:#647087;font-size:8px;font-weight:850;text-transform:capitalize}
+.portal-stock-status.is-approved{border-color:#d4ecdf;background:#effaf4;color:#167447}
+.portal-stock-status.is-pending{border-color:#f1dfb3;background:#fff9e9;color:#946300}
+.portal-stock-status.is-rejected{border-color:#f0d7d7;background:#fff5f5;color:#a33d3d}
+.portal-stock-submission-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.portal-stock-submission-meta>span{display:grid;gap:3px;min-width:0;color:#47546b;font-size:9px;overflow-wrap:anywhere}
+.portal-stock-submission-meta>span>b{color:#929bad;font-size:8px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.portal-stock-admin-note{padding:9px 11px;border-left:3px solid #fab619;border-radius:0 7px 7px 0;background:#fff9e9}
+.portal-stock-admin-note>b{color:#8d6507;font-size:8px;font-weight:900;text-transform:uppercase;letter-spacing:.08em}
+.portal-stock-admin-note p{margin:4px 0 0;color:#725b26;font-size:9px;line-height:1.6;white-space:pre-wrap}
+.portal-stock-document-tools{display:grid;gap:7px}
+.portal-stock-document-tools>label{color:#6c7890;font-size:9px;font-weight:800}
+.portal-stock-document-tools>div{display:grid;gap:7px}
+.portal-stock-document-tools select{width:100%;min-height:36px;padding:7px 9px;border:1px solid #e0e5ee;border-radius:7px;background:#fbfcfe;color:#47546b;font-size:9px}
+.portal-stock-document-tools input[type=file]{width:100%;min-width:0;padding:8px;border:1px dashed #d7deea;border-radius:7px;background:#fafbfd;color:#7d899c;font-size:9px}
+.portal-stock-review-button{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:36px;padding:8px 12px;border:1px solid #25254e;border-radius:7px;background:#25254e;color:#fff;font-size:9px;font-weight:850;cursor:pointer;transition:background .15s,transform .15s}
+.portal-stock-review-button:hover{transform:translateY(-1px);background:#34346a}
+.portal-stock-review-button span{color:#fab619}
+.um-admin-listing-stock-assignment{display:grid;gap:7px;margin-top:13px}
+.um-admin-listing-stock-assignment label{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#344157;font-size:10px;font-weight:850}
+.um-admin-listing-stock-assignment label span{color:#a2760a;font-size:9px;font-weight:650}
+.um-admin-listing-stock-assignment input{width:100%;min-height:39px;padding:9px 11px;border:1px solid #e1e6ef;border-radius:8px;background:#fff;color:#25254e;font-size:11px;font-weight:750;text-transform:uppercase}
+.um-admin-listing-stock-assignment input:focus{border-color:#d4a021;outline:0;box-shadow:0 0 0 3px rgba(250,182,25,.14)}
+@media(max-width:1050px){.portal-stock-workspace .portal-stock-view{grid-template-columns:minmax(0,1fr)!important}.portal-stock-submissions-card{width:100%}}
+@media(max-width:620px){.portal-stock-workspace .portal-stock-form-card,.portal-stock-workspace .portal-stock-submissions-card{padding:15px!important}.portal-stock-form{grid-template-columns:minmax(0,1fr)!important;gap:13px!important}.portal-stock-field-wide,.portal-stock-form-footer{grid-column:auto}.portal-stock-form-footer{align-items:stretch;flex-direction:column}.portal-stock-save-button{width:100%}.portal-stock-description-heading{align-items:flex-start;flex-direction:column;gap:4px}.portal-stock-description-heading>span{text-align:left}.portal-stock-submission-meta{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.portal-stock-document-tools>div{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.portal-stock-toolbar button,.portal-stock-save-button,.portal-stock-review-button{transition:none}}

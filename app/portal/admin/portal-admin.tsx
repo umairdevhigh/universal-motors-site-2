@@ -53,7 +53,27 @@ export default function PortalAdmin(){
   const {error}=await db.from('portal_audit_log').insert({actor_id:session.user.id,action,entity_type:entityType,entity_id:entityId,details});
   return error?.message||'';
  }
- async function review(id:string,status:string,note:string){if(!db||!session)return;const {error}=await db.from('dealer_submissions').update({status,admin_note:note,reviewed_by:session.user.id,reviewed_at:new Date().toISOString()}).eq('id',id);if(error){setMessage('Listing review failed: '+error.message);return;}const auditError=await recordAudit('dealer_listing_review','dealer_submission',id,{status,note});setMessage(auditError?'Review saved, but audit history failed: '+auditError:'Listing review saved.');await refresh(session)}
+ async function review(id:string,status:string,note:string,stockId:string){
+   if(!db||!session)return;
+   const normalizedStockId=stockId.trim().toUpperCase();
+   if(status==='approved'&&!normalizedStockId){setMessage('Assign a unique Stock ID before approving this listing.');return;}
+   if(normalizedStockId&&!/^[A-Z0-9-]{4,24}$/.test(normalizedStockId)){setMessage('Stock ID must use 4–24 letters, numbers or hyphens.');return;}
+   if(normalizedStockId){
+    const {data:duplicate,error:lookupError}=await db.from('dealer_submissions').select('id').eq('stock_id',normalizedStockId).neq('id',id).maybeSingle();
+    if(lookupError){setMessage('Stock ID could not be verified: '+lookupError.message);return;}
+    if(duplicate){setMessage('That Stock ID is already assigned to another dealer submission.');return;}
+   }
+   const current=listings.find(item=>item.id===id);
+   const listingData={...(current?.listing_data||{}),...(normalizedStockId?{stock_id:normalizedStockId}:{})};
+   const {error}=await db.from('dealer_submissions').update({
+    status,admin_note:note,reviewed_by:session.user.id,reviewed_at:new Date().toISOString(),
+    stock_id:normalizedStockId||current?.stock_id||null,listing_data:listingData
+   }).eq('id',id);
+   if(error){setMessage('Listing review failed: '+error.message);return;}
+   const auditError=await recordAudit('dealer_listing_review','dealer_submission',id,{status,note,stock_id:normalizedStockId||current?.stock_id||null});
+   setMessage(auditError?'Review saved, but audit history failed: '+auditError:'Listing review saved'+(normalizedStockId?'; Stock ID '+normalizedStockId+' assigned.':'.'));
+   await refresh(session)
+  }
  async function shipping(p:any,status:string,notes:string){if(!db||!session)return;const {error}=await db.from('purchases').update({shipping_status:status,shipping_notes:notes,updated_at:new Date().toISOString()}).eq('id',p.id);if(error){setMessage('Shipping update failed: '+error.message);return;}const {error:eventError}=await db.from('shipping_events').insert({purchase_id:p.id,status,details:notes,created_by:session.user.id});if(eventError){setMessage('Shipping status was updated, but its timeline event failed: '+eventError.message);await refresh(session);return;}const auditError=await recordAudit('shipping_update','purchase',p.id,{status,notes});setMessage(auditError?'Shipping updated, but audit history failed: '+auditError:'Shipping progress and timeline updated.');await refresh(session)}
  async function updateEnquiry(id:string,status:string):Promise<boolean>{if(!db||!session)return false;const response=await fetch('/api/admin/leads',{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({portalEnquiryId:id,status})});const result=await response.json();if(!response.ok||!result.ok){setMessage('Enquiry status sync failed: '+(result.error||'Unknown error'));return false;}const auditError=await recordAudit('customer_enquiry_status','customer_enquiry',id,{status});setMessage(auditError?'Both enquiry views updated, but audit history failed: '+auditError:'Enquiry status updated in Main Admin, Portal Administration and the customer profile.');setAccountData((current:any)=>current?{...current,enquiries:current.enquiries.map((item:any)=>item.id===id?{...item,status}:item)}:current);await refresh(session);return true}
  async function createPurchase(e:React.FormEvent){e.preventDefault();if(!db||!session)return;const draft=purchaseDraft;if(!draft.customer_id||!draft.vehicle_title.trim()||!draft.purchase_reference.trim()){setMessage('Select a customer and enter vehicle title and purchase reference.');return;}const {data,error}=await db.from('purchases').insert({customer_id:draft.customer_id,vehicle_title:draft.vehicle_title.trim(),purchase_reference:draft.purchase_reference.trim(),stock_id:draft.stock_id.trim()||null}).select('id').single();if(error){setMessage('Purchase could not be created: '+error.message);return;}const auditError=await recordAudit('purchase_created','purchase',data.id,{customer_id:draft.customer_id,purchase_reference:draft.purchase_reference.trim()});setMessage(auditError?'Purchase created, but audit history failed: '+auditError:'Purchase record created and linked to customer.');setPurchaseDraft({customer_id:'',vehicle_title:'',purchase_reference:'',stock_id:''});await refresh(session)}
@@ -152,8 +172,9 @@ export default function PortalAdmin(){
      <div className="um-admin-listing-facts">{facts.map(([label,value])=><div key={label}><span>{label}</span><strong>{value}</strong></div>)}</div>
      {(data.description||data.specifications)&&<div className="um-admin-listing-description"><span>DESCRIPTION & SPECIFICATIONS</span><p>{[data.description,data.specifications].filter(Boolean).join(' · ')}</p></div>}
      <details className="um-admin-listing-raw"><summary>View submitted data</summary><pre>{JSON.stringify(data,null,2)}</pre></details>
+     <div className="um-admin-listing-stock-assignment"><label htmlFor={'stock-id-'+x.id}>Assign Stock ID <span>Required before approval · Admin only</span></label><input id={'stock-id-'+x.id} defaultValue={x.stock_id||data.stock_id||''} placeholder="e.g. JPDC10127" autoCapitalize="characters" /></div>
      <div className="um-admin-listing-review-controls"><label htmlFor={'note-'+x.id}>Review note <span>Optional · visible to dealer</span></label><textarea id={'note-'+x.id} rows={2} defaultValue={x.admin_note||''} placeholder="Add approval details or explain what needs to be corrected…" /></div>
-     <div className="um-admin-listing-actions"><button type="button" onClick={()=>review(x.id,'approved',(document.getElementById('note-'+x.id) as HTMLTextAreaElement)?.value||'')} className="um-admin-review-approve">Approve listing <span>✓</span></button><button type="button" onClick={()=>review(x.id,'changes_required',(document.getElementById('note-'+x.id) as HTMLTextAreaElement)?.value||'')} className="um-admin-review-changes">Request changes</button><button type="button" onClick={()=>review(x.id,'rejected',(document.getElementById('note-'+x.id) as HTMLTextAreaElement)?.value||'')} className="um-admin-review-reject">Reject</button></div>
+     <div className="um-admin-listing-actions"><button type="button" onClick={()=>review(x.id,'approved',(document.getElementById('note-'+x.id) as HTMLTextAreaElement)?.value||'',(document.getElementById('stock-id-'+x.id) as HTMLInputElement)?.value||'')} className="um-admin-review-approve">Approve listing <span>✓</span></button><button type="button" onClick={()=>review(x.id,'changes_required',(document.getElementById('note-'+x.id) as HTMLTextAreaElement)?.value||'',(document.getElementById('stock-id-'+x.id) as HTMLInputElement)?.value||'')} className="um-admin-review-changes">Request changes</button><button type="button" onClick={()=>review(x.id,'rejected',(document.getElementById('note-'+x.id) as HTMLTextAreaElement)?.value||'',(document.getElementById('stock-id-'+x.id) as HTMLInputElement)?.value||'')} className="um-admin-review-reject">Reject</button></div>
     </article>
    })}</div>}
  </section>
