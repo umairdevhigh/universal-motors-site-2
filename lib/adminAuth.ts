@@ -8,8 +8,8 @@ export const SESSION_HOURS = 8;
 
 const enc = new TextEncoder();
 const adminUser = () => process.env.ADMIN_USER || 'admin';
-export const adminConfigured = () => !!process.env.ADMIN_PASSWORD;
-const key = () => `${process.env.ADMIN_SECRET || process.env.ADMIN_PASSWORD || ''}|um-admin-v1`;
+export const adminConfigured = () => !!process.env.ADMIN_PASSWORD && !!process.env.ADMIN_SECRET;
+const key = () => `${process.env.ADMIN_SECRET || ''}|um-admin-v1`;
 
 async function hmac(msg: string): Promise<string> {
   const k = await crypto.subtle.importKey('raw', enc.encode(key()), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
