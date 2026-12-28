@@ -29,7 +29,10 @@ export async function allowRequest(key: string, limit: number, windowMs: number)
       const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key));
       const hashedKey = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
       sharedClient ||= createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
-      const { data, error } = await sharedClient.rpc('consume_api_rate_limit', {
+      const rpcClient = sharedClient as unknown as {
+        rpc: (name: 'consume_api_rate_limit', args: { p_key: string; p_limit: number; p_window_seconds: number }) => Promise<{ data: unknown; error: { message: string } | null }>;
+      };
+      const { data, error } = await rpcClient.rpc('consume_api_rate_limit', {
         p_key: hashedKey,
         p_limit: limit,
         p_window_seconds: Math.max(1, Math.ceil(windowMs / 1000))
