@@ -11,7 +11,7 @@ function clean(s: string) { return s.toLowerCase().replace(/[^a-z0-9\s-]/g,' ').
 
 export async function POST(req: NextRequest) {
   if (hasOversizedBody(req, 4_000)) return NextResponse.json({ reply: 'Request is too large.' }, { status: 413 });
-  if (!allowRequest(`directchat:${requestIp(req)}`, 20, 60_000)) return NextResponse.json({ reply: 'Please wait a moment before sending another message.' }, { status: 429, headers: { 'retry-after': '60' } });
+  if (!(await allowRequest(`directchat:${requestIp(req)}`, 20, 60_000))) return NextResponse.json({ reply: 'Please wait a moment before sending another message.' }, { status: 429, headers: { 'retry-after': '60' } });
   try {
     const rawBody = await req.text();
     if (new TextEncoder().encode(rawBody).byteLength > 4_000) return NextResponse.json({ reply: 'Request is too large.' }, { status: 413 });
