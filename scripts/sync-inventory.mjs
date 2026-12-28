@@ -227,9 +227,16 @@ for (const sourceHtml of sourcePages) {
   // structurally rather than depending on one exact escaped spelling of the stockCode key.
   const start = sourceHtml.lastIndexOf("{", index);
   if (start < 0) continue;
-  const next = sourceHtml.indexOf("},{", index);
-  const arrayEnd = sourceHtml.indexOf("}]", index);
-  const end = next >= 0 && (arrayEnd < 0 || next < arrayEnd) ? next + 1 : arrayEnd >= 0 ? arrayEnd + 1 : -1;
+  // Match the full JSON object, including any nested image/metadata objects.
+  let depth = 0;
+  let end = -1;
+  for (let cursor = start; cursor < sourceHtml.length; cursor++) {
+    if (sourceHtml[cursor] === "{") depth++;
+    else if (sourceHtml[cursor] === "}") {
+      depth--;
+      if (depth === 0) { end = cursor + 1; break; }
+    }
+  }
   if (end <= start) continue;
   try {
     const raw = sourceHtml.slice(start, end);
