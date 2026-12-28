@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { VEHICLES } from '@/data/vehicles';
 import { COMPANY } from '@/lib/config';
 import { saveDirectChatTurn } from '@/lib/adminStore';
-import { allowRequest, hasOversizedBody, requestIp } from '@/lib/apiProtection';
+import { allowRequest, requestIp } from '@/lib/apiProtection';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
