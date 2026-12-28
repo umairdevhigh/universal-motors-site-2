@@ -21,7 +21,7 @@ export async function POST(req: Request) {
   const service = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const password = process.env.PORTAL_ADMIN_PASSWORD;
   if (!url || !anon || !service || !password || !adminConfigured()) {
-    return NextResponse.json({ error: 'The secure admin bridge is not fully configured. Check the Supabase URL, anon key, legacy service_role JWT and ADMIN_PASSWORD in Vercel Production, then redeploy.' }, { status: 503, headers: { 'cache-control': 'no-store' } });
+    return NextResponse.json({ error: 'The secure admin bridge is not fully configured. Check the Supabase URL, anon key, legacy service_role JWT, ADMIN_SECRET and PORTAL_ADMIN_PASSWORD in Vercel Production, then redeploy.' }, { status: 503, headers: { 'cache-control': 'no-store' } });
   }
   // Auth Admin endpoints require the legacy service_role JWT as a Bearer token.
   // A new sb_secret_* API key is not a JWT and cannot authenticate listUsers/updateUserById.
