@@ -176,7 +176,7 @@ export default function PortalAdmin(){
      <div className="um-admin-listing-summary"><span>{get('make','brand')} · {get('model')} · {get('year')}</span><span>{get('country','stock_country')} · {get('port','loading_port')}</span></div>
      <button type="button" className="um-admin-listing-view" onClick={()=>setSelectedListing(x)}>View listing <span aria-hidden="true">↗</span></button>
     </article>
-   })}</div>
+   })}</div>}
  </section>
  {selectedListing&&(()=>{
   const x=selectedListing; const data=x.listing_data||{}; const title=x.title||[data.make||data.brand,data.model,data.year].filter(Boolean).join(' ')||'Vehicle submission';
