@@ -3,7 +3,7 @@ import { targetBySlug } from '@/data/countries';
 import { byStockId } from '@/data/vehicles';
 import { sendTransactionalEmail } from '@/lib/email';
 import { saveEnquiry } from '@/lib/adminStore';
-import { allowRequest, hasOversizedBody, requestIp } from '@/lib/apiProtection';
+import { allowRequest, requestIp } from '@/lib/apiProtection';
 
 export const runtime = 'nodejs';
 
