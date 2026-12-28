@@ -444,7 +444,7 @@ export default function PortalClient() {
       if (!['image/jpeg','image/png','image/webp'].includes(file.type)) { setMessage(file.name+': use JPG, PNG or WEBP images only.'); continue; }
       if (file.size>8*1024*1024) { setMessage(file.name+': each image must be 8 MB or smaller.'); continue; }
       const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-100);
-      const path=\`\${profile.id}/dealer-stock/\${Date.now()}-\${Math.random().toString(36).slice(2,8)}-\${safeName}\`;
+      const path=profile.id+'/dealer-stock/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'-'+safeName;
       const {error}=await supabase.storage.from('portal-private').upload(path,file,{contentType:file.type,upsert:false});
       if (error) { setMessage('Could not upload '+file.name+': '+error.message); continue; }
       const {data:signed}=await supabase.storage.from('portal-private').createSignedUrl(path,3600);
