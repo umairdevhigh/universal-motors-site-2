@@ -1,4 +1,4 @@
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 
 if (process.env.SKIP_INVENTORY_SYNC === "1") {
   console.log("Inventory sync skipped by CI; production builds retain the normal live inventory sync.");
@@ -14,13 +14,49 @@ const html = await fetch(origin + "/", { headers, signal: AbortSignal.timeout(25
 const homepageLinks = [...html.matchAll(/href="([^"]*\/(?:cars|trucks|machinery)\/\d+)"/g)]
   .map((m) => m[1].replace(/&amp;/g, "&").replace(/\s+/g, ""));
 // The official sitemap is the broadest published inventory source; homepage cards are only a small featured subset.
-const sitemapResponse = await fetch(origin + "/detail-001-sitemap.xml", { headers, signal: AbortSignal.timeout(25000) });
-const sitemapText = sitemapResponse.ok ? await sitemapResponse.text() : "";
-const sitemapLinks = [...sitemapText.matchAll(/<loc>(.*?)<\/loc>/g)]
-  .map((m) => {
-    try { return new URL(m[1].trim()).pathname; } catch { return ""; }
-  })
-  .filter((path) => /\/(?:cars|trucks|machinery)\/\d+$/.test(path));
+// Discover every published detail sitemap instead of relying on only the first shard.
+const sitemapDocuments = [];
+for (const sitemapPath of ["/sitemap.xml", "/sitemap_index.xml", "/sitemap-index.xml", "/detail-001-sitemap.xml"]) {
+  try {
+    const response = await fetch(origin + sitemapPath, { headers, signal: AbortSignal.timeout(15000) });
+    if (response.ok) sitemapDocuments.push({ url: origin + sitemapPath, text: await response.text() });
+  } catch (error) {
+    console.warn("Sitemap source unavailable: " + sitemapPath + " (" + String(error) + ")");
+  }
+}
+const sitemapRefs = [...new Set(sitemapDocuments.flatMap((doc) =>
+  [...doc.text.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => {
+    try { return new URL(m[1].trim(), doc.url).href; } catch { return ""; }
+  }).filter((url) => /sitemap/i.test(new URL(url).pathname) && !url.endsWith("/sitemap.xml") && !url.endsWith("/sitemap_index.xml") && !url.endsWith("/sitemap-index.xml"))
+))];
+for (let i = 0; i < sitemapRefs.length; i += 4) {
+  const batch = await Promise.allSettled(sitemapRefs.slice(i, i + 4).map(async (url) => {
+    const response = await fetch(url, { headers, signal: AbortSignal.timeout(20000) });
+    if (!response.ok) throw new Error(url + ": HTTP " + response.status);
+    return { url, text: await response.text() };
+  }));
+  for (const result of batch) {
+    if (result.status === "fulfilled") sitemapDocuments.push(result.value);
+    else console.warn("Linked sitemap skipped: " + String(result.reason));
+  }
+}
+// Some installations publish numbered detail shards without a sitemap index.
+if (sitemapRefs.length === 0) {
+  for (let n = 2; n <= 8; n++) {
+    const path = "/detail-" + String(n).padStart(3, "0") + "-sitemap.xml";
+    try {
+      const response = await fetch(origin + path, { headers, signal: AbortSignal.timeout(10000) });
+      if (response.ok) sitemapDocuments.push({ url: origin + path, text: await response.text() });
+    } catch (error) {
+      console.warn("Optional sitemap shard unavailable: " + path);
+    }
+  }
+}
+const sitemapLinks = [...new Set(sitemapDocuments.flatMap((doc) =>
+  [...doc.text.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => {
+    try { return new URL(m[1].trim(), doc.url).pathname; } catch { return ""; }
+  }).filter((path) => /\/(?:cars|trucks|machinery)\/\d+$/.test(path))
+))];
 const categoryUrls = [
   "/global/results/toyota/cars?makeID=1",
   "/global/results/ford/cars?makeID=18",
@@ -53,16 +89,25 @@ const busDetailLinks = [
   "/global/results/Toyota-Coaster-2000/cars/42616"
 ];
 const BUS_LEGACY_IDS = new Set([55793, 50989, 50986, 49482, 42616]);
+// Also follow the live make/type/location links exposed by the source site.
+const linkedCategoryUrls = [...html.matchAll(/href=["']([^"']*\/global\/results\/[^"']+)["']/g)].map((m) => {
+  try {
+    const url = new URL(m[1].replace(/&amp;/g, "&"), origin);
+    return url.pathname + url.search;
+  } catch { return ""; }
+}).filter((path) => path.startsWith("/global/results/"));
+const allCategoryUrls = [...new Set([...categoryUrls, ...linkedCategoryUrls])];
 const categoryPages = [];
-for (let i = 0; i < categoryUrls.length; i += 5) {
-  const batch = await Promise.allSettled(categoryUrls.slice(i, i + 5).map(async (path) => {
+let categoryFailures = 0;
+for (let i = 0; i < allCategoryUrls.length; i += 5) {
+  const batch = await Promise.allSettled(allCategoryUrls.slice(i, i + 5).map(async (path) => {
     const response = await fetch(new URL(path, origin), { headers, signal: AbortSignal.timeout(30000) });
     if (!response.ok) throw new Error(path + ": HTTP " + response.status);
     return { path, html: await response.text() };
   }));
   for (const result of batch) {
     if (result.status === "fulfilled") categoryPages.push(result.value);
-    else console.warn("Category source skipped: " + String(result.reason));
+    else { categoryFailures++; console.warn("Category source skipped: " + String(result.reason)); }
   }
 }
 const sourcePages = [html, ...categoryPages.map((page) => page.html)];
@@ -73,7 +118,7 @@ const discoveredDetailLinks = sourcePages.flatMap((sourceHtml) =>
     })
     .filter(Boolean)
 );
-console.log("Universal Motors category sources fetched: " + categoryPages.length + "/" + categoryUrls.length + ".");
+console.log("Universal Motors category sources fetched: " + categoryPages.length + "/" + allCategoryUrls.length + ".");
 const hrefs = [...new Set([...sitemapLinks, ...homepageLinks, ...discoveredDetailLinks, ...busDetailLinks])];
 if (hrefs.length < 10) {
   console.warn("Inventory sync skipped: too few published product URLs (" + hrefs.length + "). Keeping last generated snapshot.");
@@ -222,7 +267,22 @@ for (const sourceHtml of sourcePages) {
 console.log("Universal Motors embedded payloads: " + embeddedImported + " additional products imported across homepage and category pages.");
 
 const failures = failed.length;
-const unique = [...new Map(records.map((r) => [r.stockId, r])).values()];
+let unique = [...new Map(records.map((r) => [r.stockId, r])).values()];
+// A transient upstream failure must not wipe vehicles from the last good snapshot.
+// Keep older records only when this run was demonstrably incomplete; fresh records win by stock ID.
+const previousSource = await readFile(new URL("../data/current-inventory.generated.ts", import.meta.url), "utf8").catch(() => "");
+const previousMatch = previousSource.match(/export const CURRENT_INVENTORY: Vehicle\\[\\] = ([\\s\\S]*);\\s*$/);
+let previousRecords = [];
+if (previousMatch) {
+  try { previousRecords = JSON.parse(previousMatch[1]); } catch { previousRecords = []; }
+}
+const sourceIncomplete = categoryFailures > 0 || failed.length > 0 || sitemapDocuments.length === 0;
+if (sourceIncomplete && previousRecords.length) {
+  const currentIds = new Set(unique.map((item) => item.stockId));
+  const retained = previousRecords.filter((item) => !currentIds.has(item.stockId));
+  unique = [...unique, ...retained];
+  console.warn("Inventory sync was incomplete; retained " + retained.length + " last-known records to prevent a temporary stock-count drop.");
+}
 if (unique.length < 10) {
   console.warn("Inventory sync skipped: only " + unique.length + " valid records; keeping last generated snapshot.");
   process.exit(0);
