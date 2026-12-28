@@ -29,10 +29,8 @@ const discoveredSitemapRefs = [...new Set(sitemapDocuments.flatMap((doc) =>
     try { return new URL(m[1].trim(), doc.url).href; } catch { return ""; }
   }).filter((url) => url && /sitemap/i.test(new URL(url).pathname) && !url.endsWith("/sitemap.xml") && !url.endsWith("/sitemap_index.xml") && !url.endsWith("/sitemap-index.xml"))
 ))];
-const sitemapRefs = discoveredSitemapRefs.slice(0, 4);
-if (discoveredSitemapRefs.length > sitemapRefs.length) {
-  console.log("Sitemap index contains " + discoveredSitemapRefs.length + " shards; scanning the first 4 in this bounded build.");
-}
+const sitemapRefs = discoveredSitemapRefs;
+console.log("Discovered " + sitemapRefs.length + " published inventory sitemap shards.");
 for (let i = 0; i < sitemapRefs.length; i += 4) {
   const batch = await Promise.allSettled(sitemapRefs.slice(i, i + 4).map(async (url) => {
     const response = await fetch(url, { headers, signal: AbortSignal.timeout(20000) });
