@@ -2,7 +2,7 @@
 // handlers (Web Crypto only). Credentials come from environment variables — nothing is hard-coded:
 //   ADMIN_USER      (default "admin")
 //   ADMIN_PASSWORD  (required; without it the dashboard stays locked)
-//   ADMIN_SECRET    (optional signing key; falls back to ADMIN_PASSWORD)
+//   ADMIN_SECRET    (required dedicated HMAC signing key)
 export const ADMIN_COOKIE = 'um_admin';
 export const SESSION_HOURS = 8;
 
