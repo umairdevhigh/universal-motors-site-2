@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { createClient } from '@supabase/supabase-js';
+import { createHash } from 'node:crypto';
 import { ADMIN_COOKIE, adminConfigured, verifyToken } from '@/lib/adminAuth';
 import { usernameIdentity } from '@/lib/portalSupabase';
 
@@ -19,7 +20,12 @@ export async function POST(req: Request) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   const service = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const password = process.env.PORTAL_ADMIN_PASSWORD;
+  const configuredPassword = process.env.PORTAL_ADMIN_PASSWORD;
+  // Supabase Auth uses bcrypt, which accepts at most 72 UTF-8 bytes. Derive a
+  // fixed-length password so long high-entropy Vercel secrets remain supported.
+  const password = configuredPassword
+    ? createHash('sha256').update(`universal-motors-portal-admin-v1:${configuredPassword}`, 'utf8').digest('base64url')
+    : '';
   if (!url || !anon || !service || !password || !adminConfigured()) {
     return NextResponse.json({ error: 'The secure admin bridge is not fully configured. Check the Supabase URL, anon key, legacy service_role JWT, ADMIN_SECRET and PORTAL_ADMIN_PASSWORD in Vercel Production, then redeploy.' }, { status: 503, headers: { 'cache-control': 'no-store' } });
   }
