@@ -13,7 +13,9 @@ export async function POST(req: NextRequest) {
   if (hasOversizedBody(req, 4_000)) return NextResponse.json({ reply: 'Request is too large.' }, { status: 413 });
   if (!allowRequest(`directchat:${requestIp(req)}`, 20, 60_000)) return NextResponse.json({ reply: 'Please wait a moment before sending another message.' }, { status: 429, headers: { 'retry-after': '60' } });
   try {
-    const body = await req.json();
+    const rawBody = await req.text();
+    if (new TextEncoder().encode(rawBody).byteLength > 4_000) return NextResponse.json({ reply: 'Request is too large.' }, { status: 413 });
+    const body = JSON.parse(rawBody) as Record<string, unknown>;
     const message = typeof body.message === 'string' ? body.message.slice(0,1000) : '';
     const conversationId = typeof body.conversationId === 'string' ? body.conversationId : '';
     if (conversationId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(conversationId)) return NextResponse.json({ reply: 'Invalid conversation reference.' }, { status: 400 });
