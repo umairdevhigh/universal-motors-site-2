@@ -3,8 +3,6 @@ on:
   push:
     branches:
       - security/hardening-2026-12
-    paths:
-      - package.json
 permissions:
   contents: write
 concurrency:
