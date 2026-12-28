@@ -212,15 +212,7 @@ for (let i = 0; i < selectedHrefs.length; i += 10) {
  // Import valid records from that payload as well; this currently surfaces additional dealer trucks
  // that have no visible "View Full Details" card link on the homepage.
 const knownStockIds = new Set(records.map((r) => r.stockId));
-const embeddedMarkerCount = sourcePages.reduce((total, html) => total + (html.match(/stockCode/g) || []).length, 0);
-console.log("Inventory embedded stockCode markers found: " + embeddedMarkerCount + ".");
 let embeddedImported = 0;
-let embeddedParseFailures = 0;
-let embeddedDuplicates = 0;
-let embeddedInvalidIds = 0;
-const embeddedInvalidSamples = [];
-let embeddedMissingFields = 0;
-let embeddedKeySample = "";
 for (const sourceHtml of sourcePages) {
   for (const match of sourceHtml.matchAll(/stockCode/g)) {
   const index = match.index ?? -1;
@@ -247,14 +239,8 @@ for (const sourceHtml of sourcePages) {
       try { decoded = JSON.parse('"' + decoded + '"'); } catch { break; }
     }
     const car = JSON.parse(decoded);
-    if (!embeddedKeySample) embeddedKeySample = Object.keys(car).join(",");
     const stockId = String(car.stockCode || '').trim();
-    if (!/^[A-Z]{2}D[CTMB][0-9]{5}$/.test(stockId)) {
-      embeddedInvalidIds++;
-      if (embeddedInvalidSamples.length < 12) embeddedInvalidSamples.push(stockId || "(empty)");
-      continue;
-    }
-    if (knownStockIds.has(stockId)) { embeddedDuplicates++; continue; }
+    if (!/^[A-Z]{2}D[CTMB][0-9]{5}$/.test(stockId) || knownStockIds.has(stockId)) continue;
     const typeCode = stockId[3];
     const type = typeCode === 'B' ? 'buses' : typeCode === 'T' ? 'trucks' : typeCode === 'M' ? 'machinery' : 'cars';
     const location = car.locationName || 'Japan';
@@ -288,16 +274,16 @@ for (const sourceHtml of sourcePages) {
       imageUrl: car.imageUrl
     };
     for (const key of Object.keys(item)) if (item[key] === undefined || item[key] === null || item[key] === '') delete item[key];
-    if (!item.stockId || !item.imageUrl || !item.brand || !item.modelName) { embeddedMissingFields++; continue; }
+    if (!item.stockId || !item.imageUrl || !item.brand || !item.modelName) continue;
     records.push(item);
     knownStockIds.add(stockId);
     embeddedImported++;
   } catch {
-    embeddedParseFailures++;
+    // Ignore non-record stockCode occurrences and malformed embedded fragments.
   }
   }
 }
-console.log("Universal Motors embedded payloads: " + embeddedImported + " imported; " + embeddedDuplicates + " duplicates; " + embeddedInvalidIds + " invalid IDs; " + embeddedMissingFields + " missing required fields; " + embeddedParseFailures + " parse failures. Parsed keys: " + embeddedKeySample + ". Invalid ID samples: " + embeddedInvalidSamples.join(", "));
+console.log("Universal Motors embedded payloads: " + embeddedImported + " additional products imported.");
 
 const failures = failed.length;
 let unique = [...new Map(records.map((r) => [r.stockId, r])).values()];
