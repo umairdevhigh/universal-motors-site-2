@@ -83,9 +83,8 @@ const REPORT: Vehicle[] = [
   v({ stockId: 'JPDC09151', legacyId: 57301, type: 'cars', stockCountry: 'japan', brand: 'toyota', model: 'esquire', modelName: 'Esquire', body: 'mini-van', year: 2018, priceUsd: null, mileageKm: 52000, engineCc: 2000, transmission: 'automatic', fuel: 'hybrid-petrol', steering: 'right-hand', colour: 'white', doors: 5, seats: 7, status: 'available', demo: true })
 ];
 
-// ---------- Sample Japanese stock for this build (demo: true) ----------
-// The live site lists Toyota only on its Japan route; these records exercise the brand, body,
-// filter and target-country logic for Japanese cars. Replace by connecting the stock API.
+// ---------- Sample Japanese stock for development/QA only (demo: true) ----------
+// These examples exercise filters during development and must never appear in the public catalogue.
 const d = (x: Omit<V, 'stockCountry' | 'type' | 'steering'> & Partial<Pick<V, 'stockCountry' | 'type' | 'steering'>>) =>
   v({ stockCountry: 'japan', type: 'cars', steering: 'right-hand', ...x, demo: true } as V);
 const DEMO: Vehicle[] = [
@@ -121,8 +120,8 @@ const DEMO: Vehicle[] = [
 // trucks in the demo list need the truck stock-id prefix
 DEMO.forEach((x) => { if (x.type === 'trucks') x.stockId = x.stockId.replace('JPDC', 'JPDT'); });
 
-// ---------- Brand-new vehicles (condition 'new') so the /new/ folders have stock (demo: true) ----------
-// Replace with real new-vehicle records from the stock feed; until then these exercise /new/ routes.
+// ---------- Sample brand-new vehicles for development/QA only (demo: true) ----------
+// Do not publish these as real inventory until they are replaced by verified source records.
 const n = (x: Parameters<typeof d>[0]) => ({ ...d(x), condition: 'new' as const, addedAt: '2026-12-10' });
 const NEW_DEMO: Vehicle[] = [
   n({ stockId: 'JPDC09901', brand: 'toyota', model: 'land-cruiser-prado', modelName: 'Land Cruiser Prado', body: 'suv', year: 2026, priceUsd: 58900, mileageKm: 10, engineCc: 2800, transmission: 'automatic', fuel: 'diesel', drivetrain: '4wd', steering: 'right-hand', colour: 'white', doors: 5, seats: 7, status: 'available' }),
@@ -139,8 +138,12 @@ const NEW_DEMO: Vehicle[] = [
 ];
 
 const FALLBACK_VEHICLES: Vehicle[] = [...LIVE, ...REPORT, ...DEMO, ...NEW_DEMO];
-// Prefer the freshly scraped public inventory; retain the curated catalogue if the source is unavailable at build time.
-export const VEHICLES: Vehicle[] = [...new Map([...FALLBACK_VEHICLES, ...CURRENT_INVENTORY].map((x) => [x.stockId, { ...x, stockOwner: x.stockId === 'AEDC04713' ? 'dealers' as const : (x.stockOwner || 'uml') }])).values()];
+// Demo fixtures remain available to QA code but are never counted or shown as public stock.
+// Use the live verified feed whenever available; use curated non-demo records only as an outage fallback.
+const PUBLIC_INVENTORY: Vehicle[] = CURRENT_INVENTORY.length >= 10
+  ? CURRENT_INVENTORY
+  : FALLBACK_VEHICLES.filter((x) => !x.demo);
+export const VEHICLES: Vehicle[] = [...new Map(PUBLIC_INVENTORY.map((x) => [x.stockId, { ...x, stockOwner: x.stockId === 'AEDC04713' ? 'dealers' as const : (x.stockOwner || 'uml') }])).values()];
 
 export const byStockId = new Map(VEHICLES.map((x) => [x.stockId.toLowerCase(), x]));
 export const byLegacyId = new Map(VEHICLES.filter((x) => x.legacyId).map((x) => [x.legacyId!, x]));
