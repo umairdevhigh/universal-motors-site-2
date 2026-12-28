@@ -5,7 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import type { Session } from '@supabase/supabase-js';
 import { portalSupabase, usernameIdentity } from '@/lib/portalSupabase';
 import { VEHICLES } from '@/data/vehicles';
-import { BRANDS } from '@/data/taxonomy';
+import { BRANDS, BODY_TYPES, DRIVETRAIN, FUEL, STEERING, COLOURS } from '@/data/taxonomy';
 
 type Profile = {
   id: string; role: 'customer'|'dealer'|'admin'; username: string; full_name: string; email: string;
@@ -76,10 +76,11 @@ export default function PortalClient() {
   const [message,setMessage] = useState('');
   const [busy,setBusy] = useState(false);
   const [activeSection,setActiveSection] = useState('overview');
-  const [listing,setListing] = useState({title:'',vehicle_type:'cars',stock_id:'',description:'',make:'',model:'',year:'',mileage:'',price:'',country:'',port:'',specifications:''});
+  const [listing,setListing] = useState({title:'',vehicle_type:'cars',stock_id:'',description:'',make:'',model:'',year:'',mileage:'',price:'',country:'',port:'',specifications:'',images:[] as {path:string;name:string;previewUrl?:string}[],model_code:'',engine_size:'',engine_number:'',body_type:'',body_length:'',dimension:'',drivetrain:'',chassis_number:'',steering_type:'',fuel:'',doors:'',seats:'',colour:''});
   const descriptionRef = useRef<HTMLTextAreaElement|null>(null);
-  const makeOptions = useMemo(() => Array.from(new Set(VEHICLES.map(v=>v.brand))).sort(),[]);
-  const modelOptions = useMemo(() => Array.from(new Map(VEHICLES.filter(v=>v.brand===listing.make).map(v=>[v.model,v.modelName])).entries()).map(([value,label])=>({value,label})).sort((a,b)=>a.label.localeCompare(b.label)),[listing.make]);
+  const makeOptions = useMemo(() => Object.keys(BRANDS).sort((a,b)=>displayMake(a).localeCompare(displayMake(b))),[]);
+  const modelOptions = useMemo(() => Array.from(new Map(VEHICLES.filter(v=>v.brand===listing.make && v.type===listing.vehicle_type).map(v=>[v.model,v.modelName])).entries()).map(([value,label])=>({value,label})).sort((a,b)=>a.label.localeCompare(b.label)),[listing.make,listing.vehicle_type]);
+  const bodyTypeOptions = useMemo(() => Array.from(new Set(VEHICLES.filter(v=>v.brand===listing.make && v.model===listing.model && v.type===listing.vehicle_type).map(v=>v.body))).concat(BODY_TYPES.filter(body=>!VEHICLES.some(v=>v.brand===listing.make && v.model===listing.model && v.type===listing.vehicle_type && v.body===body))).sort(),[listing.make,listing.model,listing.vehicle_type]);
   const yearOptions = useMemo(() => Array.from({length:new Date().getFullYear()-1989},(_,i)=>String(new Date().getFullYear()-i)),[]);
   const accountLoadSequence = useRef(0);
 
@@ -431,12 +432,45 @@ export default function PortalClient() {
     requestAnimationFrame(()=>{if(element){element.focus();const position=Math.min(start+replacement.length,next.length);element.setSelectionRange(position,position);}});
   }
 
+  async function uploadListingImages(files:File[]) {
+    if (!supabase || !profile || !files.length) return;
+    const remaining=40-listing.images.length;
+    if (remaining<=0) { setMessage('You can add up to 40 vehicle images per listing.'); return; }
+    const selected=files.slice(0,remaining);
+    if (files.length>remaining) setMessage('Only the first '+remaining+' images were selected because the maximum is 40.');
+    setBusy(true);
+    let uploaded=0;
+    for (const file of selected) {
+      if (!['image/jpeg','image/png','image/webp'].includes(file.type)) { setMessage(file.name+': use JPG, PNG or WEBP images only.'); continue; }
+      if (file.size>8*1024*1024) { setMessage(file.name+': each image must be 8 MB or smaller.'); continue; }
+      const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-100);
+      const path=profile.id+'/dealer-stock/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'-'+safeName;
+      const {error}=await supabase.storage.from('portal-private').upload(path,file,{contentType:file.type,upsert:false});
+      if (error) { setMessage('Could not upload '+file.name+': '+error.message); continue; }
+      const {data:signed}=await supabase.storage.from('portal-private').createSignedUrl(path,3600);
+      setListing(previous=>({...previous,images:[...previous.images,{path,name:file.name,previewUrl:signed?.signedUrl}]}));
+      uploaded++;
+    }
+    if (uploaded) setMessage(uploaded+' vehicle image'+(uploaded===1?'':'s')+' uploaded securely.');
+    setBusy(false);
+  }
+
+  async function removeListingImage(path:string) {
+    if (!supabase || busy) return;
+    setBusy(true);
+    const {error}=await supabase.storage.from('portal-private').remove([path]);
+    if (error) setMessage('Image could not be removed: '+error.message);
+    else { setListing(previous=>({...previous,images:previous.images.filter(image=>image.path!==path)})); setMessage('Vehicle image removed.'); }
+    setBusy(false);
+  }
+
   async function submitListing(e:React.FormEvent) {
     e.preventDefault(); if (!supabase || !profile || busy) return;
     setBusy(true); setMessage('');
     const description=cleanPlainText(listing.specifications).trim();
     const payload={...listing,stock_id:null,description,specifications:description,
       mileage:listing.mileage.replace(/[^\d,]/g,''),price:listing.price.replace(/[^\d,]/g,''),
+      images:listing.images.map(({path,name})=>({path,name})),
       submitted_fields_complete:!!(listing.title.trim()&&listing.make&&listing.model&&listing.year&&listing.mileage&&listing.price&&listing.country&&listing.port)};
     const {error} = await supabase.from('dealer_submissions').insert({
       dealer_id:profile.id,title:listing.title.trim(),vehicle_type:listing.vehicle_type,status:'draft',
@@ -445,7 +479,7 @@ export default function PortalClient() {
     if (error) setMessage('Draft could not be saved: '+error.message);
     else {
       setMessage('Listing draft saved. Its Stock ID will be assigned by Universal Motors administration.');
-      setListing({title:'',vehicle_type:'cars',stock_id:'',description:'',make:'',model:'',year:'',mileage:'',price:'',country:'',port:'',specifications:''});
+      setListing({title:'',vehicle_type:'cars',stock_id:'',description:'',make:'',model:'',year:'',mileage:'',price:'',country:'',port:'',specifications:'',images:[],model_code:'',engine_size:'',engine_number:'',body_type:'',body_length:'',dimension:'',drivetrain:'',chassis_number:'',steering_type:'',fuel:'',doors:'',seats:'',colour:''});
       if(session) await loadAccount(session);
     }
     setBusy(false);
@@ -625,11 +659,30 @@ export default function PortalClient() {
         <div className="portal-stock-field"><label htmlFor="dealer-stock-id">Stock ID</label><input id="dealer-stock-id" className={inputClass+' portal-stock-id-readonly'} value="Assigned by Admin" readOnly aria-readonly="true"/><small>Universal Motors assigns the official Stock ID after review.</small></div>
         <div className="portal-stock-field"><label htmlFor="dealer-make">Make</label><select id="dealer-make" className={inputClass} value={listing.make} onChange={e=>setListing({...listing,make:e.target.value,model:''})}><option value="">Select make</option>{makeOptions.map(make=><option key={make} value={make}>{displayMake(make)}</option>)}</select></div>
         <div className="portal-stock-field"><label htmlFor="dealer-model">Model</label><select id="dealer-model" className={inputClass} value={listing.model} disabled={!listing.make} onChange={e=>setListing({...listing,model:e.target.value})}><option value="">{listing.make?'Select model':'Select a make first'}</option>{modelOptions.map(model=><option key={model.value} value={model.value}>{model.label}</option>)}</select></div>
+        <div className="portal-stock-field"><label htmlFor="dealer-model-code">Model code</label><input id="dealer-model-code" maxLength={60} className={inputClass} placeholder="e.g. TRH200" value={listing.model_code} onChange={e=>setListing({...listing,model_code:e.target.value.toUpperCase()})}/></div>
+        <div className="portal-stock-field"><label htmlFor="dealer-body-type">Body type</label><select id="dealer-body-type" className={inputClass} value={listing.body_type} disabled={!listing.model} onChange={e=>setListing({...listing,body_type:e.target.value})}><option value="">{listing.model?'Select body type':'Select a model first'}</option>{bodyTypeOptions.map(body=><option key={body} value={body}>{body.replaceAll('-',' ').replace(/\b\w/g,c=>c.toUpperCase())}</option>)}</select></div>
         <div className="portal-stock-field"><label htmlFor="dealer-year">Year</label><select id="dealer-year" className={inputClass} value={listing.year} onChange={e=>setListing({...listing,year:e.target.value})}><option value="">Select year</option>{yearOptions.map(year=><option key={year} value={year}>{year}</option>)}</select></div>
         <div className="portal-stock-field"><label htmlFor="dealer-mileage">Mileage <span>KM</span></label><div className="portal-stock-input-unit"><input id="dealer-mileage" inputMode="numeric" autoComplete="off" className={inputClass} placeholder="e.g. 45,000" value={listing.mileage} onChange={e=>setListing({...listing,mileage:e.target.value.replace(/[^\d,]/g,'')})}/><span>km</span></div></div>
         <div className="portal-stock-field"><label htmlFor="dealer-price">Price <span>USD</span></label><div className="portal-stock-input-unit"><span>$</span><input id="dealer-price" inputMode="numeric" autoComplete="off" className={inputClass} placeholder="e.g. 18,500" value={listing.price} onChange={e=>setListing({...listing,price:e.target.value.replace(/[^\d,]/g,'')})}/><span>USD</span></div></div>
         <div className="portal-stock-field"><label htmlFor="dealer-country">Stock country</label><select id="dealer-country" className={inputClass} value={listing.country} onChange={e=>setListing({...listing,country:e.target.value,port:''})}><option value="">Select stock country</option>{STOCK_COUNTRY_OPTIONS.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></div>
         <div className="portal-stock-field"><label htmlFor="dealer-port">Loading port</label><select id="dealer-port" className={inputClass} value={listing.port} disabled={!listing.country} onChange={e=>setListing({...listing,port:e.target.value})}><option value="">{listing.country?'Select loading port':'Select a stock country first'}</option>{(LOADING_PORTS[listing.country]||[]).map(port=><option key={port} value={port}>{port}</option>)}</select></div>
+        <div className="portal-stock-field portal-stock-field-wide mt-2 border-t border-slate-100 pt-5"><div><span className="portal-stock-kicker">KEY INFORMATION</span><h3 className="mt-1 text-base font-extrabold text-[#25254E]">Vehicle specifications</h3><p className="mt-1 text-xs text-slate-500">Add verified technical details to help buyers compare your listing.</p></div></div>
+        <div className="portal-stock-field"><label htmlFor="dealer-engine-size">Engine size</label><input id="dealer-engine-size" inputMode="numeric" className={inputClass} placeholder="e.g. 2,400 cc" value={listing.engine_size} onChange={e=>setListing({...listing,engine_size:e.target.value.replace(/[^\d,.]/g,'')})}/></div>
+        <div className="portal-stock-field"><label htmlFor="dealer-engine-number">Engine number</label><input id="dealer-engine-number" maxLength={80} className={inputClass} placeholder="Engine serial number" value={listing.engine_number} onChange={e=>setListing({...listing,engine_number:e.target.value.toUpperCase()})}/></div>
+        <div className="portal-stock-field"><label htmlFor="dealer-body-length">Body length (m)</label><input id="dealer-body-length" inputMode="decimal" className={inputClass} placeholder="e.g. 5.25" value={listing.body_length} onChange={e=>setListing({...listing,body_length:e.target.value.replace(/[^\d.]/g,'').replace(/(\..*)\./g,'$1')})}/></div>
+        <div className="portal-stock-field"><label htmlFor="dealer-dimension">Dimension</label><input id="dealer-dimension" maxLength={100} className={inputClass} placeholder="e.g. 5,300 × 1,880 × 1,850 mm" value={listing.dimension} onChange={e=>setListing({...listing,dimension:e.target.value.replace(/[<>]/g,'')})}/></div>
+        <div className="portal-stock-field"><label htmlFor="dealer-drivetrain">Drivetrain</label><select id="dealer-drivetrain" className={inputClass} value={listing.drivetrain} onChange={e=>setListing({...listing,drivetrain:e.target.value})}><option value="">Select drivetrain</option>{DRIVETRAIN.map(value=><option key={value} value={value}>{value.toUpperCase()}</option>)}</select></div>
+        <div className="portal-stock-field"><label htmlFor="dealer-chassis-number">Chassis number</label><input id="dealer-chassis-number" maxLength={100} className={inputClass} placeholder="Chassis / frame number" value={listing.chassis_number} onChange={e=>setListing({...listing,chassis_number:e.target.value.toUpperCase()})}/></div>
+        <div className="portal-stock-field"><label htmlFor="dealer-steering-type">Steering type</label><select id="dealer-steering-type" className={inputClass} value={listing.steering_type} onChange={e=>setListing({...listing,steering_type:e.target.value})}><option value="">Select steering type</option>{STEERING.map(value=><option key={value} value={value}>{value==='right-hand'?'Right-hand drive':'Left-hand drive'}</option>)}</select></div>
+        <div className="portal-stock-field"><label htmlFor="dealer-fuel">Fuel</label><select id="dealer-fuel" className={inputClass} value={listing.fuel} onChange={e=>setListing({...listing,fuel:e.target.value})}><option value="">Select fuel</option>{FUEL.map(value=><option key={value} value={value}>{value.replaceAll('-',' ').replace(/\b\w/g,c=>c.toUpperCase())}</option>)}</select></div>
+        <div className="portal-stock-field"><label htmlFor="dealer-doors">Number of doors</label><select id="dealer-doors" className={inputClass} value={listing.doors} onChange={e=>setListing({...listing,doors:e.target.value})}><option value="">Select doors</option>{[2,3,4,5,6].map(value=><option key={value} value={value}>{value}</option>)}</select></div>
+        <div className="portal-stock-field"><label htmlFor="dealer-seats">Number of seats</label><select id="dealer-seats" className={inputClass} value={listing.seats} onChange={e=>setListing({...listing,seats:e.target.value})}><option value="">Select seats</option>{Array.from({length:80},(_,i)=>i+1).map(value=><option key={value} value={value}>{value}</option>)}</select></div>
+        <div className="portal-stock-field"><label htmlFor="dealer-colour">Colour</label><select id="dealer-colour" className={inputClass} value={listing.colour} onChange={e=>setListing({...listing,colour:e.target.value})}><option value="">Select colour</option>{COLOURS.map(value=><option key={value} value={value}>{value.charAt(0).toUpperCase()+value.slice(1)}</option>)}</select></div>
+        <div className="portal-stock-field portal-stock-field-wide rounded-xl border border-dashed border-slate-300 bg-slate-50/60 p-4">
+          <div className="flex flex-wrap items-start justify-between gap-3"><div><label className="block text-sm font-bold text-slate-700" htmlFor="dealer-images">Vehicle images</label><p className="mt-1 text-xs text-slate-500">Upload up to 40 JPG, PNG or WEBP images. Maximum 8 MB per image. Stored privately.</p></div><span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-[#25254E]">{listing.images.length} / 40 images</span></div>
+          <input id="dealer-images" type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={busy||listing.images.length>=40} onChange={e=>{const files=Array.from(e.currentTarget.files||[]);e.currentTarget.value='';void uploadListingImages(files);}} className="mt-3 block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-[#25254E] file:px-4 file:py-2 file:font-bold file:text-white"/>
+          {listing.images.length>0&&<div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">{listing.images.map(image=><div key={image.path} className="overflow-hidden rounded-lg border border-slate-200 bg-white"><div className="aspect-[4/3] bg-slate-100">{image.previewUrl&&<img src={image.previewUrl} alt={image.name} className="h-full w-full object-cover"/>}</div><div className="flex items-center justify-between gap-2 p-2"><span className="min-w-0 truncate text-xs text-slate-600" title={image.name}>{image.name}</span><button type="button" disabled={busy} onClick={()=>void removeListingImage(image.path)} className="shrink-0 text-xs font-bold text-rose-600">Remove</button></div></div>)}</div>}
+        </div>
         <div className="portal-stock-field portal-stock-field-wide">
           <div className="portal-stock-description-heading"><label htmlFor="dealer-description">Description & specifications</label><span>Plain text only · Emojis and HTML are removed</span></div>
           <div className="portal-stock-toolbar" role="group" aria-label="Plain text formatting tools">
