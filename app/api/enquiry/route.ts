@@ -14,10 +14,12 @@ function escapeHtml(value: string) {
 }
 
 export async function POST(req: Request) {
-  if (hasOversizedBody(req, 12_000)) return NextResponse.json({ ok: false, error: 'request_too_large' }, { status: 413 });
   if (!allowRequest(`enquiry:${requestIp(req)}`, 5, 10 * 60_000)) return NextResponse.json({ ok: false, error: 'rate_limited' }, { status: 429, headers: { 'retry-after': '600' } });
   let b: Record<string, unknown>;
-  try { b = await req.json(); } catch { return NextResponse.json({ ok: false, error: 'bad_json' }, { status: 400 }); }
+  let rawBody: string;
+  try { rawBody = await req.text(); } catch { return NextResponse.json({ ok: false, error: 'bad_request' }, { status: 400 }); }
+  if (new TextEncoder().encode(rawBody).byteLength > 12_000) return NextResponse.json({ ok: false, error: 'request_too_large' }, { status: 413 });
+  try { b = JSON.parse(rawBody); } catch { return NextResponse.json({ ok: false, error: 'bad_json' }, { status: 400 }); }
   const s = (k: string, max = 500) => (typeof b[k] === 'string' ? (b[k] as string).trim().slice(0, max) : '');
   if (s('company_website')) return NextResponse.json({ ok: true }); // honeypot
 
