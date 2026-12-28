@@ -2,14 +2,14 @@
 // handlers (Web Crypto only). Credentials come from environment variables — nothing is hard-coded:
 //   ADMIN_USER      (default "admin")
 //   ADMIN_PASSWORD  (required; without it the dashboard stays locked)
-//   ADMIN_SECRET    (optional signing key; falls back to ADMIN_PASSWORD)
+//   ADMIN_SECRET    (required dedicated HMAC signing key)
 export const ADMIN_COOKIE = 'um_admin';
 export const SESSION_HOURS = 8;
 
 const enc = new TextEncoder();
 const adminUser = () => process.env.ADMIN_USER || 'admin';
-export const adminConfigured = () => !!process.env.ADMIN_PASSWORD;
-const key = () => `${process.env.ADMIN_SECRET || process.env.ADMIN_PASSWORD || ''}|um-admin-v1`;
+export const adminConfigured = () => !!process.env.ADMIN_PASSWORD && !!process.env.ADMIN_SECRET;
+const key = () => `${process.env.ADMIN_SECRET || ''}|um-admin-v1`;
 
 async function hmac(msg: string): Promise<string> {
   const k = await crypto.subtle.importKey('raw', enc.encode(key()), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
@@ -45,5 +45,5 @@ export async function verifyToken(token: string | undefined): Promise<string | n
   const payload = token.slice(0, i);
   if (!safeEqual(token.slice(i + 1), await hmac(payload))) return null;
   const [user, exp] = [payload.slice(0, payload.lastIndexOf('.')), Number(payload.slice(payload.lastIndexOf('.') + 1))];
-  return exp > Date.now() ? user : null;
+  return exp > Date.now() && safeEqual(user, adminUser()) ? user : null;
 }

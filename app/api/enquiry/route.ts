@@ -3,6 +3,7 @@ import { targetBySlug } from '@/data/countries';
 import { byStockId } from '@/data/vehicles';
 import { sendTransactionalEmail } from '@/lib/email';
 import { saveEnquiry } from '@/lib/adminStore';
+import { allowRequest, requestIp } from '@/lib/apiProtection';
 
 export const runtime = 'nodejs';
 
@@ -13,8 +14,12 @@ function escapeHtml(value: string) {
 }
 
 export async function POST(req: Request) {
+  if (!(await allowRequest(`enquiry:${requestIp(req)}`, 5, 10 * 60_000))) return NextResponse.json({ ok: false, error: 'rate_limited' }, { status: 429, headers: { 'retry-after': '600' } });
   let b: Record<string, unknown>;
-  try { b = await req.json(); } catch { return NextResponse.json({ ok: false, error: 'bad_json' }, { status: 400 }); }
+  let rawBody: string;
+  try { rawBody = await req.text(); } catch { return NextResponse.json({ ok: false, error: 'bad_request' }, { status: 400 }); }
+  if (new TextEncoder().encode(rawBody).byteLength > 12_000) return NextResponse.json({ ok: false, error: 'request_too_large' }, { status: 413 });
+  try { b = JSON.parse(rawBody); } catch { return NextResponse.json({ ok: false, error: 'bad_json' }, { status: 400 }); }
   const s = (k: string, max = 500) => (typeof b[k] === 'string' ? (b[k] as string).trim().slice(0, max) : '');
   if (s('company_website')) return NextResponse.json({ ok: true }); // honeypot
 
@@ -51,25 +56,31 @@ export async function POST(req: Request) {
     `<tr><th align="left" style="padding:8px 12px;color:#25254E;background:#f5f7fb">${escapeHtml(label)}</th><td style="padding:8px 12px;border-bottom:1px solid #e5e7eb">${escapeHtml(value)}</td></tr>`
   ).join('');
 
-  if (process.env.GMAIL_SMTP_USER && process.env.GMAIL_SMTP_APP_PASSWORD) {
+  const emailConfigured = Boolean(
+    process.env.BREVO_SMTP_LOGIN &&
+    process.env.BREVO_SMTP_KEY &&
+    process.env.BREVO_SMTP_FROM_EMAIL
+  );
+
+  if (emailConfigured) {
     const [teamSent, customerSent] = await Promise.all([
       sendTransactionalEmail({
-        to: 'umair.cmtsolutions@gmail.com',
-        subject: `New website enquiry — ${lead.name} (${lead.country})`,
-        text: `A new enquiry was submitted on Universal Motors.\n\n${plainDetails}`,
-        html: `<div style="font-family:Arial,sans-serif;color:#25254E"><h2>New Universal Motors enquiry</h2><table style="border-collapse:collapse;width:100%">${htmlDetails}</table></div>`
-      }),
-      sendTransactionalEmail({
-        to: lead.email,
-        subject: 'We received your enquiry | Universal Motors',
-        text: `Hello ${lead.name},\n\nThank you for contacting Universal Motors. We have received your enquiry and our team will review it and get back to you.\n\nRegards,\nUniversal Motors Team`,
-        html: `<div style="font-family:Arial,sans-serif;color:#25254E;line-height:1.6"><h2>Thank you for contacting Universal Motors</h2><p>Hello ${escapeHtml(lead.name)},</p><p>We have received your enquiry. Our team will review the details and get back to you.</p><p>Regards,<br/>Universal Motors Team</p></div>`
-      })
-    ]);
-    if (!teamSent) console.error('[enquiry] lead notification to umair.cmtsolutions@gmail.com failed');
-    if (!customerSent) console.error('[enquiry] customer acknowledgement email failed');
+      to: 'umair.cmtsolutions@gmail.com',
+      subject: `New website enquiry — ${lead.name} (${lead.country})`,
+      text: `A new enquiry was submitted on Universal Motors.\n\n${plainDetails}`,
+      html: `<div style="font-family:Arial,sans-serif;color:#25254E"><h2>New Universal Motors enquiry</h2><table style="border-collapse:collapse;width:100%">${htmlDetails}</table></div>`
+    }),
+    sendTransactionalEmail({
+      to: lead.email,
+      subject: 'We received your enquiry | Universal Motors',
+      text: `Hello ${lead.name},\n\nThank you for contacting Universal Motors. We have received your enquiry and our team will review it and get back to you.\n\nRegards,\nUniversal Motors Team`,
+      html: `<div style="font-family:Arial,sans-serif;color:#25254E;line-height:1.6"><h2>Thank you for contacting Universal Motors</h2><p>Hello ${escapeHtml(lead.name)},</p><p>We have received your enquiry. Our team will review the details and get back to you.</p><p>Regards,<br/>Universal Motors Team</p></div>`
+    })
+  ]);
+    if (!teamSent) console.error('[enquiry] lead notification delivery failed');
+    if (!customerSent) console.error('[enquiry] customer acknowledgement delivery failed');
   } else {
-    console.warn('[enquiry] email notifications are not configured; add GMAIL_SMTP_USER and GMAIL_SMTP_APP_PASSWORD');
+    console.info('[enquiry] email notifications are disabled; enquiry storage remains active.');
   }
 
   const hook = process.env.ENQUIRY_WEBHOOK_URL;

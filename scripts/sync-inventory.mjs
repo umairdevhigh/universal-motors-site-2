@@ -1,5 +1,10 @@
 import { writeFile } from "node:fs/promises";
 
+if (process.env.SKIP_INVENTORY_SYNC === "1") {
+  console.log("Inventory sync skipped by CI; production builds retain the normal live inventory sync.");
+  process.exit(0);
+}
+
 const origin = "https://www.universalmotorsltd.com";
 const headers = { "User-Agent": "UniversalMotorsInventorySync/1.0 (+public product-page importer)" };
 const html = await fetch(origin + "/", { headers, signal: AbortSignal.timeout(25000) }).then((r) => {
