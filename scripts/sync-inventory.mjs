@@ -218,6 +218,7 @@ let embeddedImported = 0;
 let embeddedParseFailures = 0;
 let embeddedDuplicates = 0;
 let embeddedInvalidIds = 0;
+const embeddedInvalidSamples = [];
 let embeddedMissingFields = 0;
 let embeddedKeySample = "";
 for (const sourceHtml of sourcePages) {
@@ -248,7 +249,11 @@ for (const sourceHtml of sourcePages) {
     const car = JSON.parse(decoded);
     if (!embeddedKeySample) embeddedKeySample = Object.keys(car).join(",");
     const stockId = String(car.stockCode || '').trim();
-    if (!/^[A-Z]{2}D[CTMB][0-9]{5}$/.test(stockId)) { embeddedInvalidIds++; continue; }
+    if (!/^[A-Z]{2}D[CTMB][0-9]{5}$/.test(stockId)) {
+      embeddedInvalidIds++;
+      if (embeddedInvalidSamples.length < 12) embeddedInvalidSamples.push(stockId || "(empty)");
+      continue;
+    }
     if (knownStockIds.has(stockId)) { embeddedDuplicates++; continue; }
     const typeCode = stockId[3];
     const type = typeCode === 'B' ? 'buses' : typeCode === 'T' ? 'trucks' : typeCode === 'M' ? 'machinery' : 'cars';
@@ -292,7 +297,7 @@ for (const sourceHtml of sourcePages) {
   }
   }
 }
-console.log("Universal Motors embedded payloads: " + embeddedImported + " imported; " + embeddedDuplicates + " duplicates; " + embeddedInvalidIds + " invalid IDs; " + embeddedMissingFields + " missing required fields; " + embeddedParseFailures + " parse failures. Parsed keys: " + embeddedKeySample);
+console.log("Universal Motors embedded payloads: " + embeddedImported + " imported; " + embeddedDuplicates + " duplicates; " + embeddedInvalidIds + " invalid IDs; " + embeddedMissingFields + " missing required fields; " + embeddedParseFailures + " parse failures. Parsed keys: " + embeddedKeySample + ". Invalid ID samples: " + embeddedInvalidSamples.join(", "));
 
 const failures = failed.length;
 let unique = [...new Map(records.map((r) => [r.stockId, r])).values()];
